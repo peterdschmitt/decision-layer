@@ -12,9 +12,9 @@ stats:
   - value: "65%"
     label: "how often the LLM made the right call"
   - value: "2x"
-    label: "as many failed steps sent back by the decision model"
+    label: "as many failed steps sent back, in a test"
   - value: "40x"
-    label: "cheaper for each call, ZoomInfo’s engineer said"
+    label: "cheaper than the LLM for each call, ZoomInfo said"
   - value: "10x"
     label: "faster for each call"
 statsNote: "All four come from a ZoomInfo engineer’s conference talk, as reported in writing. The 65%, 40x and 10x appear in two written accounts. The 2x appears only in an AI-written summary. I have not watched the talk."
@@ -27,8 +27,8 @@ snapshot:
     text: "An LLM alone made the call. It had the tool records but believed the agent’s report. It was right 65% of the time."
   - label: "What to do"
     text: "Give the move-on, redo or stop call to a decision model. Let the LLM decide only when the decision model is unsure."
-  - label: "What we haven’t done"
-    text: "I haven’t seen ZoomInfo’s system or watched the talk. The decision model still runs in a test alongside the LLM."
+  - label: "What we haven’t checked"
+    text: "I haven’t seen ZoomInfo’s system or watched the talk. The 2x comes from one AI-written summary. The decision model is still in a test."
 sources:
   - title: "AI Engineer on YouTube: Your LLM Judge Is Hallucinating Too, Brian Kennedy, ZoomInfo (Nov. 2026)"
     url: https://www.youtube.com/watch?v=DQwcuXgAIA0
@@ -49,11 +49,11 @@ ZoomInfo runs teams of AI agents that do sales work for its customers. After eve
 
 ZoomInfo had trusted that LLM without measuring it. When it finally did, the LLM made the right call 65% of the time. That is the unknown risk of an LLM alone. Stop using LLMs alone.
 
-However, when coupled with a decision model, the agents keep doing the work. The decision model decides each step’s next move.
+However, when coupled with a decision model, the LLM agents still do the work. The decision model makes each move-on, redo or stop call.
 
 A decision model is an AI that answers fixed questions. It gives each possible answer a percentage.
 
-ZoomInfo tested a decision model alongside the LLM on its live traffic. It would have sent back more than twice as many failed steps.
+ZoomInfo tested a decision model alongside the LLM on its live traffic. The decision model would have sent back more than twice as many failed steps.
 
 ## Who did it
 
@@ -65,41 +65,45 @@ Brian Kennedy is an engineer on ZoomInfo’s agent platform. He described the wo
 
 Each agent is an LLM. It takes a task, calls tools and writes a short report of what it did.
 
-A second LLM then read that report and the tool records. It decided whether the step was done. ZoomInfo calls it the judge.
+A second LLM then read that report and the tool records. It decided whether the step was done. ZoomInfo calls it the judge, and so will I.
 
-On the email step, the tool records showed the failure. The LLM believed the agent’s confident report instead.
+On the email step, the tool records showed the failure. The judge believed the agent’s confident report instead.
 
-Customers build their own workflows, with any agent and any tool. Kennedy said tuning the LLM for every case was a project that would never end.
+Customers build their own workflows, with any agent and any tool. Kennedy said tuning the judge for every case was a project that would never end.
 
 ## How ZoomInfo made the change, step by step
 
-**1. It measured the LLM first.** ZoomInfo took 500 real steps from its live system. It built an answer key, with people making the final call on each step.
+**1. It measured the judge first.** ZoomInfo took 500 real steps from its live system. It built an answer key, with people making the final call on each step.
 
-**2. It found the gap.** The LLM had made the right call 65% of the time. It had marked 118 steps as done that should have gone back.
+**2. It found the gap.** The judge had made the right call 65% of the time. It had marked 118 steps as done that should have gone back.
 
 **3. It wrote one choice and seven questions.** The choice is accept, redo or stop. Seven yes-or-no questions explain why. Each can be answered from the tool records.
 
 **4. It gave them to a decision model.** ZoomInfo used Jev, from a company called TypeSafe. Jev reads the instructions, the request, the tool records and the agent’s report.
 
-**5. It set two bars.** A bar is a level of certainty that triggers an action. If Jev is at least 30% sure a step is done, the agent moves on. At 5% or less, the step goes back or stops.
+**5. It set two bars.** A bar is a level of certainty that triggers an action. If Jev gives a step at least a 30% chance of being done, the agent moves on. At 5% or less, the step goes back or stops.
 
-**6. It kept the LLM for the unsure middle.** Between the two bars, the LLM decides, as before. ZoomInfo set both bars by testing them on the 500 measured steps.
+**6. It kept the judge for the unsure middle.** Between the two bars, the judge decides, as before. ZoomInfo set both bars by testing them on its measured steps.
 
-**7. It ran both side by side.** In this test, only the LLM’s call counted. Jev’s answers were saved for comparison.
+**7. It ran both side by side.** In this test, only the judge’s call counted. Jev’s answers were saved for comparison.
 
 ## What happened
 
 **On the email step, Jev said no.** It put the chance that the step was done at zero. It answered in about a fifth of a second.
 
-**The same failure kept coming back.** The email step ran 1,081 times, nearly always with the same false claim. The LLM sent it back once. Jev would have sent it back 876 times.
+**The same failure kept coming back.** The email step ran 1,081 times. Nearly every run made the same false claim.
 
-**The side-by-side test was large.** It covered 37,000 decisions. In 728 of them, a tool had clearly failed.
+The judge sent it back once. Jev would have sent it back 876 times.
 
-**Jev would have sent back more than twice as many.** The LLM sent back 294 of those failed steps. Jev would have sent back 623.
+The accounts don’t say what Jev did with the other runs.
 
-**It was faster and cheaper.** Kennedy put Jev at about 10 times faster than the LLM for each call. He also put it at 40 times cheaper.
+**The side-by-side test covered 37,000 decisions.** That is far more than the measured steps. In 728 of them, a tool had clearly failed.
 
-Kennedy’s advice to teams running their own agents was short. “Measure yours.”
+**Jev would have sent back more than twice as many.** The judge sent back 294 of those failed steps. Jev would have sent back 623. Jev’s calls did not count in this test.
+
+**It was faster and cheaper.** Kennedy put Jev at about 10 times faster than the judge for each call. He also put it at 40 times cheaper.
+
+The AI-written summary quotes Kennedy’s advice to other teams: “Measure yours.”
 
 ## How it works
 
@@ -119,11 +123,11 @@ Kennedy’s advice to teams running their own agents was short. “Measure yours
 
 ## What it means for you
 
-**Money.** Kennedy put each Jev call at 40 times cheaper than the LLM. Unsure steps still go to the LLM, so the saving per step is smaller. ZoomInfo has not published totals.
+**Money.** Unsure steps still go to the judge, so the saving per step is smaller than the saving per call. ZoomInfo has not published totals.
 
-**Customers.** ZoomInfo’s customers count on their agents. Here, a promised email to one of their own customers would never have arrived.
+**Customers.** ZoomInfo’s customers count on their agents. Here, a ZoomInfo customer had promised its own client an email. That email would never have arrived.
 
-**Revenue.** ZoomInfo sells agents that do sales work. Customers need “done” to mean done. ZoomInfo has not reported any effect on sales.
+**Revenue.** ZoomInfo sells agents that do sales work. It has not reported any effect on sales.
 
 **Risk.** Jev gives a percentage on every step. A team can set the two bars and see how often Jev is unsure.
 
@@ -135,11 +139,11 @@ Kennedy’s advice to teams running their own agents was short. “Measure yours
 
 ### The hard questions
 
-**Is this live?** Not yet. Jev runs in a side-by-side test, and the LLM still makes the call.
+**Is this live?** Not yet. Jev runs in a side-by-side test, and the judge still makes the call.
 
 **Does Jev send back good work?** The accounts of the talk don’t say. That number matters before going live.
 
-**Why move on at only 30%?** ZoomInfo chose the bars from its 500 measured steps. Jev was sure enough to decide on about seven in ten of them. The rest go to the LLM.
+**Why move on at only 30%?** The accounts don’t explain it. If Jev’s percentages are honest, a step at that level is more likely failed than done. ZoomInfo chose the bars from its measured steps.
 
 **Can seven questions cover every workflow?** ZoomInfo plans to add questions tied to the tool a step used. If a step called a send tool, Jev would be asked whether the message went out.
 
@@ -201,4 +205,4 @@ The two questions in the code are my examples. ZoomInfo has not published its se
 
 ## One next step
 
-ZoomInfo’s LLM was right 65% of the time, and nobody knew until they measured. My worked example runs the same side-by-side test on your own agent steps. Subscribe below for access.
+ZoomInfo’s LLM was right 65% of the time. ZoomInfo learned that only by measuring. My worked example runs the same side-by-side test on your own agent steps. Subscribe below for access.
