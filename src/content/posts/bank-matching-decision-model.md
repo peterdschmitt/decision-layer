@@ -17,7 +17,7 @@ stats:
     label: "decision model picks right, checked against the answer key"
   - value: "18%"
     label: "fewer lines left for people, from the decision model alone"
-statsNote: "The 32 is from the first run. The 84 of 85 is from the second. The 0 and the 18% are from the third, on fresh months. All come from the project’s published results, scored against a known answer key. The books are made up, and I have not run the tests myself."
+statsNote: "The developer ran three rounds of tests. The first found the errors. The second checked the decision model’s picks. The third tested the fix on new months. All numbers come from the project’s published results, scored against a known answer key. The books are made up, and I have not run the tests myself."
 snapshot:
   - label: "Why it matters"
     text: "Every month, finance teams prove the books match the bank. A wrong match can make an unpaid invoice look paid."
@@ -51,7 +51,7 @@ A developer who goes by Tamalika101 on GitHub asked an LLM to match a month of b
 
 Nothing in the tool’s output showed which matches were wrong. The developer knew only because they made up the months and kept an answer key.
 
-That is the unknown risk of an LLM alone. Its “high” did not flag the wrong matches. Stop using LLMs alone.
+That is the unknown risk of an LLM alone. Its “high” did not separate right from wrong. Stop using LLMs alone.
 
 However, when coupled with a decision model, the LLM no longer decides every leftover line.
 
@@ -59,11 +59,11 @@ The work splits four ways. Rules settle what they can prove. Look-alikes that no
 
 A decision model is an AI that answers fixed questions. It gives each possible answer a percentage. Here it was Strands Decider, a small open model from AWS.
 
-On three fresh months, no setup made a wrong match, with or without the decision model. Sending look-alikes to a person stopped the errors. The decision model made the work faster, and its percentages could be checked.
+Sending look-alikes to a person stopped the errors. After that change, no setup made a wrong match on new months, with or without the decision model. The decision model made the work faster, and its percentages could be checked.
 
 ## The four setups, side by side
 
-The developer ran four setups on the same fresh months. Matching at month end is how a finance team proves its books agree with the bank.
+The developer ran four setups on the same fresh months.
 
 | Setup | True matches found automatically | Lines left for a person each month | Model time each month |
 | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ The developer ran four setups on the same fresh months. Matching at month end is
 
 ## Who did it
 
-The developer posts as Tamalika101 on GitHub. The project page does not give a full name. They released the tool, Cascade Reconciliation, under an open license in late November.
+The developer posts as Tamalika101 on GitHub. The project page does not give a full name. They named the tool Cascade Reconciliation. They released it under an open license in late November.
 
 They ran every test on a MacBook Pro with 16 GB of memory. The decision model was Strands Decider. The LLM was Qwen 3.5, an open model from Alibaba.
 
@@ -94,7 +94,7 @@ The LLM got the leftover lines. Each had several possible entries in the books, 
 
 The answer key showed where the wrong matches came from. Every one came from lines that no evidence could separate. One example: two look-alike payments from the same payer.
 
-On look-alike payments from one payer, the LLM was wrong all 60 times. The made-up data happened to put the closest date on the wrong entry. The LLM tended to pick the closest date.
+On look-alike payments from one payer, the LLM was wrong all 60 times over three months. The made-up data happened to put the closest date on the wrong entry. The LLM tended to pick the closest date.
 
 ## What changed, step by step
 
@@ -102,13 +102,13 @@ On look-alike payments from one payer, the LLM was wrong all 60 times. The made-
 
 **2. Each option shows its evidence.** For example, the bank text “ULN” is “Uline” with the vowels dropped. The developer found the decision model weighed evidence it was given far better than evidence it had to find.
 
-**3. The decision model started to decide.** It sat before the LLM in the first run too, but said “none of these” to nearly every line. With the evidence in front of it, it began to pick. It gives a percentage for each option, plus “none of these.”
+**3. The decision model started to decide.** It was in the first run too, but answered “none of these” to almost every line. With the evidence in front of it, it began to pick. It gives a percentage for each option, plus “none of these.”
 
-**4. The developer checked the percentages.** In the second run, they compared every pick the decision model made with the answer key. It got 84 of 85 right. The one wrong pick had a percentage below 60%.
+**4. The developer checked the percentages.** In the second run, the decision model made 85 picks at all levels of certainty. The answer key showed only one was wrong. That one had a percentage below 60%.
 
 **5. They set a bar.** A bar is a level of certainty that triggers an action. At 70% or more, the decision model’s pick stands. Below that, the line goes to the LLM.
 
-**6. They tested the bar on new months.** The second run used a strict bar of 90%, which kept only a few picks. A lower bar would have kept far more, all of them right. The third run used 70% on months the settings had never seen.
+**6. They tested the bar on new months.** The second run had used a stricter bar of 90%, which let through only a few picks. A 70% bar would have let through far more, all of them right. The third run tried it on months the settings had never seen.
 
 ## What happened
 
@@ -132,7 +132,7 @@ On look-alike payments from one payer, the LLM was wrong all 60 times. The made-
 
 **What AWS claims.** On its project page, AWS says Strands Decider’s high percentages hold up on tasks it has never seen. That is AWS’s test, not this project’s.
 
-**How this developer set it up.** Models never do arithmetic. They only see lines whose candidates already agree on amount. Their one job is to say which entry it is.
+**How this developer set it up.** Neither the decision model nor the LLM does arithmetic. They only see lines whose candidates already agree on amount. Their one job is to say which entry it is.
 
 **What the LLM does.** It gets the same question plus instructions. It returns a choice, a confidence level and a short reason.
 
@@ -148,11 +148,11 @@ On look-alike payments from one payer, the LLM was wrong all 60 times. The made-
 
 ## What it means for you
 
-**Money.** Model costs were tiny in every setup. The real cost is people’s time. The decision model alone cut the lines left for review by about a fifth.
+**Money.** The real cost is people’s time. The decision model alone cut the lines left for review by about a fifth.
 
 **Customers.** A wrong match can make an unpaid invoice look paid. A customer may then get no reminder until the gap grows.
 
-**Revenue.** Matching does not change revenue. It shows sooner whether the cash from each sale arrived.
+**Revenue.** A wrong match can hide an unpaid sale. On fresh months, no setup made one.
 
 **Risk.** Every match records which step made it, the percentage and the reason. An auditor can trace each one.
 
@@ -220,7 +220,7 @@ The project’s own code is public, under an open license, on [GitHub](https://g
 - **The data.** Each test month had 1,000 events, drawn from 20 kinds of real-world mess.
 - **The first run.** Rules plus the LLM got 96.4% of their automatic matches right. That is about 32 wrong a month, 95 over three months. The look-alikes from one payer were 60 of them.
 - **Where the decision model was then.** In the first run, the setup with the decision model before the LLM made about 31 wrong matches a month. The decision model answered “none of these” to 263 of 278 questions. It rarely picked until each option listed its evidence.
-- **The second run.** It used a 90% bar. The full setup made one wrong match in three months. At that bar, the decision model accepted only 12 picks, all right. At 70%, it would have accepted 67, all right.
+- **The second run.** It used a 90% bar. The full setup made one wrong match in three months. At that bar, the decision model accepted only 12 picks, all right. So the wrong match came from the LLM. At 70%, it would have accepted 67, all right.
 - **Coin tosses.** In the second run, about 121 questions a month never reached a model. They went to a person.
 - **The cost.** The full setup’s estimated model cost was about 30% lower than the LLM after rules. That is $0.0010 against $0.0014 for every 1,000 lines. The prices are the developer’s own assumptions for hosted versions. Both ran free on the laptop, and rounding leaves the 30% rough.
 - **The 40%.** Model time fell from 85 seconds a month to 50. Laptop times are for comparison only.
