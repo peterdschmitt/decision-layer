@@ -59,13 +59,13 @@ The work splits four ways. Rules settle what they can prove. Look-alikes that no
 
 A decision model is an AI that answers fixed questions. It gives each possible answer a percentage. Here it was Strands Decider, a small open model from AWS.
 
-Sending look-alikes to a person stopped the errors. After that change, no setup made a wrong match on new months, with or without the decision model. The decision model made the work faster, and its percentages could be checked.
+Sending look-alikes to a person stopped the errors. After that change, no setup made a wrong match on new months, with or without the decision model. The decision model made the work faster. Its percentages could be checked.
 
 ## The four setups, side by side
 
 The developer ran four setups on the same fresh months.
 
-| Setup | True matches found automatically | Lines left for a person each month | Model time each month |
+| Setup | True matches found automatically | Lines left for a person each month | Decision model and LLM time each month |
 | --- | --- | --- | --- |
 | Rules only | 82% | 415 | None |
 | Rules, then the decision model | 88% | 340 | 4 seconds |
@@ -98,7 +98,7 @@ On look-alike payments from one payer, the LLM was wrong all 60 times over three
 
 ## What changed, step by step
 
-**1. Coin tosses go to a person.** A coin toss is a line where the evidence cannot separate two entries. No model is asked. Any pick would be a guess.
+**1. Coin tosses go to a person.** A coin toss is a look-alike: the evidence fits two entries equally well. A rule in the tool spots them, and no model is asked.
 
 **2. Each option shows its evidence.** For example, the bank text “ULN” is “Uline” with the vowels dropped. The developer found the decision model weighed evidence it was given far better than evidence it had to find.
 
@@ -114,7 +114,7 @@ On look-alike payments from one payer, the LLM was wrong all 60 times over three
 
 **No wrong matches, in any setup.** That held on all three new months.
 
-**Less work for people.** Against rules alone, the full setup found 91% of true matches automatically. The lines left for a person fell by about 30%. The LLM after rules did the same.
+**Less work for people.** Against rules alone, the full setup cut the lines left for review by about 30%. Adding only the LLM cut the same amount. The decision model’s gain was speed.
 
 **Hours back.** By the developer’s count, that saves about 4 hours of review a month. That is about 50 hours a year, by mine.
 
@@ -150,9 +150,9 @@ On look-alike payments from one payer, the LLM was wrong all 60 times over three
 
 **Money.** The real cost is people’s time. The decision model alone cut the lines left for review by about a fifth.
 
-**Customers.** A wrong match can make an unpaid invoice look paid. A customer may then get no reminder until the gap grows.
+**Customers.** A wrong match can make an unpaid invoice look paid. On fresh months, no setup made one.
 
-**Revenue.** A wrong match can hide an unpaid sale. On fresh months, no setup made one.
+**Revenue.** Faster matching means a faster close. The full setup cut model time by about 40%.
 
 **Risk.** Every match records which step made it, the percentage and the reason. An auditor can trace each one.
 
@@ -168,7 +168,7 @@ On look-alike payments from one payer, the LLM was wrong all 60 times over three
 
 **Did the decision model stop the wrong matches?** No. Sending coin tosses to a person did. The decision model cut the work left for the LLM.
 
-**Why keep the LLM?** With rules, the decision model alone found 88% of true matches. Adding the LLM found more, so it still earns its place on the harder lines.
+**Why keep the LLM?** Rules plus the decision model found 88% of true matches. Adding the LLM raised that to 91%.
 
 **Is 70% the right bar for my books?** Not necessarily. The developer chose it on one set of months and confirmed it on another. Yours needs the same test.
 
@@ -220,12 +220,12 @@ The project’s own code is public, under an open license, on [GitHub](https://g
 - **The data.** Each test month had 1,000 events, drawn from 20 kinds of real-world mess.
 - **The first run.** Rules plus the LLM got 96.4% of their automatic matches right. That is about 32 wrong a month, 95 over three months. The look-alikes from one payer were 60 of them.
 - **Where the decision model was then.** In the first run, the setup with the decision model before the LLM made about 31 wrong matches a month. The decision model answered “none of these” to 263 of 278 questions. It rarely picked until each option listed its evidence.
-- **The second run.** It used a 90% bar. The full setup made one wrong match in three months. At that bar, the decision model accepted only 12 picks, all right. So the wrong match came from the LLM. At 70%, it would have accepted 67, all right.
+- **The second run.** It used a 90% bar. The full setup made one wrong match in three months. At that bar, the decision model made 12 picks, all right. So the one wrong match came from the LLM. A 70% bar would have allowed 67 picks, also all right.
 - **Coin tosses.** In the second run, about 121 questions a month never reached a model. They went to a person.
 - **The cost.** The full setup’s estimated model cost was about 30% lower than the LLM after rules. That is $0.0010 against $0.0014 for every 1,000 lines. The prices are the developer’s own assumptions for hosted versions. Both ran free on the laptop, and rounding leaves the 30% rough.
 - **The 40%.** Model time fell from 85 seconds a month to 50. Laptop times are for comparison only.
 - **The 30% fewer lines.** The lines left for a person fell from 415 to 287 a month. The LLM after rules did the same.
-- **The 50 hours.** That is my arithmetic: 128 lines a month, two minutes each, for 12 months.
+- **The 50 hours.** The developer assumes two minutes a line. My arithmetic: 128 lines a month at that rate, for 12 months.
 - **Not done yet.** The developer has not run the larger 10,000-event months.
 - **Models.** The project names “Strands Decider 2B”, most likely AWS’s version built on Qwen 3.5. The LLM was Qwen 3.5 at its 9-billion size. Both ran through Ollama.
 - **Independence.** Decision Layer is not affiliated with the developer, AWS, Alibaba, Glean, Harness or Jack & Jill.
