@@ -474,7 +474,7 @@ Most hosts could not be opened by the research tools this run (network policy); 
 
 ### Added 2026-12-01
 
-- **Trustle (IAM least-privilege role selection; Oct 30 backfill, HN Nov 9)**: Jev picks the role from the candidates (with a "none of these" option) and Gemini 3.8-flash takes anything under 0.9 confidence. On 66 access requests with answer keys frozen in advance, the cascade scored 98.5% vs Gemini 98.0%, Jev alone 91.4% and the prior ranking 30%. It picked an over-broad role 0.5% of the time vs 1.0%, 1.5% and 27%. It sent 44% of requests to Gemini and cost $1.45 vs $3.08 per 1,000, at 0.1 s vs 3.4 s for most requests. At a pre-set 0.9 threshold it scored 97.9% on held-out cases vs Gemini 97.2%. Narrow Jev risk questions raised agreement with an independent reference from 0.75 to 0.86. Small set, keys written in-house. Published case (company test). https://www.trustle.com/post/jev-least-privilege
+- **Trustle (IAM least-privilege role selection; Oct 30 backfill, HN Nov 9)**: Jev picks the role from the candidates (with a "none of these" option) and Gemini 3.8-flash takes the requests Jev is unsure about (the bar behind the headline row is not stated; a pre-set 0.9 bar is reported only for the held-out result). On 66 access requests with answer keys frozen in advance, the cascade scored 98.5% vs Gemini 98.0%, Jev alone 91.4% and the prior ranking 30%. It picked an over-broad role 0.5% of the time vs 1.0%, 1.5% and 27%. It sent 44% of requests to Gemini and cost $1.45 vs $3.08 per 1,000, at 0.1 s vs 3.4 s for most requests. At a pre-set 0.9 threshold it scored 97.9% on held-out cases vs Gemini 97.2%. Fitting the weights that combine narrow Jev risk questions raised agreement with an unnamed reference from 0.75 to 0.86 (110 public Google Cloud roles). Small set, keys written in-house. Published case (company test). https://www.trustle.com/post/jev-least-privilege
 - **RudderStack, RudderCrew GTM agent (production shadow, Nov 23; HN Dec 1)**: An LLM evidence step gathers facts with tools, then Jev scores conditions and picks send, alert or wait (first option at ≥0.5). Over about 9,600 real runs in a month the split cost $0.00411 vs $0.00383 per decision (+7%), with a median of 7.2 s vs 4.5 s (slower in 81% of decisions). Jev itself cost $0.00015 and took 0.07 s, but about three-quarters of the cost is the LLM reading. Accuracy was not published. A side finding was a prompt bug, which they fixed. Next they are trying Jev as a reviewer where the evidence is already in the prompt. Published case (negative). https://www.rudderstack.com/blog/faster-decision-model-made-our-agent-slower/
 - **Wu et al., "When Jev Helps and Hurts" (agent decision delegation, arXiv 2611.39088, Nov 28)**: Six host LLMs on OfficeQA Pro, ALFWorld and SpreadsheetBench delegate up to 10 high-level judgments to Jev. On ALFWorld, GPT-5.4 mini success went from 79.85% to 97.01% and host tokens from 88.65k to 12.53k per task. Verification helped GPT-6.1 Sol on OfficeQA (+0.75 pts) but cut SpreadsheetBench success by 6.79 pts. On OfficeQA the gain came from the workflow: 20 to 28 correct with code recomputation, and 29 with either LLM or Jev verification. Independent result. https://arxiv.org/abs/2611.39088
 - **Coveo on Snowflake Decision (shopper-intent labelling, Nov 30)**: Decision labels search queries into intent clusters at full volume inside Coveo's Snowflake pipeline for merchandiser reporting. Coveo says it is "the first model we've tested that meets both our production pipeline performance SLOs and our budget requirements" (private preview). Snowflake's internal benchmarks give 88.5% overall, 90.1% classification and 97.5% binary, at $0.042 per million tokens and about 1.58 ms per row; its illustrative cost is about 70% below frontier LLMs. There are no Coveo accuracy or outcome numbers. Vendor claim (named customer quote). https://www.snowflake.com/content/snowflake-site/global/en/blog/integrate-ai-every-pipeline-snowflake-decision
@@ -497,6 +497,90 @@ Most hosts could not be opened by the research tools this run (network policy); 
   - DecisionRAG on Japanese privacy law: Recall@5 0.70 vs 0.46 on held-out questions (https://github.com/nibura2002/decision-rag).
   - Clay, Jeff Barg on Latent Space (Nov 26): "hasn't put Jev into production yet". About $1,500 to score 40M companies (thought experiment).
   - Context: NVIDIA Nemotron 3.5 Decision (8B open, mid-December); CrowdStrike Falcon Guardian decision models up to 20x faster input processing on NVIDIA LPX (vendor).
+
+### Added 2026-12-02
+
+- **IBM Research, semantic query engines with decision models (arXiv 2612.00949 and DecideSQL 2612.00962, listed Dec 2)**: Decision models answer natural-language SQL predicates, and LLMs serve as rivals or as a cascade's escalation tier. Answers were scored against two references, the human gold and what the text says.
+  - Without labels, elephant-1 (9B) matched or beat gpt-oss-120b on 12 of 21 SemBench queries, at about a twelfth of the cost and a ninth of the time.
+  - With 200 labels per predicate, the best decision model made 5.5–10% fewer answer errors than the best open LLM; the LLMs nearest in accuracy cost 19–91 times as much.
+  - Taking an LLM's answer as final on escalated decisions made errors worse in 17 of 26 cells (gold) and 19 of 26 (text). Only GPT-4.1 helped, cutting errors up to 27%.
+  - Escalating only the 0.3–0.7 band never hurt beyond noise.
+  - Independent result. https://arxiv.org/abs/2612.00949
+- **ApowerB / unnamed industrial manufacturer (supplier-email triage and order-acknowledgement line checks, production, Dec 1)**: Jev replaced Gemini and Qwen for the deciding steps (email type, yes/no per order line); answers between 0.3 and 0.7 go to a human, and an LLM still writes. The volume is 3,500 emails and about 800 acknowledgements a week. On an index where the LLM version is 100:
+  - model cost 100 → 1;
+  - workflow time 100 → about 73;
+  - accuracy about 90% → about 95%;
+  - documents left for a human 100 → 50.
+  - No labelled bench or sample size is published. Published case (production, vendor-reported). https://dev.to/anis_meziani_52aab42304a8/how-we-made-an-ai-workflow-100x-cheaper-and-27-faster-we-stopped-asking-an-llm-to-decide-k7i
+- **Vanguard, Jev-style models vs LLM judges for training-data selection (arXiv 2612.01182, listed Dec 2)**:
+  - Hosted Jev selected data at least as well as a large LLM judge at about a fifth of the API cost (Jev 1.14 +0.028 on HelpSteer2).
+  - An open 4–12B backbone read through its option probabilities did as well, so the gain is single-pass scoring, not decision training.
+  - Every scorer overstated the quality of its top quarter; Platt scaling on 100 items fixed it (calibration error below 0.05).
+  - Independent result. https://arxiv.org/abs/2612.01182
+- **ImmuneFOMO, 17 decision models vs 6 LLMs (Dec 2; also on HackerNoon)**: The tasks were BANKING77, When2Call, MMLU-Pro and Mind2Web, with 1,600 items per model.
+  - Leaders: bison-1 87.5% and SubQ 86.7%. Cheap chat models: Luna 71.3%, Haiku 67.8%.
+  - On 713 shared items, SubQ scored 87.9% at $0.018 per 1,000 and 199 ms, against GPT-6.1 Terra at 86.5%, $0.957 and 1,614 ms.
+  - At p ≥ 0.9, SubQ acted on 70% of items at 97.9% accuracy, against Terra's 89.3%.
+  - Independent result (public data). https://dev.to/immunefomo/whats-the-best-decision-model-i-benchmarked-17-against-gpt-61-and-claude-548m
+- **MARS FLAG, Decision-Rerank RAG on Japanese Wikipedia (Qiita, Dec 1)**: Hybrid search, then a judge filters articles, sections and chunks, then Claude Haiku answers. On 150 questions over 10,000 pages, Hit@1 was:
+
+  | Judge | Hit@1 | Time per question |
+  |---|---|---|
+  | Vector only | 0.705 | 0.35 s |
+  | Jev | 0.826 | 1.46 s |
+  | ruri 310M reranker | 0.924 | 2.20 s |
+  | Self-hosted Strands Decider | 0.758 | – |
+  | LLM yes/no | 0.561 | – |
+
+  The questions were written by a model and their snippets verified by script. Published case (company test; negative against the reranker). https://qiita.com/k-kawashima/items/a03691a94c8e222f7e53
+- **Narkhede, calibration audit of Laya vs Qwen3-8B for triage (arXiv 2612.00235, listed Dec 2)**:
+  - Laya kept its answer across 11 option orders on only 28% of items, and its accuracy fell from 79% to 46% between 20 and 40 options. On Khmer it was 17% accurate at 69% confidence.
+  - A Laya-to-LLM cascade saved 11–49% of LLM compute at equal or better accuracy, but only where Laya was competent.
+  - Independent result. https://arxiv.org/abs/2612.00235
+- **Agilent data architect, Snowflake Decision as an agent answer reviewer (dev.to, Dec 1)**: Snowflake Decision checks a Cortex Agent's answers for support, absence claims, source confusion and incomplete code.
+  - On 18 synthetic regression cases it matched 18/18 earlier, then 12/18 and 11/18 on Nov 30 reruns, accepting three unsupported answers.
+  - The region setting changed and no model version was pinned.
+  - The author keeps it as a "second opinion", not a blocker.
+  - Negative result. https://dev.to/swaroop_krishna_e2f4b83b2/i-added-snowflake-decision-to-my-agent-then-i-checked-what-it-reviewed-gc1
+- **Nodo Labs, "questions as features" with Cloudflare Clef-flash (GitHub, Dec 1)**: An LLM writes about 20 yes/no questions, Clef-flash answers them, and logistic regression combines the answers.
+  - Wins: Civil Comments 82.8% vs embeddings 71.0% and Opus zero-shot 68.4%; Beans 96.6% vs 92.3%.
+  - Losses: argument quality (63.4 vs Opus 70.8) and GoEmotions (below Clef zero-shot).
+  - Cost: about $2 of Workers AI vs about $30 of Claude.
+  - Independent result. https://github.com/nodo-labs-uk/questions-as-features
+- **Update, Cmpnd SideQuestions DSPy optimizer (Dec 1)**: A reflection LLM proposes yes/no side questions, Jev answers them, and a regression combines them.
+  - Deceptive hotel reviews: 57.3% → 79.5% at 0.07 s and $0.059 per 1,000, vs GPT-6-Luna 72.0% at 1.74 s and $0.136.
+  - Ghostbuster essays: 51.2% → 100%.
+  - The questions transfer to Clef-flash, djev and pplx-decider.
+  - Vendor claim (benchmark). https://www.cmpnd.ai/blog/optimizing-decision-models-side-questions.html
+- **sushgandhi decision-model-lab (GitHub, Dec 1)**:
+  - On 400 held-out CFPB complaints, Jev scored 91.5% zero-shot (92.75% with 3 retrieved examples) vs TF-IDF 88.25%.
+  - On 90 RCAEval incidents, Jev found the right component 78.9% of the time but component and fault together only 28.9%, vs 47.8% for boosted trees. GPT-5.6-sol finished only 39 of 90 before its quota ran out.
+  - Community demo (answer keys). https://github.com/sushgandhi/decision-model-lab
+- **VS Code model routers (1.147, Nov 18; 1.149, Dec 2)**: gpt-6-luna-decisions scores user-written routes and picks which LLM runs each chat. 1.149 adds a form editor and shows each route's score and the decision time. A known issue: the first message fixes the route, so hard follow-ups can stay on the "quick" model. No numbers. Vendor product feature. https://code.visualstudio.com/updates/v1_149
+- **layaToolGuard, MCP tool-poisoning scanner (GitHub, Dec 1)**: Rules plus the open Laya decision model. Poisoned tools blocked rose from 22% to 72% and the review band fell from 47% to 17% of tools, with 6.8% of clean tools blocked; AUROC 0.98. Community demo. https://github.com/vishalmysore/layaToolGuard
+- **MobSys1-Bench, next-location choice (FBK, arXiv 2612.01275, listed Dec 2)**: 17 decision models on 54,177 decisions.
+  - Best top-1: 42.9% and 63.1%, ahead of all heuristics.
+  - The models picked "unseen place" at most 16.7% of the time when it was right 39.4%.
+  - A threshold fitted in New York and applied to Tokyo added 9.0–24.4 points.
+  - Independent result. https://arxiv.org/abs/2612.01275
+- **Update, NVIDIA Groq 3 LPX for agent-security decision models (developer blog, Dec 1)**: Against cybersecurity providers' current production setups, Gemma 4 31B decisions ran with 11x lower median and 26x lower p95 latency (about 600 ms → 55 ms), and ModernBERT ran about 17x faster. For Clef the summary says about 30x but the figure caption says about 3x (Clef-Flash vs H100). Vendor claim (speed only). https://developer.nvidia.com/blog/reduce-decision-model-latency-for-agent-security-with-nvidia-groq-3-lpx/
+- **Kepler objects of interest, Jev 1.13 vs NASA archive labels (undated gist; backfill)**: On 8,054 objects, Jev matched the archive 72.5% of the time, vs 64.4% for a pre-set 3-rule baseline and 49.0% for the majority class; CANDIDATE recall was 45%. It cost about $0.34 at 322 ms median. Round 2 was designed after round 1 scored 54.2%. Independent result (post-hoc). https://gist.github.com/ipaulsmith/e5c3ae3a492a455435d5bfc161404312
+- **Smaller (Dec 1–2)**:
+  - OpenAI re:Invent AIM381-S robot-arm sorting demo: Decisions API decisions "nearly 10x" faster than the Responses API (attendee recap; https://qiita.com/code-tanuki/items/1bda452c296f270a3955).
+  - Instinct-Reranker (ZooWork.ai, 2612.00868): rerankers built as decision models (vendor research).
+  - World Decision Model agent monitor (Novo Ordo, 2612.00802): 91.03% AUROC (vendor research).
+  - TypeSafe "Idea Fuel" showcase: voice coffee ordering at about 200 ms, Creature Forge, pg-redact, DWIM (https://typesafe.ai/idea-fuel).
+  - Limitime iOS app: the Decisions API picks from app-generated feasible settings, and the user approves (https://qiita.com/ys05181406/items/17148751fbc9bc4e30d4).
+  - Biviu: Jev-scored list builder (https://biviu.com).
+  - whisper.horse: Jev puzzle game (https://whisper.horse).
+  - Microsoft .NET decision-agent tutorial on Microsoft-Decision-1.1, with no measurements (https://devblogs.microsoft.com/dotnet/build-a-decisionpowered-dotnet-agent-with-microsoft-agent-framework-and-microsoft-foundry/).
+  - pbmc10k Jev cell-cluster triage: 70.2% of cells auto-assigned, no expert comparison.
+  - micro-decision-1: local model at about 5 ms.
+  - Context: Nemotron 3.5 Decision ships Dec 15.
+- **Backfill, older uncatalogued benchmarks**:
+  - AY Automate: 791 labelled decisions; a Jev-first cascade at 0.80 matched GPT-5.6 Terra at 26–28% of its cost (Sep/Oct; https://www.ayautomate.com/blog/jev-vs-llm-benchmark).
+  - Aman Kumar: 16,000 calls including real pipeline decisions (https://amankumar.ai/blogs/jev-measured).
+  - LangWatch: Jev vs sub-1B open models (https://langwatch.ai/compare/jev-benchmark).
 
 ## Checked and left out
 
