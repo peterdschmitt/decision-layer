@@ -16,7 +16,7 @@ stats:
   - value: "44%"
     label: "of requests sent on to the LLM"
   - value: "0.1 s"
-    label: "wait when the decision model was sure, against 3.4 seconds"
+    label: "wait when the decision model was sure. LLM alone: 3.4s"
 statsNote: "All numbers come from one Trustle test, published Oct. 30, 2026."
 snapshot:
   - label: "Why it matters"
@@ -56,9 +56,7 @@ The right role reads stored passwords and little else. For a request like this, 
 
 An over-broad role gives a mistake or an attacker more reach. Trustle’s old ranking picked an over-broad role 27% of the time.
 
-So Trustle tested an LLM, Google’s Gemini. It got the role right almost every time. But it was slow and cost more, and it sometimes gave a different answer when asked again.
-
-Trustle also points out that any confidence an LLM states is text it wrote, not a measurement.
+So Trustle tested an LLM, Google’s Gemini. It got the role right almost every time. But it was slow and cost more. It sometimes gave a different answer when asked again.
 
 That is the unknown risk of an LLM alone. Stop using LLMs alone.
 
@@ -68,7 +66,7 @@ A decision model is an AI that answers fixed questions. It gives each possible a
 
 In Trustle’s test, the decision model answered first. The LLM saw only the requests it was unsure about. Most requests got an answer in a tenth of a second.
 
-I like this test because Trustle ran all three: the LLM alone, the decision model alone and the two together. Only the two together did well on every count.
+I like this test because Trustle ran all three: the LLM alone, the decision model alone and the two together. Only the two together matched the LLM’s accuracy at about half its cost.
 
 ## Four ways to pick a role
 
@@ -87,7 +85,7 @@ Trustle ran four setups on the same test requests.
 
 **The decision model alone.** It was fast and cheap, but wrong more often than the LLM. It was not good enough on its own.
 
-**The two together.** The decision model decided first. When it was unsure, the request went to the LLM. That kept the LLM’s accuracy and cut its workload by more than half.
+**The two together.** The decision model decided first, and unsure requests went to the LLM. That kept the LLM’s accuracy. The LLM handled fewer than half the requests.
 
 ## Who did it
 
@@ -136,7 +134,7 @@ Trustle wrote the right answer for each before running anything, and froze it. E
 
 ## Where it fell short
 
-The decision model alone was not good enough. It got 91.4% of roles right, well below the LLM. The coupling is what made it work.
+The decision model alone got 91.4% of roles right, well below the LLM.
 
 Trustle lists jobs the decision model did badly. It missed roles that gain power indirectly, such as one that can run code under a stronger account. It struggled with counting, such as telling whether a role went past a set limit. It also struggled with requests that need more than one role.
 
@@ -146,7 +144,7 @@ Trustle also used the decision model to rate how risky a role is. The first try 
 
 So Trustle split it into narrow questions. Each asked one thing, such as whether the role can read secrets or raise its own access. Code then combined the answers.
 
-The narrow questions worked. Trustle says three habits helped most: narrow questions, a “none of these” option, and word labels instead of number scales.
+The narrow questions worked. Trustle says three habits helped most: narrow questions, a “none of these” option, and named levels such as “low” or “high” instead of number scales.
 
 ## How it works
 
@@ -170,7 +168,7 @@ The narrow questions worked. Trustle says three habits helped most: narrow quest
 
 **Customers.** In the test, most requests got an answer in a tenth of a second instead of seconds. The unsure ones waited a little longer than with the LLM alone.
 
-**Revenue.** In my view, faster approvals mean people spend less time blocked, waiting to work.
+**Revenue.** In my view, faster approvals mean people spend less time blocked.
 
 **Risk.** Over-broad roles stayed rare. Each pick by the decision model comes with a percentage. Logged, it shows an auditor how sure the decision model was.
 
@@ -182,11 +180,11 @@ The narrow questions worked. Trustle says three habits helped most: narrow quest
 
 ### The hard questions
 
-**Should every unsure request go to an LLM?** Not always. Anansi News, a Ghanaian news site, tested this on filing stories into sections. On the stories its decision model was unsure about, its old LLM did worse, [in a test by Kiseki Labs, which owns the site](https://kisekilabs.com/blog/llm-classification-cost-typesafe-jev/).
+**Should every unsure request go to an LLM?** Not always. Anansi News, a Ghanaian news site, tested this on filing stories into sections. On the stories the decision model was unsure about, the old LLM did worse than the decision model, [in a test by Kiseki Labs, which owns the site](https://kisekilabs.com/blog/llm-classification-cost-typesafe-jev/).
 
 **Can a user trick it into granting a bigger role?** A commenter on Hacker News asked how it holds up against tricks like that. Trustle has not published that test. I would run it before going live.
 
-**Is this worth automating?** Another commenter asked whether picking roles happens often enough to need it. My answer: most users don’t know which of hundreds of roles is the narrowest, and every wrong guess grants too much or too little.
+**Is this worth automating?** Another commenter asked whether picking roles happens often enough to need it. My answer: most users don’t know which role is the narrowest. Every wrong guess grants too much or too little.
 
 **Who should own this?** I would give the bar to whoever owns access policy, often the head of security. They decide how sure the decision model must be before its pick stands.
 
@@ -230,17 +228,17 @@ My worked example adds the four-way count against an answer key, including over-
 ## The fine print
 
 - **The source.** Everything about the test comes from Trustle’s post by Adam Guymon, dated Oct. 30, 2026. The post does not give a job title. I have not rerun the test. It is a company test. Trustle has not said the setup is live for customers.
-- **The requests.** Trustle wrote all 66 requests and their answers. Each setup ran three times, so about 198 decisions each.
-- **Over-broad roles.** Across those runs, the gap between the pair and the LLM is about one decision against two. That is too few to call a difference.
+- **The requests.** Trustle wrote all 66 requests and their answers. Each setup ran three times, so 198 decisions each.
+- **Over-broad roles.** The two together made about one over-broad pick across those runs. The LLM alone made about two. That gap is too small to call a difference.
 - **The bar.** Trustle does not say which bar produced the pair’s results. A bar of 90%, set in advance, got 97.9% right on separate test cases. Gemini got 97.2% on those cases. Trustle does not say how many there were.
 - **The surest picks.** These are the decision model’s picks at 90% or more. They are not the same set as the 56% it settled in the two-together setup.
 - **The cost.** Trustle gives prices per thousand decisions. I turned them into percentages. Requests sent to the LLM pay for both models.
 - **Live use.** Trustle says it added the decision model to its assistant’s role suggestions. It does not say whether customers use it. It gives no revenue or yearly cost figures.
 - **The wait.** The LLM’s slowest 5% of answers took 11.2 seconds. Requests sent on to the LLM wait for both models.
 - **Same answer every time.** Gemini gave the same answer on all three runs for 94% of requests. The decision model did so for 97%. Trustle gives no figure for the pair.
-- **Follow-up questions.** On vague requests, Trustle reports the old ranking asked the user for more detail 14% of the time. Gemini did so 98% of the time. The decision model and the two together did so every time. Trustle does not say how the decision model asks.
+- **Follow-up questions.** On vague requests, Trustle reports the old ranking asked the user for more detail 14% of the time. Gemini did so 98% of the time. The decision model alone, and the two together, asked on every vague request. Trustle does not say how the decision model asks.
 - **The example role.** The 2,563-permission role came first for “a similar request,” in Trustle’s words.
-- **Risk scores.** Trustle then tuned how code combines the narrow answers. The scores moved closer to an unnamed outside reference. That test used 110 public Google Cloud roles.
+- **Risk scores.** Trustle then tuned how code combines the narrow answers. The scores then agreed more closely with an outside reference, which Trustle does not name. That test used 110 public Google Cloud roles.
 - **Hacker News.** The thread from Nov. 9 had three comments. Trustle did not reply there.
 - **Anansi News.** Kiseki Labs published the test on Sept. 27, 2026. It used 540 real articles, judged against Claude Opus 5, an LLM, not people. Below 70% certainty, its old LLM matched the judge 37% of the time. The decision model matched it 69% of the time. The change was in code review, not live.
 - **Models.** The decision model was jev-1.14.0. The LLM was Gemini 3.8-flash.
@@ -249,4 +247,4 @@ My worked example adds the four-way count against an answer key, including over-
 
 ## One next step
 
-Trustle’s pair kept the LLM’s accuracy at about half the cost. My worked example runs the same four-way count on your own past decisions. Subscribe below for access.
+Trustle’s pair kept the LLM’s accuracy at about half the cost. My worked example shows you how to run the same four-way count on your own past decisions. Subscribe below for access.
