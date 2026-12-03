@@ -582,6 +582,111 @@ Most hosts could not be opened by the research tools this run (network policy); 
   - Aman Kumar: 16,000 calls including real pipeline decisions (https://amankumar.ai/blogs/jev-measured).
   - LangWatch: Jev vs sub-1B open models (https://langwatch.ai/compare/jev-benchmark).
 
+### Added 2026-12-03
+
+- **Nagaoka University of Technology student, Jev for typo detection in cooking steps before translation (Qiita, Dec 2)**: Jev answers a yes/no "is this word a typo or a contextual error?" for every word, with the dish name as context. Errors were inserted into real Wikibooks recipes (352 misspellings, 320 real-word swaps); a 300-step dev set and a 1,000-step evaluation set were kept separate.
+
+  | Method | F1 | Clean steps falsely flagged | Median time | Cost per 1,000 |
+  |---|---|---|---|---|
+  | Jev | 0.94 | 2% | 186 ms | $0.08 |
+  | Claude Sonnet 5.5 | 0.95 | 6% | 1,152 ms | $1.05 |
+  | Claude Haiku 4.5 | 0.91 | 13% | 1,060 ms | $0.40 |
+  | Dictionary + RoBERTa | 0.92 | 1% | – | – |
+  | Dictionary | 0.67 | – | – | – |
+
+  The LLMs caught more real-word swaps (95–97% vs 88%). Jev was adopted for the club's app. Independent result (community; answer key; synthetic errors). https://qiita.com/haruto-kamijo/items/0c6d0a04c70425fade01
+- **UniBays, a semantic database built on decision models with selective LLM escalation (Purdue and Utah, arXiv 2612.02918, listed Dec 3)**: Decision models score every predicate. Scores are calibrated online, and only selected items go to a frontier LLM, to meet query-level precision and recall targets.
+  - On SemBench, against Palimpzest, LOTUS and SEMA, it was 56.8–82.4x faster and 3.2–7.9x cheaper, with the highest mean quality (0.858).
+  - It finished all 27 billion-candidate TPC-DS-based queries (F1 0.77–1.00), where the baselines timed out.
+  - Independent result. https://arxiv.org/abs/2612.02918
+- **Brom & Weigang, "Confidence Is Not a Promise" (University of Brasília, arXiv 2610.36311; v1 Oct 26, v3 in the Dec 3 listing; backfill)**: An audit of Laya and Jev 1.13 thresholds.
+  - Point-estimate thresholds broke their accuracy promise in 147 of 190 evaluations; Learn-then-Test kept it in all.
+  - Calibrated in English, Jev kept a 95% promise in 8 of 51 locales. Typing noise breaks promises.
+  - A fine-tuned Laya needs 250–8,000 labels to match Jev.
+  - Confidence AUROC was 0.80–0.96.
+  - Independent result. https://arxiv.org/abs/2610.36311
+- **Merge Decision 4B, git merge-conflict resolution with confidence (Model Training Project, GitHub Dec 3)**: On 402 unseen Java conflicts, scored against what the developer actually committed:
+  - Merge Decision 4B: 49.3% exact;
+  - a no-model rule: 37.1%;
+  - fine-tuned Qwen3 14B: 27.1%.
+  - At confidence ≥ 0.75 it answers about a third of conflicts at about 70% right and leaves the rest to the developer.
+  - Independent result (community). https://github.com/Model-Training-Project/Merge-Decision-4B
+- **Gemini Decision 1 vs Gemini 3.5 Flash-Lite as a preference judge (bzantium, GitHub Dec 3)**: On 1,000 HelpSteer3 human-labelled pairs judged in both orders:
+  - accuracy 0.786 vs 0.778 (a tie), Brier 0.152 vs 0.156;
+  - order-swap flips 13.2% vs 18.3%;
+  - $0.31 vs $1.01 per 1,000 pairs;
+  - identical answers when repeated or batched.
+  - Independent result. https://github.com/bzantium/gemini-decision-judge
+- **"Did They Answer?", Jev judging Irish ministers' written answers (Kandarp Joshi; findings Oct 4, updated daily; backfill)**: Jev judged 40,600 replies for clarity, evasion technique and whether the question was passed on. No LLM.
+  - Findings: "clearly answered" fell from 44.6% to 38.9%; questions passed on rose from 14% to 26%.
+  - Trust checks:
+    - 72.5% agreement with blind human labels (κ 0.59);
+    - 81% against 400 rule-written labels;
+    - QEvasion 70.5% vs a 66.9% majority baseline;
+    - calibration error 0.03.
+  - The author's verdict: good for trends, not single replies. About $1.80 in total.
+  - Community demo (real public data). https://github.com/Kandarp-Joshi-007/did-they-answer
+- **pgdocket, Jev routing Kubernetes issues to 10 SIGs (Elyas Ebrahim; Oct 19/22; backfill)**: On 500 maintainer-labelled issues:
+  - 88.8% agreement, macro-F1 0.83;
+  - after calibration, 90% of issues auto-routable at ≥ 90% precision (95% confidence), or 56% at ≥ 95%;
+  - batching 20 rows per request changed 15% of answers and cut accuracy from 88% to 80%;
+  - $43 per million rows.
+  - Independent result (real labels; not a user deployment). https://github.com/ElyasEbrahim/pgdocket/blob/master/docs/phase1/kubernetes-triage.md
+- **Decision models as RAG rerankers (dchristopoulos, measured Oct 5; backfill)**: nDCG@10 on BEIR (SciFact / NFCorpus):
+
+  | Reranker | SciFact | NFCorpus | Price per 1,000 queries | Time |
+  |---|---|---|---|---|
+  | Jev 1.13 | 0.824 | 0.425 | $1.05 | 0.65–1.7 s |
+  | GPT-5.6 Luna | 0.815 | 0.423 | $3.77 | 9.1 s |
+  | No reranker | 0.702 | 0.373 | – | – |
+  | Clef-flash | 0.753 | 0.387 | – | – |
+  | Laya | 0.472 | 0.293 | – | – |
+
+  Clef-flash was not clearly better than no reranker; Laya was far worse. Independent result. https://github.com/dchristopoulos/system1-rerank-bench
+- **Laya-IDS, fine-tuned Laya vs XGBoost for intrusion detection (Somansh1; Oct 16, updated Dec 2; backfill)**:
+  - Network flows: XGBoost wins (TPR at 1% FPR 0.836 vs 0.740) and is about 100x faster.
+  - Raw HTTP under next-day drift: Laya AUROC 0.875 vs 0.842, not significant, but its threshold transferred better (realised FPR 0.087 vs 0.207).
+  - Negative result (independent). https://github.com/Somansh1/laya-ids
+- **VIP Traffic Light, Laya for membership-churn risk colours (diogowommer, GitHub Dec 2)**: On 40 labelled synthetic cases, Laya scored 60% and the Typed Decisions checkpoint 75%, against 90% for a keyword baseline. The author's verdict: "insufficient for automation". Negative result (community). https://github.com/diogowommer/decision-model-poc
+- **OpenStreetDrive, a driving simulator: rules vs Jev vs LLMs (BrendanH18; runs Nov 11–27; backfill)**:
+  - City suite: rules 12/12, Jev 2/12, Claude Haiku 5.5 3/12.
+  - Challenges: Jev 62/62 at $1.26; Haiku 61/62 at $4.07.
+  - Independent result (negative for both models against rules). https://github.com/BrendanH18/OpenStreetDrive
+- **GoodHunch, Jev in open-source maintainer tools (onlydole, GitHub Dec 2)**: "Deterministic proof first, calibrated hunch second".
+  - It stopped 12/12 sanitized historical supply-chain attacks with 0 auto-merges, and cleared 72 of 84 unseen bot PRs for $0.10.
+  - On 42 published advisories it bounced 0 genuine reports.
+  - On 200 PRs, 194 drew no docs-drift flag, for $0.0062.
+  - Community demo (real historical data, small). https://github.com/onlydole/goodhunch
+- **Nitro, Jev choosing tools for Grok Build (daniel-farina, Sep 20; backfill)**: Jev keeps 8 of 25 tools once per turn. That made it 14–40% cheaper on three coding tasks, and every run passed. The first version, which asked before every step, cost 70% more because it broke the prompt cache. Community demo. https://github.com/daniel-farina/nitro
+- **Kauche (Japanese startup), Jev as reply gate for an internal Slack "AI employee" bot (Zenn, Dec 3)**: A Claude Agent SDK bot handles CS BigQuery lookups, Notion questions and alert triage. Jev reads the last 8 thread messages and the bot replies only at ≥ 0.7. Every misfire becomes a regression test. No numbers; a PoC that customer support uses heavily. Published case (company, internal). https://zenn.dev/kauche/articles/f8ca28fa05885f
+- **HN practitioner, a decision model on agent egress traffic (ttul, Dec 3)**: A decision model scores every network request agents make on four axes, among them alignment and exfiltration. Marginal scores go to a big model, significant events to humans, and the prompts are hill-climbed against a stronger model. "Saving a billion tokens a day". Unverified. https://news.ycombinator.com/item?id=50741406
+- **Exa Decisions, powered by Jev (Exa blog, Dec 2026)**: Up to 100 typed questions per search, answered by Jev over the top results, free on top of the search price. Suggested bands: above 0.8 act, below 0.2 drop, in between to a human or an agent. Vendor claim (launch). https://exa.ai/blog/exa-decisions
+- **UiPath, "Your Automation Is Overthinking It" (AI Engineer, YouTube Dec 2)**: Maestro Flow combines deterministic steps, Jev decisions and agent reasoning, with fraud-investigation, tournament-reranking and email-routing examples. A headline elsewhere claims "50x faster, 7.1x cheaper", which I could not open. Vendor claim (numbers unverified). https://www.youtube.com/watch?v=L7hEflQAQeg
+- **Chess, Clef vs Jev (ickas/benchessmark, Oct 6; backfill)**: Over 100 games graded by Stockfish, Clef beat Jev 57–43 (+49 Elo) and Clef-flash beat Jev 55.5–44.5; Jev was cheapest. Independent result. https://github.com/ickas/benchessmark
+- **Research listed Dec 3 (no business outcome)**:
+  - Jev Digital Twin (UMD et al., 2612.03130): a 4B model of individual choices reaching 92% of human retest agreement, vs 85% for a GPT-4.1 twin; share error 1.2 vs 9.5 points; under a tenth of the cost.
+  - Optio-Audio-Jev (Idiap, 2612.04027): keeps 86–90% on 50-option audio questions where a Jev-style head falls to 22–24%.
+  - Visual-JEV (2612.03252): 11.61x faster than generating a rationale.
+  - ReSOAR (2612.02952): decision-model "reflexes" on a Unitree G1 humanoid.
+  - Small Heads, Strong Decisions (2611.15592 v5): the backbone matters more than the head.
+- **Smaller (Dec 2–3)**:
+  - Kotoba Pon word-puzzle game: 2.75M Jev pair scores computed in advance for about $22; embeddings could not replace them (Spearman 0.50) (https://zenn.dev/yorksyo/articles/d6c4912aad42e6).
+  - Cisco Project Quarry: built-in `system_one` adapter for Jev-scored agent-action rules (Qiita design proposal; https://qiita.com/yasunakamura/items/38bae247594a4e334296).
+  - Gemini Decision 1 webcam "digital fasting" PWA: 677 ms per 8-question call (https://qiita.com/yangon/items/090365317ca7751d4c1c).
+  - Vercel MCP `generate_ai_gateway_decision` tool (Dec 2 changelog).
+  - VS Code 1.149 router GUI walkthrough showing route scores (Qiita).
+  - layaVsArtex simulated HexStrike and PentAGI defence with Laya: 0 false containments in 288 synthetic replays (dev.to).
+  - TalkOps "Jev Smart Mode" model-tier routing: under 70 ms, a claimed 80–90% token-cost cut on simple checks (vendor claim, dev.to Dec 3).
+  - Show HN Ippon, a Mac runtime (Kettei Dot 15 ms; vendor speed claims).
+  - Show HN Pine, an event-driven agent harness with Jev examples.
+  - Pervaziv "Cortex General Decisions" press release (not opened).
+  - pdf-race: Jev 12/12 on arXiv metadata at $0.0022 vs Gemini $0.036–0.088 (Sep; backfill).
+  - frontier-orchestration: Jev routing pick 1.00 vs rules 0.60 on 20 tasks.
+  - Dhwani Desk Kannada helpline: 30 of 34 synthetic hazards caught.
+  - SocialDecider-Auto open automotive decision models.
+  - RWKV7-Decision 2.9B.
+  - Watch for: JASCO "Jev Cascade with error control" (code only, paper not found), the shiga-med CT-findings study (results not public) and the sinhat98 Zenn turn-taking comparison (not published).
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
