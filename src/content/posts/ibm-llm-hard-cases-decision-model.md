@@ -1,6 +1,6 @@
 ---
 title: "Letting an LLM settle a decision model’s hard cases backfired in most of IBM’s tests"
-dek: "Stop using LLMs alone. But when you couple an LLM with a decision model, which cases it gets matters. In IBM’s tests, sending only the coin flips never hurt."
+dek: "Stop using LLMs alone. But when you couple an LLM with a decision model, which cases it gets matters. In IBM’s tests, sending the LLM only the near-even cases never hurt."
 kind: Reality check
 readMinutes: 7
 author: Peter Schmitt
@@ -22,11 +22,11 @@ snapshot:
   - label: "Where the money is"
     text: "The LLMs cost many times as much as the decision model. Paying for cases they decide worse is waste."
   - label: "Why AI alone hasn’t delivered it"
-    text: "An LLM alone carries unknown risk. On the hard cases, even the records and the text often disagree."
+    text: "An LLM alone carries unknown risk. In IBM’s tests, the best decision model made fewer errors than every open LLM."
   - label: "What to do"
     text: "Send the LLM only the cases it decides better on your own past cases. Start with the coin flips."
   - label: "What we haven’t checked"
-    text: "IBM used public data, not live systems. It did not test Jev, the decision model in my earlier posts."
+    text: "IBM used public data, not live systems. It did not test Jev, the TypeSafe decision model from my earlier posts."
 sources:
   - title: "Hassanzadeh, Vu and Subramanian (IBM): Do Semantic Query Engines Need LLMs? An Experimental Study of Decision Models, arXiv 2612.00949 (Dec. 1, 2026)"
     url: https://arxiv.org/abs/2612.00949
@@ -45,17 +45,17 @@ sources:
     grade: Company report
 ---
 
-Stop using LLMs alone. An LLM alone carries unknown risk. More companies now couple an LLM with a decision model instead.
+Stop using LLMs alone. An LLM alone carries unknown risk. The better method couples an LLM with a decision model.
 
 A decision model is an AI that answers fixed questions. It gives each possible answer a percentage. A common way to couple the two is simple. The decision model answers first, and the hard cases, the ones it is unsure about, go to the LLM for the final word.
 
-IBM researchers just tested that setup. In most of their tests, it made answers worse.
+IBM researchers just tested that setup. It made answers worse in 17 of 26 tests.
 
 Here is the kind of case they used. Drivers in the United States file safety complaints about their cars with the government. In some, the form has the box for “fire” ticked, but the driver’s own account mentions only smoke.
 
 Was there a fire? The form says yes. The words say maybe not. Handing a case like this to an LLM does not settle it.
 
-However, when coupled with a decision model, the LLM does help, on the cases it decides better.
+However, when coupled with a decision model, the LLM should get only the cases it decides better than the decision model.
 
 In IBM’s tests, one simple rule never made things worse. Send the LLM only the true coin flips, where the decision model’s percentage sits near the middle.
 
@@ -66,11 +66,11 @@ IBM compared these setups on the same questions, scored against the records peop
 | What happens to the hard cases | Result |
 | --- | --- |
 | The decision model decides alone | The starting point |
-| The LLM has the final word on the unsure cases that matter most | Worse in most tests |
-| The LLM decides only the coin flips, and its answer is final | Better in many tests, worse in none |
+| The LLM has the final word on the unsure cases that most affect the result | Worse in most tests |
+| The LLM decides only the coin flips, and its answer is final | Better in some tests, worse in none |
 | The LLM’s answer counts as one more piece of evidence | Better in some tests, rarely worse |
 
-Each test paired one LLM setup with one kind of data. IBM counts a change only when it is too big to be chance.
+IBM ran 26 tests. Each paired one LLM, asked in one way, with one kind of data. IBM counts a change only when it is too big to be chance.
 
 ## Who did it
 
@@ -82,7 +82,7 @@ IBM does not sell the decision models it tested. They are open models from Base 
 
 The data came from three places. There were US car-safety complaints, critics’ movie reviews and Amazon product reviews.
 
-Each question had a yes or no answer. Does this complaint describe a fire? Is this review positive? IBM gave the decision models and the LLMs the same few hundred examples with known answers.
+Each question had a yes or no answer. Does this complaint describe a fire? Is this review positive? IBM gave the decision models and the LLMs the same 200 examples with known answers for each question.
 
 The decision model went first. Then IBM sent its hard cases to the LLM in different ways and counted the errors.
 
@@ -98,15 +98,15 @@ On cases like these, there is no single right answer. Handing them to an LLM swa
 
 **The decision model was strong on its own.** With a few hundred examples per question, it made fewer errors than every open LLM IBM tried. No hosted LLM beat it by more than chance.
 
-**Final answers from the LLM made things worse.** When the LLM had the final word on the unsure cases that mattered most to the answer, errors rose in 17 of 26 tests. Against the text reading, they rose in 19.
+**Final answers from the LLM made things worse.** When the LLM had the final word on the unsure cases that mattered most to the answer, errors rose in 17 of 26 tests. Scored against the text instead, errors rose in 19 tests.
 
 **One LLM helped as the final word.** In that setup, GPT-4.1 was the only LLM that cut errors by more than chance. Its best result was on the car complaints, scored against the text.
 
 **Coin flips only was safe.** IBM counted a case as a coin flip when the decision model was close to an even split. Sending only those cases never made things worse. It helped in 11 of 26 tests.
 
-**Evidence, not a verdict.** IBM also mixed the LLM’s answer with the decision model’s percentage. It helped in up to 9 tests. It was clearly worse in at most 2.
+**Evidence, not a verdict.** IBM also mixed the LLM’s answer with the decision model’s percentage. It helped in about a third of the tests. It was clearly worse in no more than 2.
 
-**People may be the better buy.** IBM also priced paying people to answer some of the hard cases. Above a few dollars per query, that cut errors more than any use of the LLM, in every kind of data.
+**People cut errors most, at a price.** IBM also priced paying people to answer some of the hard cases. With a large enough budget, that cut errors more than any use of the LLM. IBM assumed the people were always right.
 
 ## How it works
 
@@ -118,7 +118,7 @@ On cases like these, there is no single right answer. Handing them to an LLM swa
 
 ## What it means for you
 
-**Money.** Every case sent to an LLM costs more and takes longer. By IBM’s count, the LLMs closest in accuracy cost at least 19 times as much as the decision model. Paying for cases the LLM decides worse is waste.
+**Money.** Every case sent to an LLM costs more and takes longer. By IBM’s count, the LLMs closest to the decision model in accuracy cost at least 19 times as much. Paying for cases the LLM decides worse is waste.
 
 **Risk.** In IBM’s example, a query asks for cars with crash complaints but no fire complaints. One wrong fire answer can drop a car from that list. A setup that adds errors on the hardest cases adds risk exactly where it hurts.
 
@@ -187,7 +187,7 @@ My worked example adds a test for whether a win is too big to be chance, and com
 - **Too big to be chance.** IBM counts a change when its 95% interval, from resampling, leaves out zero.
 - **GPT-4.1.** This applies to the setup where the LLM’s answer is final. The paper says its best cut was 27% on the car complaints against the text. A table in the paper shows a 32% cut for another version of the same LLM.
 - **The two answer keys.** The text reading was built by LLMs from OpenAI, Google and Anthropic, not by people. On the hard cases, the record and the text disagreed 25% of the time. The paper’s 35% figure also counts the LLMs’ own majority.
-- **Coin flips.** IBM’s coin-flip band starts at 30% sure. It ends at 70%. The result held against the records, the text, and a third key, the LLMs’ own majority answer. On movie reviews, that band held only 10% of decisions.
+- **Coin flips.** IBM’s coin-flip band covers cases where the decision model puts “yes” between 30% and 70%. The result held against the records, the text, and a third key, the LLMs’ own majority answer. On movie reviews, that band held only 10% of decisions.
 - **Evidence, not a verdict.** That setup was better in 7 to 9 combinations, depending on the answer key.
 - **Movie reviews.** IBM notes that part of the decision model’s edge on movies came from agreeing with critics where the quoted text did not support the verdict.
 - **Cost.** pplx-decider has no paid service. IBM priced it at another decision model’s rate. On that basis, the LLMs closest in accuracy cost 19 to 91 times as much. IBM assumed a price for each example answered by people. Below a small budget per question, the coin-flip band was the safe LLM option.
@@ -195,10 +195,10 @@ My worked example adds a test for whether a win is too big to be chance, and com
 - **Mixed answer keys.** With examples from the records but scoring against the text, handing over looked better in 11 tests. It looked worse in only 8.
 - **Decision model alone.** With 200 examples per question, the best decision model made 5.5% to 10% fewer errors than the best open LLM.
 - **Ticket sorting.** A separate study by Nikhilesh Narkhede, an independent researcher, sent a decision model’s unsure cases to an LLM. That saved 11% to 49% of the LLM’s computing time, but only where the decision model was already good at the task.
-- **Trustle.** Results are averaged over three runs of 66 requests. The decision model alone got 91.4% of roles right. The LLM alone got 98.0%, and the pair got 98.5%. Trustle wrote the 66 test requests and their answers.
+- **Trustle.** Results are averaged over three runs of 66 requests. The decision model alone got 91.4% of roles right. The LLM alone got 98.0%, and the pair got 98.5%. Trustle wrote the 66 test requests and their answers. By my math from Trustle’s prices, the pair’s model cost was 53% lower than the LLM alone.
 - **Anansi News.** On 83 stories where the decision model was below 70% sure, the LLM matched the answer key 37% of the time. The decision model matched it 69% of the time. The answer key was an LLM, Claude Opus 5, not people.
 - **Models.** IBM tested elephant-1 from Base Labs, and pplx-decider and pplx-decider-flash from Perplexity. The LLMs were gpt-oss-120b, Llama 4 Maverick, Mistral Large 3, Llama 3.1 405B, GPT-4.1 and Gemini 2.5 Flash.
-- **Independence.** Decision Layer is not affiliated with IBM, Base Labs, Perplexity, OpenAI, Google, TypeSafe, Trustle, Kiseki Labs, Anansi News or Jack & Jill.
+- **Independence.** Decision Layer is not affiliated with IBM, Base Labs, Perplexity, OpenAI, Google, TypeSafe, Trustle, Kiseki Labs, Anansi News, Meta, Mistral or Anthropic.
 
 ## One next step
 
