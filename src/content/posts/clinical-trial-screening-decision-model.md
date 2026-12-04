@@ -10,21 +10,21 @@ lastChecked: 2026-12-04
 modelVersion: Clinical System One (CS1-4B) as the decision model and GLM-5.3 as the LLM, as run in the researchers’ study
 stats:
   - value: "4x"
-    label: "as many judged-eligible patients in each top 20"
+    label: "as many judged-eligible patients in each shortlist"
   - value: "690x"
     label: "less LLM work than an LLM reading every chart"
   - value: "50%"
-    label: "of the top 20 judged eligible in a sepsis trial"
+    label: "of the shortlist judged eligible in a vitamin C trial"
   - value: "6.4x"
-    label: "faster than a bigger rival decision model"
-statsNote: "The pair is the LLM and the decision model working together. The 4x compares the pair with keyword search. All numbers come from the researchers’ preprint."
+    label: "faster than the strongest larger decision model tested"
+statsNote: "The pair is the LLM and the decision model working together. The 4x compares the pair with keyword search, not with an LLM alone. Study numbers come from the researchers’ preprint."
 snapshot:
   - label: "Why it matters"
-    text: "Trials need the right patients, and finding them means reading charts. The pair ranked 1,000 past patients without the LLM reading a single chart."
+    text: "Trials need the right patients, and finding them means reading charts. The pair ranked 1,000 past patients. The LLM read no charts to build the ranking."
   - label: "Where the money is"
     text: "LLM work fell 690-fold against having an LLM read every chart. The decision model is small enough to run on one desktop machine."
   - label: "Why AI alone hasn’t delivered it"
-    text: "An LLM reading every chart was about as accurate, but too costly to run on 1,000 patients. Used alone, it is an unknown risk."
+    text: "An LLM reading every chart was about as accurate in a smaller test. The researchers judged it too costly to run on all 1,000 patients."
   - label: "What to do"
     text: "Let the LLM turn the rules into questions. Let a decision model answer them for every record. Rank by the answers."
   - label: "What we haven’t checked"
@@ -44,7 +44,7 @@ Take one trial. It is testing vitamin C for patients in septic shock. To join, a
 
 Finding those patients means reading charts. Each chart can hold years of notes, scans and lab results.
 
-An LLM could read every chart. In a small test it was about as accurate, but the researchers found it too costly to run on 1,000 patients. Used alone, an LLM is also an unknown risk.
+An LLM could read every chart. In a smaller test, it was about as accurate. The researchers found it too costly to run on all 1,000 patients. In my view, an LLM used alone is also an unknown risk, because no one knows how often it is wrong.
 
 However, when coupled with a decision model, the LLM never reads a patient’s chart to build the list.
 
@@ -84,17 +84,19 @@ The test used 1,000 past patients from a public research database of intensive c
 
 The researchers took 17 registered trials and used their rules as written. They ranked patients for each trial with the pair and with keyword search.
 
-Each method made a shortlist of 20 patients per trial. To grade the lists, a separate run of the same LLM read each listed patient’s full record. It graded each patient as eligible, possibly eligible or not. It did not know which method had picked them.
+Each method made a shortlist of 20 patients per trial.
+
+To grade the lists, the same LLM then read each shortlisted patient’s full record. This grading step was separate from the ranking. It graded each patient as eligible, possibly eligible or not. It did not know which method had picked them.
 
 ## What happened
 
 **Four times the eligible patients.** On average, the pair’s shortlist held 3.5 judged-eligible patients per trial. Keyword search found 0.8.
 
-**It won almost every trial.** Thirteen trials had eligible patients to find. The pair ranked better than keyword search in all but one.
+**It won almost every trial.** In 13 trials, the grader found at least one eligible patient. The pair ranked better than keyword search in all but one.
 
 **A clear example.** In the vitamin C trial, half of the pair’s shortlist was judged eligible. Most of those judged not eligible missed one rule, the lactate level.
 
-**Far less LLM work.** The LLM only wrote questions, once per trial. Per patient, that took 690 times less LLM work than reading every chart.
+**Far less LLM work.** The LLM only wrote questions, once per trial. Spread across all the patients, the LLM did 690 times less work than reading every chart.
 
 ## Where it fell short
 
@@ -108,7 +110,7 @@ Keyword search won one trial, on blood clots. The study does not say why.
 
 **How it was trained.** The researchers published this. It learned from 12.4 million questions asked of real records. The answers came from three places: a larger LLM, rules applied to lab results and other fixed fields, and what later happened to patients.
 
-**Why it is small.** It runs on one desktop machine, about 2,000 notes an hour. The researchers note that data agreements “often rule out hosted models.” A small model can stay inside the hospital.
+**Why it is small.** It runs on one desktop machine, about 2,000 notes an hour. The researchers note that data agreements “often rule out hosted models.” Clinical System One can stay inside the hospital.
 
 **What the LLM does.** It turns rules written for people into questions a decision model can answer. That is a writing job, and LLMs are good at it.
 
@@ -125,7 +127,7 @@ Keyword search won one trial, on blood clots. The study does not say why.
 
 **Staff time.** In my view, a better shortlist means trial staff spend their time on likely matches. The study did not measure staff time.
 
-**Revenue.** Trials that fill faster finish sooner. The researchers say a team could have every candidate “ranked within days.”
+**Revenue.** In my view, trials that fill faster finish sooner. The study did not measure enrollment. The researchers say a team could have every candidate “ranked within days.”
 
 **Risk.** Patient records can stay on hospital machines. Each answer comes with a percentage from the decision model. I would check those percentages against a graded sample.
 
@@ -185,14 +187,14 @@ My worked example adds keyword search for comparison, scored against an answer k
 - **The trials.** Of 17 trials, 4 had no eligible patient among those graded. The rankings cover the other 13.
 - **The 4x.** The pair’s shortlist of 20 held 3.5 judged-eligible patients per trial, on average. Keyword search held 0.8. That is about 4.4 times. Counting “possibly eligible” too, it was about 3.8 times.
 - **The 690x.** This counts LLM work per patient, in the units LLMs are billed by. An LLM reading every chart was measured on 200 patients. The count leaves out the decision model’s own computing and any check of the top candidates.
-- **The comparison with an LLM reading every chart.** On 70 rules found in fixed fields, the pair scored 88% and the LLM 87%, too close to call. On 36 rules found only in notes, the pair scored 77% and the LLM 80%. Those 36 answers were set by the same LLM.
+- **The comparison with an LLM reading every chart.** On 70 rules found in fixed fields, the pair scored 88% and the LLM 87%, too close to call. On 36 rules found only in notes, the pair scored 77% and the LLM 80%. The answer key for those 36 rules came from that same LLM.
 - **Speed.** The decision model answered 40 questions about one note in 1.8 seconds. The strongest larger decision model, with 27 billion parameters, took 11.5 seconds. Part of that gap came from the other model’s code.
 - **Training.** The decision model is 4 billion parameters, built on Decision 2.0 Nox-4B. Its training answers came from GLM-5.3-Flash, from rules on structured data and from later patient outcomes.
-- **Release.** The researchers say the model and code will be released after institutional approval. I found no release yet.
+- **Release.** The researchers say Clinical System One and its code will be released after institutional approval. I found no release yet.
 - **Funding.** The study was funded in part by Brigham and Women’s Hospital and Massachusetts General Hospital. The preprint has no conflicts statement.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts.
 - **Independence.** Decision Layer is not affiliated with Mass General Brigham, Harvard, MIT, the makers of GLM-5.3 or Decision 2.0, Jack & Jill or Harness.
 
 ## One next step
 
-The pair found more of the right patients while the LLM read no charts at all. My worked example shows how to run the same ranking on your own records and rules. Subscribe below for access.
+The pair found 4 times as many likely matches as keyword search. The LLM never read a chart to build the list. My worked example shows how to run the same ranking on your own records and rules. Subscribe below for access.
