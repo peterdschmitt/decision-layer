@@ -687,6 +687,147 @@ Most hosts could not be opened by the research tools this run (network policy); 
   - RWKV7-Decision 2.9B.
   - Watch for: JASCO "Jev Cascade with error control" (code only, paper not found), the shiga-med CT-findings study (results not public) and the sinhat98 Zenn turn-taking comparison (not published).
 
+### Added 2026-12-04
+
+- **Texas crash narratives, Jev reads 5.0M police reports to count crashes involving pregnancy (Rafe & Das, Texas State University; arXiv 2610.00213, Sep 21; backfill)**: A regex screen flags 6,840 of 5,018,079 narratives (2017–2025). Jev answers an eight-question schema on those and on 499,306 unflagged ones, to estimate what the screen missed. No LLM is used.
+  - Jev confirmed 5,333 crashes.
+  - Blind human adjudication of a stratified sample gave sensitivity 0.999 and specificity 1.000.
+  - Corrected estimate: 5,467 crashes (95% CI 5,306–5,577), 58 with fetal harm.
+  - Narratives document only 2.6–3.1% of the pregnant drivers expected from vital statistics.
+  - Companion paper 2610.10321 (Oct 7): Kumo Tabular reads the coded fields of 5.6M crashes and Jev reads the narratives. Narratives show 15,074 phone-use injury crashes against 7,340 in the coded field. A Kumo-ranked re-read list finds discordance 7–58× as often as random reading.
+  - Independent result (real data; human answer key on a sample). https://arxiv.org/abs/2610.00213
+- **Clinical System One (CS1-4B), an LLM agent plus a decision model for trial screening (Mass General Brigham AI Institute and MIT; arXiv 2610.27099, Oct 19; backfill)**: CS1 is trained on 12.4M questions and answers from 3.6M patients and makes the per-record judgments. A generalist LLM writes cited answers over multi-year histories.
+  - On 963,408 held-out patients, it beat open decision models of up to 27B on 13 of 14 tasks, with 6.4× faster inference.
+  - Against 17 registered trials, it put 4× as many judged-eligible patients in the top 20 as keyword search, with 690-fold less LLM token use than LLM review of every record.
+  - Retrospective; not deployed. Independent result (health-system research; real EHR data). https://arxiv.org/abs/2610.27099
+- **QueryDesk, an internal AI service desk for an (unnamed) insurer, Fireworks Rune replaced the rule-based router (querydesk-ai, GitHub; eval Dec 2, decision Dec 3)**: The LLM (minimax-m3) answers knowledge-base questions and extracts service-request fields. Rune answers intent and category in one call, with a 0.86 probability floor. Code acts on the answers, and the rules take over if Rune fails. On a fresh held-out set of 123 messages, written by a blind LLM and hand-labelled before either engine ran:
+
+  | | Rules | Rune |
+  |---|---|---|
+  | Routing accuracy (target ≥ 90%) | 61% | **95%** |
+  | Informational questions routed right | 0% | 93% |
+  | Status questions routed right | 53% | 100% |
+  | p50 / p95 end to end | 3.7 / 4.6 s | 3.6 / 4.9 s |
+
+  - On the paired comparison, the rules alone were right on 1 row and Rune alone on 43 (p < 0.001).
+  - Rune was made the default on Dec 3.
+  - The messages are synthetic, the labels still await the team's review, and the runbook suggests a training or capstone build. Community demo (synthetic held-out answer key; an adoption decision). https://github.com/querydesk-ai/querydesk-orchestrator
+- **DSPy vs Jev on Kevin Madura's support-email classifier (Rhys Lindmark, GitHub and site, Dec 3)**: The DSPy lane runs three ChainOfThought modules on DeepSeek V4.1 Flash, optimized with GEPA. Jev answers 12 questions in one request, and code learns per-category thresholds from the same 132 emails. On the workshop's 68 held-out emails:
+
+  | Lane | Score | Median latency | Cost per 1,000 |
+  |---|---|---|---|
+  | DSPy + GEPA | 0.881 | 8.7 s | $0.293 |
+  | Jev as written | 0.776 | 0.09 s | $0.061 |
+  | Jev + learned thresholds | 0.871 | 0.09 s | $0.061 |
+  | Jev, rewritten questions + thresholds | **0.899** | 0.084 s | $0.066 |
+
+  The test set is small, and the questions were rewritten after reading the training emails. Independent result (community; public answer key). https://github.com/Rhys-Lindmark/dspy-vs-jev
+- **Algomatic, OpenAI Decisions vs Gemini Decision 1 vs Jev vs Gemini 3.5 Flash-Lite on five Japanese public datasets (Zenn, Dec 4)**:
+  - On text, all three decision APIs came close to the LLM. JNLI balanced accuracy: Gemini Decision 94.2%, LLM 88.1%, Jev 87.9%, OpenAI 82.9%. MASSIVE intent: 84.2 / 84.2 / 81.2 / 79.6%.
+  - Jev answered in about a fifth of the LLM's time (129–133 vs 670–686 ms) and cost a third to a quarter as much.
+  - On images, Jev was weak: CVQA 50.3%, because it rejected 64 oversized images (73.4% on the rest), against Gemini Decision's 88.7%.
+  - Going from 1 to 100 questions per request: Jev 129 → 143 ms, Gemini 260 → 359 ms, OpenAI 216 → 640 ms.
+  - Their verdict: "Jev for speed and cost, Gemini Decision for multimodal, OpenAI not yet."
+  - Independent result (company blog; public answer keys). https://zenn.dev/algomatic/articles/58784e699f174e
+- **MedDM-Bench, three decision models vs six VLMs on 7,515 real emergency and inpatient encounters (arXiv 2612.05872, Dec 3)**:
+  - The leading decision model had 10× lower latency, the highest AUROC on 6 of 8 radiographic findings and lower raw Brier on all 4 risk cohorts.
+  - After patient-grouped calibration, the top VLM was better on risk.
+  - Blank images and conflicting reports exposed failure modes.
+  - Independent result (benchmark; real clinical data). https://arxiv.org/abs/2612.05872
+- **Jev first, Gemini as backup, on a phone (fatgeek/jev-fallback-bench, Dec 3–4)**: Escalating to Gemini 3.1 Flash Lite when Jev's confidence is below 0.8 or it takes over 0.5 s.
+  - On 912 four-choice clues: Jev alone 93.2% at 62 ms, Gemini alone 96.6% at 336 ms, the cascade **97.0% at 64 ms** with about 23% escalated.
+  - At confidence ≥ 0.9, Jev was right 99.3–99.5% of the time.
+  - From screenshot to tap on a Pixel 4a: 0.91 s.
+  - Trivia, not a business task, and the policy was replayed on recorded runs. Community demo (answer key). https://github.com/fatgeek/jev-fallback-bench
+- **"Commit or Abstain?", decision models vs LLMs when the correct legal authority is missing (M. Mikail Demir; arXiv 2610.29961, Oct 21; backfill)**: On CaseHOLD with the correct holding removed from 1,670 items:
+  - LLMs still picked an answer 38–86% of the time; the most cautious decision model did so 30% of the time.
+  - On standard CaseHOLD, a decision model matched the best LLM (88.1% vs 88.2%) at 1/55 of the cost.
+  - Accepting the LLM's answer only when the decision model agrees halved wrong citations.
+  - Independent result (public answer key). https://arxiv.org/abs/2610.29961
+- **PremiseCheck, the LLM writes premises and a decision model checks each against the paper (Song et al.; arXiv 2610.21046, Oct 15; backfill)**: On the ReviewFact benchmark, accuracy was comparable to GPT-5.5 reading the whole paper, at about half the cost; on NLP reviews, a quarter of the cost. Decision models alone "fall far short". Independent result. https://arxiv.org/abs/2610.21046
+- **"Our Own Jev", an in-house System 1 judge replaced a frontier LLM judge for triaging a training corpus (Weng et al.; arXiv 2610.29052, Oct 21; backfill)**: The frontier judge cost about $1,000 per pass over 148K coding-session records, and its stored labels matched a fresh consensus on only 26.9% of sessions. The replacement, a LoRA plus a pointer head answering three typed questions, does 1,000 sessions in about 3 GPU-minutes for about $0.06 (about 1% of the cost). The organisation is not named. Published case (company test). https://arxiv.org/abs/2610.29052
+- **Update, Single Grain (Eric Siu) on HubSpot's Marketing Against the Grain Ep. 474 (YouTube, Dec 3)**: About 1M Jev requests in two months for $63. Jev "checks every draft, lead and candidate before a person does", while Claude, ChatGPT or Grok do the writing.
+  - 12,645 recruiting profiles screened for $2.93.
+  - 117K Instagram followers sorted.
+  - Of 66 page drafts, 11 were cleared and 55 held for a rewrite.
+  - Seven workflows under $3.20 in all.
+  - No accuracy or override figures. The episode description was read; the video was not watched. Published case (production; self-reported volumes and costs). https://clickhubspot.com/qqt8
+- **ReDence, an investigator LLM plus a System One model for scam-site detection (Kaur et al.; arXiv 2610.30963, Nov 19; backfill)**: Qwen3.5-4B plans and writes reports; Tev1 makes the binary and choice calls, including browser actions. Over 96% accuracy, at least 4× faster than existing detectors. In 28 days on a live URL stream, it found 4,042 new scam sites. Independent result (real stream; the abstract does not describe the answer key). https://arxiv.org/abs/2610.30963
+- **Update, Nodo Labs, "Dense interpretable embeddings from decision models" (blog Dec 3; HN)**: Claude Opus 5.5 writes 512 yes/no questions, and Clef-flash's answers form the embedding.
+  - SciFact recall@100: 94.3%, against BGE-M3's 90.7% and OpenAI text-embedding-3-large's 97.7%.
+  - Cost: about 50× OpenAI's embedding ($2 vs $0.04 per 1,000 abstracts).
+  - It wins on analogies (country to dish 82.6% vs 78.0%).
+  - Their verdict: worth it only for explainability. Independent result (consultancy; public answer keys). https://nodolabs.co.uk/blog/cloudflare-decision-models
+- **Negative: TF-IDF beats Jev on prompt-injection detection (grassclaw/model-evals, Dec 3)**: On deepset/prompt-injections (116 items × 5 repeats):
+
+  | | Accuracy at 0.5 | Recall | ROC-AUC |
+  |---|---|---|---|
+  | TF-IDF + logistic regression | **88.8%** | 78% | 0.979 |
+  | Jev 1.14 | 73.3% | 48% | 0.977 |
+  | Laya (ONNX) | 72.4% | – | 0.837 |
+  | Kev-4B | 56.9% | – | 0.967 |
+
+  Jev ranked items as well as the baseline, but 31 injections sat below 0.5, so the threshold is what failed. Its 80–90% confidence bin was right only 42.9% of the time. Negative result (independent; public answer key). https://github.com/grassclaw/model-evals
+- **IT550 literature screening, Jev vs three LLMs on 12,236 papers (hit-by-git, DA-IICT course project, Dec 3)**:
+  - Jev included 14.6% of papers, against 6.6–8.1% for the LLMs.
+  - Repeat agreement was 99.42% (κ 0.977), and a full run took 6 min.
+  - In a 600-paper human audit of one LLM's exclusions (12 true positives), Jev recovered 5 at a cost of 49 false positives, and GPT-OSS recovered 2.
+  - Thin answer key. Independent result (student; partial answer key). https://github.com/hit-by-git/IT550_major_project_202511009
+- **voicenav, voice control of a Mac with tiers of fixed intents, then Jev, then Claude computer use (Giant-Leap-ai, Dec 4)**:
+  - On a 32-case single-decision bench: Jev 30/32 exact with 0 wrong actions at 186 ms, Claude 31/32 at 1,501 ms.
+  - At confidence ≥ 0.8, 21 of 25 single-step requests ran without Claude, with 0 wrong.
+  - Learned routines cut a Calculator goal from 29.2 s with 11 Claude calls to 6.2 s with none.
+  - Community demo (small answer key). https://github.com/Giant-Leap-ai/voicenav
+- **HydroJEV, a decision-model screen for water-network alarms (Mu et al.; arXiv 2610.02048, Oct 1; backfill)**: In sealed, pre-registered rounds on simulated networks, Jev matched a rule tree on macro-F1 and was 20–40× faster than frontier LLMs. A gate that accepts only the benign verdicts Jev and the rules agree on spared an LLM reviewer 35–38% of windows with no loss of macro-F1. Independent result (simulation). https://arxiv.org/abs/2610.02048
+- **ADLIB, a language agent picks humanoid motions and a decision model edits them and decides when to re-ask (Georgia Tech group; arXiv 2612.05833, Dec 3)**: Succeeded in 80.7% of episodes on 15 simulated tasks, against at most 36.7% for two agentic policies. Demos on a real humanoid. Independent result (simulation). https://arxiv.org/abs/2612.05833
+- **Update, Alibaba Cloud Model Studio's stable `decision-model` in HiRoute (Qiita, Dec 4 JST)**: The decision model picks the cheap or the strong model group for each turn of a coding agent. On 86 labelled synthetic checkpoints:
+
+  | Decision model | One direct question | Three questions + rules |
+  |---|---|---|
+  | Model Studio stable | 75.0% | **96.2%** |
+  | Model Studio preview | 50.0% | 79.8% |
+  | OpenAI Decisions | 48.1% | 89.4% |
+  | Jev 1.14 | 69.2% | 96.2% |
+
+  - Splitting the question helped every model.
+  - All four errors by the stable model kept a hard turn away from the strong model.
+  - The Jev and OpenAI answers are archived from Oct 28–29. Vendor claim (public data and graders). https://qiita.com/alibabacloud-sa/items/9b7e60d9f0459baf4d05
+- **Research listed Dec 4 (no business outcome)**:
+  - Cutivis (2612.05874): a dermatology decision model that answers the 50% of questions it is most confident about at 98.96% and refers the rest.
+  - PingParty (2612.04935): a real-time team benchmark where decision-style scoring overtakes LLM chat in loosely coupled 10-player raids.
+  - Objev (2612.04416): object-centric decision model, 64.6% vs at most 18.2% on its own benchmark.
+  - Decision Columns as an Index (Microsoft; 2611.27910, v2 Dec 2): decision-model yes/no/not-stated columns as an interpretable index for entity matching. It matches dense candidate generation, questions drawn from failures triple MRR, and backfilling the columns costs about 1/200.
+- **Backfill papers (Sep–Nov), one line each**:
+  - Harness Tokenomics (2609.28919): Jev-labelled routing that keeps the prompt cache recovers 13–21% of spend in an emulated 10,000-seat enterprise. Simulation.
+  - Clinical-trial criteria (2610.35721): Jev vs Qwen Flash. MIMIC-III macro-F1 0.768 vs 0.534 (far better "insufficient information" recall); 53–74% cheaper.
+  - CallScreenBench (2609.23959): JevLite scam-call screen, AUROC 0.974 at 64.5 ms per turn. Synthetic callers.
+  - Jev-IDS (2610.01079): NSL-KDD pilot, F1 0.859, 4.8× faster and 3.8× cheaper than GPT-5.6 Luna.
+  - **Negative**, network traffic classification (2610.00376): Jev 28.4% vs random forest 70.0% on CESNET flows.
+  - HATEDECIDE (2610.03324): within 1.6 macro-F1 of the best commercial LLM at about 97% lower cost.
+  - Clinical triage on CARE-Bench (2610.24692): 4th of 5 on macro-F1, best Brier.
+  - **Mostly negative**, Train After You Measure (2611.21393): fine-tuned Tev1 did not beat TF-IDF on one user's email actions.
+  - Financial evidence judge (2610.08675).
+  - Decision Model Factory (2610.34956): three of five sovereign Japanese specialists beat the best public results.
+  - The full list of 137 uncatalogued papers from boyuh/Awesome-Jev is in r1204 `raw/readme/awesome/boyuh_unknown_titles.txt`. https://github.com/boyuh/Awesome-Jev
+- **Smaller (Dec 3–4)**:
+  - ByteChef "TypeSafe AI" support-triage template: an Anthropic agent writes behind Jev guardrails, and routing needs confidence ≥ 0.6. Vendor integration (https://dev.to/bytechef/stop-routing-on-the-label-confidence-based-ticket-triage-with-typesafe-jev-and-bytechef-31d9).
+  - Overmind, "Train a decision model instead": vendor pitch (https://dev.to/tyler007/paying-a-large-model-to-pick-from-a-list-train-a-decision-model-instead-4ffj).
+  - KDnuggets Laya tutorial whose own demo misreads intent. Small negative (https://www.kdnuggets.com/meet-laya-a-fast-open-source-typesafe-jev-alternative-that-runs-without-a-gpu).
+  - lintobot (Testomat.io): lint rules as sentences answered by Jev, 18 calls for $0.0028 (https://github.com/testomatio/lintobot).
+  - megrou RAG gate: Jev before and after retrieval, −75% LLM calls on 20 questions (https://zenn.dev/megrou/articles/torise-jev-rag-gate).
+  - ttul on HN: a decision model in an email MCP shim keeps reset codes from reaching the agent. Unverified (https://news.ycombinator.com/item?id=50751398).
+  - wesammikhail on HN: "~2B tokens a day" through Jev. Unverified (https://news.ycombinator.com/item?id=50759776).
+  - Holsti (vigilioai; backfill, Nov 12): Kubernetes triage, the LLM needed in 1 of 17 synthetic incidents (https://github.com/vigilioai/holsti).
+  - glifan (Fastino; backfill, Sep 26): a fantasy-football league with a decision model fine-tuned on 14,481 start/sit outcomes vs Jev (https://github.com/fastino-ai/glifan).
+  - jev-security "The Siege": lookout comparison, results not visible (https://github.com/Hendrik040/jev-security).
+  - OpenAI GPT-Live course "Built-in delegation with Decisions". Vendor docs (https://developers.openai.com/api/training/gpt-live#6-built-in-delegation-with-decisions).
+  - Liquid d1.3-ultra, rank 4 of 36 (70.7%) on etsabary's benchmark v5 (https://github.com/etsabary/system-1-decision-benchmark).
+  - Quyet-1.0-Small CPU decision model (https://zenn.dev/nakanishitf/articles/dd04304f57b0c3).
+  - Jev writing text by chained Choice questions (https://qiita.com/genshibangou16/items/86b76f2b686a6d654735).
+  - New builds with no numbers: glance-labeler, jev-email-classifier, CareBridge, cmd-stopper, dsh-subagent-routing, ha-decision-models, gemini-decision-ev-router, model-router-decisions, bugclip, steroids-ai-harness.
+  - Watch for: the Wisevoter "Routing Setup Matches Top Model at 7% Cost" and AI Insider Perplexity stories (could not open), and the unpublished results of jev-security, screenshot-gatekeeper, retry-ai/calibrated-decision-models and Small-In-House-Decision-Models-for-Business.
+  - Note: jev-lab.com now serves an unrelated wedding-album page ("Vowroom").
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
