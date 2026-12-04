@@ -1,5 +1,5 @@
 ---
-title: "Researchers shortlisted 4 times as many trial patients by coupling an LLM with a decision model"
+title: "An LLM coupled with a decision model found 4 times the trial matches keyword search did"
 dek: "Stop using LLMs alone. At Mass General Brigham and MIT, an LLM wrote the questions and a decision model answered them for every patient. LLM work fell 690-fold."
 kind: Explainer
 readMinutes: 7
@@ -17,7 +17,7 @@ stats:
     label: "of the shortlist judged eligible in a vitamin C trial"
   - value: "6.4x"
     label: "faster than the strongest larger decision model tested"
-statsNote: "The pair is the LLM and the decision model working together. The 4x compares the pair with keyword search, not with an LLM alone. Study numbers come from the researchers’ preprint."
+statsNote: "The pair is the LLM coupled with the decision model. The 4x compares the pair with keyword search, not with an LLM alone. Study numbers come from the researchers’ preprint."
 snapshot:
   - label: "Why it matters"
     text: "Trials need the right patients, and finding them means reading charts. The pair ranked 1,000 past patients. The LLM read no charts to build the ranking."
@@ -40,7 +40,7 @@ sources:
 
 Stop using LLMs alone. Researchers at Mass General Brigham and MIT coupled an LLM with a decision model to find patients for clinical trials. Their shortlists held 4 times as many likely matches as keyword search.
 
-Take one trial. It is testing vitamin C for patients in septic shock. To join, a patient must be an adult on drugs to raise blood pressure. Their lactate, a blood marker of stress, must also be high.
+Take one trial. It tested vitamin C for patients in septic shock. To join, a patient had to be an adult on drugs to raise blood pressure. Their lactate, a blood marker of stress, also had to be high.
 
 Finding those patients means reading charts. Each chart can hold years of notes, scans and lab results.
 
@@ -48,7 +48,9 @@ An LLM could read every chart. In a smaller test, it was about as accurate. The 
 
 However, when coupled with a decision model, the LLM never reads a patient’s chart to build the list.
 
-A decision model is an AI that answers fixed questions. It gives each possible answer a percentage. Here, the LLM wrote the questions, and the decision model answered them for every patient. Plain code ranked the patients.
+A decision model is an AI that answers fixed questions. It gives each possible answer a percentage.
+
+Here, the LLM wrote the questions, and the decision model answered them for every patient. Plain code ranked the patients. I’ll call this coupled setup the pair.
 
 The LLM did 690 times less work than an LLM reading every chart. In the vitamin C trial, half of the pair’s shortlist was judged eligible. I like this design because each model does one job.
 
@@ -90,7 +92,7 @@ To grade the lists, the same LLM then read each shortlisted patient’s full rec
 
 ## What happened
 
-**Four times the eligible patients.** On average, the pair’s shortlist held 3.5 judged-eligible patients per trial. Keyword search found 0.8.
+**Four times the eligible patients.** The pair’s shortlists held about 4 times as many judged-eligible patients as keyword search.
 
 **It won almost every trial.** In 13 trials, the grader found at least one eligible patient. The pair ranked better than keyword search in all but one.
 
@@ -106,7 +108,7 @@ Keyword search won one trial, on blood clots. The study does not say why.
 
 ## How it works
 
-**What the decision model does.** Clinical System One reads a document and answers fixed questions about it. It cannot invent an answer outside the options it is given. Code uses its percentages to rank the patients.
+**What the decision model does.** Clinical System One reads a document and answers fixed questions about it. It cannot invent an answer outside the options it is given. Its percentages decide what happens next: where each patient lands on the list.
 
 **How it was trained.** The researchers published this. It learned from 12.4 million questions asked of real records. The answers came from three places: a larger LLM, rules applied to lab results and other fixed fields, and what later happened to patients.
 
@@ -143,15 +145,15 @@ Keyword search won one trial, on blood clots. The study does not say why.
 
 **Why not let the LLM read everything?** It costs far more. At 1,000 patients, the researchers did not run it.
 
-**What if a rule is badly worded?** The LLM’s questions are only as good as the rules. I would have the trial team read the questions before the first run.
+**What if a rule is badly worded?** The LLM’s questions are only as good as the rules. I would have the trial team write each rule plainly before the first run.
 
 **Who should own this?** I would give it to whoever runs trial enrollment. They know the rules and decide who gets a call.
 
 ### How to make the change in your own process
 
 1. **Find a rulebook** that someone checks against a large pile of records.
-2. **Have an LLM turn each rule into a narrow question** with fixed answers, including “not documented.”
-3. **Have your team read the questions** before any record is touched.
+2. **Have your team write each rule plainly,** one condition per rule.
+3. **Have an LLM turn each rule into a narrow question** with fixed answers, including “not documented.”
 4. **Let a decision model answer every question for every record.**
 5. **Rank the records in code** by the chance they meet every rule.
 6. **Grade a sample of the top of the list** by hand, against your own answer key.
