@@ -1,5 +1,5 @@
 ---
-title: "An LLM coupled with a decision model got 96% of scam-site verdicts right"
+title: "An LLM coupled with a decision model judged 96% of test sites right"
 dek: "Stop using LLMs alone. Researchers paired a small LLM with a decision model to investigate scam websites. It beat a far larger LLM working alone."
 kind: Worked example
 readMinutes: 7
@@ -16,25 +16,25 @@ stats:
   - value: "4,042"
     label: "scam sites found in 28 days on new websites"
   - value: "7 in 10"
-    label: "of those missed at first by all four big blocklists"
-statsNote: "All numbers come from the researchers’ preprint, version posted Nov. 19, 2026. The pair is a small LLM coupled with a decision model."
+    label: "of those missed at first by every big browser blocklist"
+statsNote: "All numbers come from the researchers’ preprint, version posted Nov. 19, 2026. The pair is a small LLM coupled with a decision model. “7 in 10” rounds the paper’s “at least 71%.”"
 snapshot:
   - label: "Why it matters"
     text: "Many scam sites look clean until someone clicks through them. Browser blocklists missed most of the ones this pair found."
   - label: "Where the money is"
-    text: "A scam site takes money until someone takes it down. Hosting companies took down 583 after the team’s reports."
+    text: "A scam site takes money until it goes offline. The researchers reported every scam site they found. Web hosts then took down 583 of them."
   - label: "Why AI alone hasn’t delivered it"
-    text: "A large LLM working alone was slower and less accurate. It also failed to finish hundreds of investigations."
+    text: "A large LLM working alone was slower and less accurate. It also failed to finish more than 200 investigations."
   - label: "What to do"
     text: "Let the LLM plan and write. Let a decision model make every pick along the way."
   - label: "What we haven’t checked"
     text: "The researchers built their own answer key and checked their own results. Their code is not yet public."
 sources:
-  - title: "Kaur, Horáček, Waskom and Saha Roy (Louisiana State University): ReDence, a hybrid agentic and System One model framework for scam website detection, arXiv 2610.30963 (v2, Nov. 19, 2026)"
+  - title: "Kaur, Horáček, Waskom and Saha Roy (Louisiana State University): ReDence: A Hybrid Agentic and System One-Model Framework for Rapid, Evidence-Grounded Detection of Social Engineering Scams, arXiv 2610.30963 (v2, Nov. 19, 2026)"
     url: https://arxiv.org/abs/2610.30963
     grade: Independent reporting
   - title: "Together AI: Tev1 4B Experimental model page"
-    url: https://www.together.ai/models
+    url: https://www.together.ai/models/tev1-4b-experimental
     grade: Official docs
 ---
 
@@ -42,15 +42,15 @@ A website offers a free YETI backpack. It looks like a DICK’S Sporting Goods g
 
 At the end of the giveaway, the site asks for a credit card number. It is a scam.
 
-A published scam-checking agent running on GPT-4.1 looked at this site. It called the site “Not malicious.” A team at Louisiana State University built an investigator that caught it.
+ScamFerret, a published scam-checking agent, looked at this site. It called the site “Not malicious.” A team at Louisiana State University built an investigator that caught it.
 
 Stop using LLMs alone. An LLM alone is an unknown risk. In this study, a larger LLM working alone got nearly a fifth of test sites wrong.
 
-However, when coupled with a decision model, a small LLM got 96% of its verdicts right.
+However, when coupled with a decision model, a small LLM judged 96% of test sites right.
 
 A decision model is an AI that answers fixed questions. It picks one answer from a list of options, and it never writes text. Here, the LLM planned the investigation and wrote the report. The decision model made every pick along the way.
 
-The decision model was Tev1, from Together AI. I’ll call the small LLM and the decision model together the pair. I like this design because the pair beat a far larger LLM working alone.
+The decision model was Tev1, from Together AI. I’ll call the small LLM and the decision model together the pair. The pair beat a far larger LLM working alone, the same LLM that trained it.
 
 ## The backpack site, click by click
 
@@ -60,9 +60,7 @@ Here is how the pair worked through the backpack site. The researchers published
 
 **2. How old is the site?** The domain was newly registered. The pair treated that as a hint, not proof.
 
-**3. Are the winners real?** The LLM asked whether to test the comments. The decision model picked yes.
-
-The pair clicked the winners’ names. The profiles could not be opened, and the like buttons did nothing.
+**3. Are the winners real?** The decision model picked the comments to test. Code clicked the winners’ names. The profiles could not be opened, and the like buttons did nothing.
 
 **4. Is the countdown real?** The offer had a 15-minute timer. The pair cut it to five seconds. The timer reset, and the offer stayed live.
 
@@ -72,7 +70,7 @@ The pair clicked the winners’ names. The profiles could not be opened, and the
 
 **7. The verdict.** The decision model picked “scam,” and the category, a fake sweepstakes. The LLM wrote the report, with every step as evidence.
 
-At every step, the LLM wrote the question and the options. The decision model picked one. Plain code then clicked, searched or stopped.
+At each choice along the way, the LLM wrote the question and the options. The decision model picked one. Plain code then clicked, searched or stopped.
 
 ## Who did it
 
@@ -96,11 +94,11 @@ Scam checkers come in two kinds.
 
 **Plain code does the rest.** It runs each pick and stops any investigation after two minutes.
 
-Time spent deciding fell from most of the run to a small slice of it.
+Deciding took most of the larger LLM’s time. It took only a small slice of the pair’s time.
 
 ## How they tested it
 
-**A test set.** The team took scam sites that people had reported to the Better Business Bureau. Two researchers checked each one. They added ordinary sites from a public web directory, for about 3,000 sites in all.
+**A test set.** The team took scam sites that people had reported to the Better Business Bureau. The team checked each one by hand. They added ordinary sites from a public web directory, for about 3,000 sites in all.
 
 **A live run.** For 28 days, the pair investigated every new website it could reach. That came to more than half a million sites. The team then checked every site it flagged by hand.
 
@@ -112,7 +110,7 @@ Time spent deciding fell from most of the run to a small slice of it.
 
 **It finished the job.** The larger LLM failed to finish 208 investigations. The pair finished every one.
 
-**It found scams others missed.** In the live run, the team confirmed 4,042 scam sites. The four big browser blocklists, including Google’s, missed most of them when first checked.
+**It found scams others missed.** In the live run, the team confirmed 4,042 scam sites. Google’s blocklist and the other three big ones all missed most of them at first.
 
 **Sites came down.** The team reported every site. Hosting companies confirmed they took down 583 of them.
 
@@ -120,7 +118,7 @@ Time spent deciding fell from most of the run to a small slice of it.
 
 The pair missed scams that move victims to WhatsApp or Telegram, because it does not join those chats. It missed scams that hide behind a sign-up page.
 
-It wrongly flagged some new small shops and real sales with countdown timers.
+It wrongly flagged some real sweepstakes with countdown timers. It also flagged some real regional finance sites that did not say who ran them.
 
 ## How it works
 
@@ -161,9 +159,9 @@ It wrongly flagged some new small shops and real sales with countdown timers.
 
 **Who checks the verdicts?** In the study, people checked every flagged site before reporting it. I would keep that step until your own numbers say otherwise.
 
-**Can I trust the 96%?** It is strong, but the same team built the answer key and checked the live results. I would want an outside test.
+**Can I trust the 96%?** It is a strong result on the team’s own test. The study never tested the small LLM without the decision model. I would want an outside test.
 
-**Who should own this?** I would give it to whoever owns fraud or brand protection. They decide what happens to a flagged site.
+**Who should own this?** I would give it to whoever owns fraud or brand protection. They set the rules for what happens to a flagged site.
 
 ### How to make the change in your own process
 
@@ -173,7 +171,7 @@ It wrongly flagged some new small shops and real sales with countdown timers.
 4. **Let a decision model answer every one.** Let the LLM plan and write.
 5. **Stop every run after a set time.**
 6. **Test on past cases** with known answers, against your current method.
-7. **Have people check what it flags** before anything is acted on.
+7. **Track how often its flags hold up** before you act on them without a person.
 
 ## For your developer
 
@@ -204,12 +202,14 @@ My worked example runs this loop on made-up sites and counts how often each setu
 - **No percentages.** Tev1 returns one pick, not a percentage for each option. So the study could not pass unsure cases to a person by score.
 - **The test set.** It held 1,551 scam sites from Better Business Bureau reports and 1,500 ordinary sites from the Curlie directory. Some scam types were held back from training to test new kinds.
 - **The comparisons.** The larger LLM alone scored 82%. ScamFerret, a published scam agent, scored 79% with GPT-4.1 and 71% with Llama 3.3 70B.
-- **The speed.** The pair’s typical investigation took 43.8 seconds. The larger LLM took 194 seconds. Against the GPT-4.1 agent, the pair was about twice as fast, by my math.
+- **The speed.** The pair’s typical investigation took 43.8 seconds. The larger LLM took 194 seconds.
+- **Memory and volume.** The pair needed 3.4 GB of graphics memory. The larger LLM needed 33.8 GB. The live run investigated 552,809 sites.
 - **Time spent deciding.** It was 71% of the larger LLM’s run time and 14% of the pair’s.
 - **What we can’t separate.** The study did not test the small LLM without the decision model. Some of the gain may come from training the small LLM well.
 - **The live run.** It ran Oct. 1 to Oct. 28 on new websites found through new security certificates. The pair flagged 4,054 sites, and the team confirmed 4,042. In a sample of 2,000 sites the pair cleared, the team found one scam.
-- **Blocklists.** The four were Google Safe Browsing, Microsoft SmartScreen, Malwarebytes and Norton. The paper says at least 71% of confirmed sites were missed by all four at first. By my math from its figures, it was 72.5%.
+- **Blocklists.** The four were Google Safe Browsing, Microsoft SmartScreen, Malwarebytes and Norton. At first, together they caught 27.5% of the confirmed sites. That leaves 72.5% missed, by my math. The paper’s own figure is at least 71%.
 - **Takedowns.** 26 hosting companies confirmed 583 takedowns. Blocklist services confirmed the reports helped on 412 sites.
+- **Who checked.** The same team built the answer key and confirmed every live flag by hand. No outside group has tested ReDence.
 - **Code.** The researchers say they will release the code. I found no release yet.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts.
 - **Independence.** Decision Layer is not affiliated with Louisiana State University, Together AI, Alibaba’s Qwen team, OpenAI, DICK’S Sporting Goods, YETI, Jack & Jill or Harness.
