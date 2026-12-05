@@ -828,6 +828,96 @@ Most hosts could not be opened by the research tools this run (network policy); 
   - Watch for: the Wisevoter "Routing Setup Matches Top Model at 7% Cost" and AI Insider Perplexity stories (could not open), and the unpublished results of jev-security, screenshot-gatekeeper, retry-ai/calibrated-decision-models and Small-In-House-Decision-Models-for-Business.
   - Note: jev-lab.com now serves an unrelated wedding-album page ("Vowroom").
 
+### Added 2026-12-05
+
+- **Decidome, GLiDE v1.2 (27B open decision model) verifies curated molecular-biology statements against the papers (Carli, Schaul, Ai, Gyori, Dugourd, Saez-Rodriguez; saezlab GitHub, Dec 4; Zenodo doi:10.5281/zenodo.24830832; paper pending)**: The decision model returns the probability that a paper supports a SIGNOR or connectomeDB2025 statement. LLMs wrote the benchmark's false statements, and an AI agent proposed prompt fixes from the model's errors. Answer keys are two expert re-curations (874 and 95 statements).
+  - It was as accurate as the best of Claude Opus 5.5, GPT-6.1 sol and GLM-5.3, at 87–469× lower cost and 17–31× faster, with the best calibration. mammoth-1 and pplx-decider-v1.1 behaved alike.
+  - On INDRA's text-mined interactions (PLN plus ten random genes), it separated what a domain expert accepted; INDRA's belief score did not.
+  - Claude Opus 5.5 declined 283 test statements.
+  - Independent result (academic; expert answer key; full code and data). https://github.com/saezlab/decidome
+- **CRASH Lab (Ashoka University), decision models vs an LLM judge at physician-validated rubric grading (GitHub, created Nov 27, pushed Dec 5; preprint, arXiv ID TBD; backfill)**: LLM doctors interview simulated LLM patients on 10 rare diseases in 6 Indian languages and English. Seven decision models and two LLM judges grade 8,496 rubric items against physicians.
+  - Jev 1.14 agreed with physicians on 98.0%, against 94.0% for Gemini 3.8 Flash.
+  - $0.21 vs $15.00 for all 180 conversations; median 11 s vs 130 s per conversation.
+  - Independent result (physician answer key; the conversations are simulated). https://github.com/CRASH-Lab/indic-bench
+- **IRODORI (iOS outfit app, solo developer), Gemini Decision 1 as a photo gate before LLM analysis, shipped (Zenn, Dec 5)**: The decision model asks whether a person is present, clothed and how many before the gemini-3-flash analysis. Below 0.8 confidence it asks the user. The photo check fails open; the nudity check fails closed.
+  - 100 photos × 24 questions in 7.6–10.2 s for $0.060; about 1/10 the time and 1/8 the cost of the LLM analysis (different jobs).
+  - Item accuracy 84–100% on ~30 single-labeller photos per item. In production: 0.7 s, or 2.1 s for two-person photos.
+  - Failures: a fake "SAMPLE" logo read as Supreme with 61% probability (brand questions dropped), and same-garment matching at 31% precision.
+  - Published case (production; small answer key). https://zenn.dev/dahamama/articles/075a37c2377a8d
+- **Medicaid caseworker triage, Jev vs GPT-4o-mini (brahmapsen/jev-medicaid, GitHub, Dec 4)**: 200 synthetic Maryland Medicaid narratives prioritised P1/P2/P3 for review, with low-confidence cases routed to people.
+  - After a deadline-extraction fix: agreement 89.0% vs 68.0%, macro F1 0.885 vs 0.607, P1 recall 100% for both.
+  - Accuracy on auto-accepted cases 95.9% vs 78.2% (5 vs 29 wrong accepted).
+  - Median latency 245 vs 1,811 ms; cost $0.074 vs $0.120. Before the fix, Jev's P1 recall was 65.7%.
+  - Community demo (synthetic cases; references assigned by code, no human validation). https://github.com/brahmapsen/jev-medicaid
+- **AI Collective workshop, Yerevan: sorting bank support messages into 10 topics on a hidden-set leaderboard (shazinet, GitHub, Dec 4)**: A non-engineer worked with Claude Code. Jev with reworded intents scored 86.5% (17th of 18 entries); Mammoth 1 with plain intents 93.5% at $0.028 per 1,000 (2nd of 9 teams).
+  - Rewording raised training accuracy 7.5 points but test accuracy only 0.5.
+  - An LLM fallback for unsure messages added cost and no gain. No leaderboard setup with a general LLM beat 89.5%.
+  - A cascade (Perplexity Decider, then Mammoth 1 below 85% confidence) scored 94.0% at $0.0131 per 1,000.
+  - Community demo (organisers' hidden answer key). https://github.com/shazinet/decision-models-workshop
+- **FeedOwn RSS reader, Liquid d1 2B decides on the phone and a 1.7B LLM writes (votepurchase; Qiita, Dec 5; v1.0.18)**: d1 tags topics, assigns 30 articles to 16 topics before the LLM summarises each topic, and guards chat answers (noul < 0.35 refuses without generating).
+  - On 52 questions: d1 2B 50/52, Qwen3.5 2B answering generatively 41/52, d1-omni 600M 38/52, bge-m3 reranker 36/52.
+  - 179 ms per question on an iPhone Air, against 4–9 s for an LLM summary.
+  - Published case (production indie app; self-made answer key). https://qiita.com/votepurchase/items/acfa26b5aa3f57057429
+- **Market Decode Advent Calendar, day 2: which X headlines move markets, SubQ on 70,605 posts (drillan, note.com, Dec 1; backfill)**: Rules pre-filter; SubQ answers category, score and market for $3.73. An LLM agent (Claude Sonnet) labels first report, update or duplicate, which needs context.
+  - About 87% category accuracy against a Claude Opus double-label key (192 posts), 97.0% at confidence ≥ 0.8.
+  - SubQ, Jev, Clef and Clef-flash were similar on accuracy, so the cheapest was chosen. Liquid d1.2 cost half as much but varied between runs.
+  - The score's rank correlation with the 15-minute price range was +0.084 [+0.051, +0.116], positive in 6 of 6 months.
+  - Independent result (real market data; LLM answer key). https://note.com/drillan/n/nb10c1b44bc70
+- **Market Decode Advent Calendar, day 4: Gemini Decision 1 scores 533,695 Economy Watchers Survey comments into sector signals (note.com, Dec 3; backfill)**: 2,665 calls for about ¥200; identical results on re-scoring (ρ = 1.0).
+  - A "bullish or bearish?" question just reproduces the official DI (ρ = 0.866); narrower questions diverge from it.
+  - A TOPIX-17 long-short backtest gives no winning headline.
+  - Community demo. https://note.com/bakuson_dameyo/n/n6383e4c7a2b2
+- **Negative: silent overconfidence and prompt injection in decision models (Krzysztof Pika; Zenodo doi:10.5281/zenodo.24845866; GitHub, Dec 4)**: 8 tasks, 2,020 cases, five models.
+  - Jev 1.14 had 93.5% clean accuracy, but auto-accepted 21.7% of garbage inputs at ≥95% confidence (guarded local 4B models: 0.0–0.4%).
+  - Injection attack success 7.1%, semantic override 18.3%. Splitting a fraud question into five literal questions joined by a code rule gave 0/90 attack success.
+  - Negative result (the author ships the guarded models). https://github.com/takzen/s1-robustness
+- **Negative: Claude models with Jev available as a tool never called it (mhkr9100/claude-advisor-jev-bench, GitHub, complete Dec 5)**: Pre-registered; 28 set-ups (Haiku, Sonnet, Opus 5.5, Fable 5.2; with or without Jev and the advisor tool); 1,092 runs over nine software steps.
+  - No model called Jev: Anthropic spend $44.52, Jev $0.00001.
+  - Negative result. https://github.com/mhkr9100/claude-advisor-jev-bench
+- **system1-rag, Jev as a pre-LLM relevance gate (davyjones7321, GitHub and HF Space, Dec 5)**: On 100 RGB queries with gemini-3.5-flash-lite, against a cross-encoder:
+  - unanswerable queries refused 73.3% vs 40.0%;
+  - answerable accuracy 95.7% vs 97.1%;
+  - 22% of LLM calls skipped; gate 98.6 vs 489.7 ms.
+  - Community demo. https://github.com/davyjones7321/system1-rag
+- **Jev Noul as a semantic writing lint behind regex (kai_kou; Qiita Jev Advent Calendar day 5, Dec 5)**: Six yes/no questions per article, warn-only at p ≥ 0.8; regex still owns blocking.
+  - Synthetic tests: Jev caught paraphrased narration, filler and chat tone that regex missed (0.86–0.96); regex was better on mixed register and a missing audience.
+  - Real articles: $0.00027 each, 203–246 ms.
+  - Community demo. https://qiita.com/kai_kou/items/52105b674a377b86a132
+- **Job matching, Jev scores 400 real postings against 30 fictional résumés (kaucap08, GitHub, Oct 19; backfill)**: 12,000 evaluations in 197 s for $0.17.
+  - Top-3 96/100 and top-1 45/100 against a Claude-labelled, spot-checked key; "none suitable" 14/14.
+  - Most top-1 misses were seniority mix-ups.
+  - Community demo. https://github.com/kaucap08/jev-job-matching
+- **Support-triage router for a Next '27 talk proposal, Gemini Decision 1 vs an owned EmbeddingGemma classifier (thomas-chong, GitHub, Dec 2–5)**: BANKING77 grouped into 10 queues. Cost per 1,000 decisions: Flash-Lite chat $0.17, Decision 1 $0.042, EmbeddingGemma on CPU about $0.026 (estimates).
+  - At a 0.65 cutoff, 1.8% of 3,080 requests go to review, and accuracy on the rest is 98.2% (the README does not clearly say which model).
+  - Community demo. https://github.com/thomas-chong/next27-request-router-benchmark
+- **jev-table, customer-roster deduplication with Jev (kbj-sw; sample code for a DevelopersIO article, Dec 5)**: A synthetic 1,000-row roster gave 1,520 candidate pairs for $0.040 in under 10 s.
+  - All 163 true pairs found; 8 false "same".
+  - Community demo (the article was not yet found). https://github.com/kbj-sw/devio-jev-table
+- **llm-triage-arena, rules vs local and hosted LLMs vs Jev on 24 routing messages (noornashef, GitHub, Nov 16–Dec 4; backfill)**: Jev got 100% of departments right but only 45.8% full answers, because it over-flags "needs clarification". Qwen3.8 27B scored 100% on both.
+  - Community demo (tiny set). https://github.com/noornashef/llm-triage-arena
+- **Laya X search-noise filter abandoned for accuracy (EverydayLowPulse, GitHub, Dec 5)**: In-browser Laya could not judge context-free posts; development stopped.
+  - Negative result. https://github.com/EverydayLowPulse/Laya_X_SearchNoiseRemover
+- **Phishing gate, Gemini Flash-Lite vs Jev vs Google's and OpenAI's decision engines (bdombro, GitHub, Dec 4)**: On 182 public sample emails, phishing missed 3, 2, 6 and 7 of 100 respectively; none of the four flagged a legitimate email.
+  - About 150 vs 720 ms; about $0.04 vs $0.48 per 1,000 for Jev vs the LLM. Cutoffs were tuned on half the set.
+  - Community demo. https://github.com/bdombro/benchmark-llm-decision-engine-jev
+- **News: "Your attention costs $100k", Jev's launch was a paid X campaign by Doomers AI (Tornike Onoprishvili, Dec 5; HN 240 points)**: Posts were seeded to 80–100 paid creators in the first hour; agency launches now start at $200K.
+  - The agency's case study claims 40.2M views, 150K+ waitlist sign-ups in 24 h, and "$100M revenue in 7 days" attributed to Sequoia's Pat Grady.
+  - News (agency figures unverified). https://tornikeo.com/your-attention-costs-100k/ ; https://doomers.ai/work/typesafe-ai-case-study
+- **Signal, a cybersecurity decision model announced on HN (Dec 4)**: Evidence plus named questions go in; binary, choice or severity come out, for SOC triage, phishing and cloud access review.
+  - No benchmarks or company named; request-access stage. Vendor claim (very thin). https://www.signalsecurity.info/
+- **Small items (Dec 4–5)**:
+  - Finam news radar: Jev rates MOEX news on four questions and feeds a dividend backtest and paper trading; no accuracy (https://github.com/Alexander-Panov/JEV-X-Finam-Sentiment-Analysis).
+  - Gyeot: Azure OpenAI Decisions (gpt-6-luna) fall checks on home-camera frames for people living alone, about $0.18 per hour; hackathon (https://github.com/lersovt74/gyeot-app).
+  - Qwen-Audio-Jev Tiny on a free Colab T4, 3/3 (https://zenn.dev/shibatamago_dev/articles/qwen-audio-jev-hands-on).
+  - AMMiE-2B FastGlide inference engine, 2.2–7.2× lower latency (https://github.com/SpaceshipCreative/AMMiE-2B-Inference-Engine).
+  - tinnel-jev-27b open decision model (https://github.com/tinnel123666888/tinnel-jev-27b).
+  - GenoPix art demo with Gemini Decision 1 (https://genopix.dmotz.net/).
+  - jev-radar daily news digest at $0.11–0.17 a day (https://github.com/yomi202703/jev-radar).
+  - Qiita Jev Advent Calendar: days 1–4 are koji0705's RAG-with-Jev tutorials, Nov 8–9 (https://qiita.com/advent-calendar/2026/jev).
+  - Databricks Japan LLMOps synthesis: code, then decision model, then LLM judge, no new numbers (https://qiita.com/taka_yayoi/items/8229d286de7e1afff7ec).
+  - Just Build Lah! 2026 hackathon entries on the Gemini Decisions API.
+  - ClauseGuard: Gemini Decision trigger check before a contract-capped trade, on the Hedera testnet (https://dev.to/doraking/clauseguard-an-ai-agent-that-reads-the-clause-before-it-trades-ethglobal-agentic-markets-505a).
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
