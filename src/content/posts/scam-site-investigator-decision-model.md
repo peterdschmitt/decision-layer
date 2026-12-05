@@ -16,7 +16,7 @@ stats:
   - value: "4,042"
     label: "scam sites found in 28 days on new websites"
   - value: "7 in 10"
-    label: "of those missed at first by every big browser blocklist"
+    label: "of those got past all four big blocklists at first"
 statsNote: "All numbers come from the researchers’ preprint, version posted Nov. 19, 2026. The pair is a small LLM coupled with a decision model. “7 in 10” rounds the paper’s “at least 71%.”"
 snapshot:
   - label: "Why it matters"
@@ -48,9 +48,9 @@ Stop using LLMs alone. An LLM alone is an unknown risk. In this study, a larger 
 
 However, when coupled with a decision model, a small LLM judged 96% of test sites right.
 
-A decision model is an AI that answers fixed questions. It picks one answer from a list of options, and it never writes text. Here, the LLM planned the investigation and wrote the report. The decision model made every pick along the way.
+A decision model is an AI that only makes choices. It gets a question and a list of options, picks one, and never writes text. Here, the LLM planned the investigation and wrote the report. The decision model made every pick along the way.
 
-The decision model was Tev1, from Together AI. I’ll call the small LLM and the decision model together the pair. The pair beat a far larger LLM working alone, the same LLM that trained it.
+The decision model was Tev1, from Together AI. I’ll call the small LLM and the decision model together the pair. The pair beat a far larger LLM working alone. The researchers trained both small models on that larger LLM’s work.
 
 ## The backpack site, click by click
 
@@ -76,7 +76,7 @@ At each choice along the way, the LLM wrote the question and the options. The de
 
 Four researchers at Louisiana State University wrote the study: Jaishnoor Kaur, Josef Horáček, Ian Waskom and Sayak Saha Roy. They posted the latest version on Nov. 19.
 
-They call their system ReDence. They built it from two small open models and trained both on the work of a larger LLM.
+They call the pair ReDence. They built it from two small open models and trained both on the work of a larger LLM.
 
 ## How it worked before
 
@@ -94,7 +94,7 @@ Scam checkers come in two kinds.
 
 **Plain code does the rest.** It runs each pick and stops any investigation after two minutes.
 
-Deciding took most of the larger LLM’s time. It took only a small slice of the pair’s time.
+The larger LLM spent most of its time choosing its next move. The pair spent only a small slice of its time on that.
 
 ## How they tested it
 
@@ -110,7 +110,7 @@ Deciding took most of the larger LLM’s time. It took only a small slice of the
 
 **It finished the job.** The larger LLM failed to finish 208 investigations. The pair finished every one.
 
-**It found scams others missed.** In the live run, the team confirmed 4,042 scam sites. Google’s blocklist and the other three big ones all missed most of them at first.
+**It found scams others missed.** In the live run, the team confirmed 4,042 scam sites. At first, most of them got past all four big browser blocklists, including Google’s.
 
 **Sites came down.** The team reported every site. Hosting companies confirmed they took down 583 of them.
 
@@ -157,7 +157,7 @@ It wrongly flagged some real sweepstakes with countdown timers. It also flagged 
 
 **Would a bigger LLM alone do better?** Not here. A larger LLM alone was less accurate and slower. A published scam agent running on GPT-4.1 scored lower still.
 
-**Who checks the verdicts?** In the study, people checked every flagged site before reporting it. I would keep that step until your own numbers say otherwise.
+**Who checks the verdicts?** In the study, people checked every flagged site and confirmed 99.7% of them. A number like that, measured on your own cases, is what lets you automate with confidence.
 
 **Can I trust the 96%?** It is a strong result on the team’s own test. The study never tested the small LLM without the decision model. I would want an outside test.
 
@@ -216,4 +216,4 @@ My worked example runs this loop on made-up sites and counts how often each setu
 
 ## One next step
 
-The pair beat a larger LLM working alone, and found scams the blocklists missed. My worked example shows how to split your own investigations the same way. Subscribe below for access.
+ScamFerret called the backpack site “Not malicious.” The pair caught it. My worked example shows how to split your own investigations the same way. Subscribe below for access.
