@@ -1,5 +1,5 @@
 ---
-title: "An LLM coupled with a decision model turned away 83% of requests no agent could handle"
+title: "LLM agents coupled with a decision model turned away 83% of requests none could handle"
 dek: "Stop using LLMs alone to pick which AI agent gets a request. In a public test, an LLM alone sent almost every stray request to some agent anyway."
 kind: Comparison
 readMinutes: 7
@@ -12,18 +12,18 @@ stats:
   - value: "83%"
     label: "of stray requests turned away by the decision model"
   - value: "1 in 1,000"
-    label: "turned away by the same model picking as an LLM"
+    label: "turned away by the LLM alone, on the same model"
   - value: "2x"
     label: "faster picks than the LLM alone"
-  - value: "96%"
-    label: "right agent for both, when an agent fit"
+  - value: "Tie"
+    label: "on picking the right agent, when one fit"
 statsNote: "All numbers come from Satsawat Natakarnkitkul’s public test, released Dec. 6, 2026. A stray request is one that none of the agents should handle."
 snapshot:
   - label: "Why it matters"
-    text: "Most AI agent systems let an LLM decide which agent gets each request. When nothing fits, the LLM picks an agent anyway."
+    text: "Common tools, such as OpenAI’s Agents SDK, let an LLM decide which agent gets each request. When nothing fits, the LLM picks an agent anyway."
   - label: "Where the money is"
     text: "Every stray request sent to the wrong agent is a wrong answer, a wasted call and a person who has to ask again."
-  - label: "Why AI alone hasn’t delivered it"
+  - label: "Why AI alone falls short"
     text: "The LLM picked well when an agent fit. It almost never said that no agent fit."
   - label: "What to do"
     text: "Let a decision model pick the agent, with “none” as an option. Let the LLM agents do the writing."
@@ -48,17 +48,17 @@ Picture an AI assistant with 10 agents behind it. One handles banking. One handl
 
 Someone types: “Tell me how I can file a pleading in circuit court.” None of the 10 agents handles court filings.
 
-An LLM picking the agent sent requests like this to an agent anyway. In one public test, it turned away almost none of them.
+An LLM picking the agent sent requests like this to an agent anyway. In one public test, it turned away one in a thousand.
 
-Stop using LLMs alone. An LLM alone is an unknown risk. Here, it handed almost every stray request to an agent that could not help.
+Stop using LLMs alone. An LLM alone is an unknown risk.
 
-However, when coupled with a decision model, the system turned away 83% of them.
+However, when coupled with a decision model, the same agents turned away 83% of them.
 
 A decision model is an AI that only makes choices. It gets a question and a list of options, gives each option a percentage, and never writes text. Here, the decision model picked the agent, or “none.” The LLM agents did all the writing.
 
 ## The test
 
-Satsawat Natakarnkitkul, an AI practitioner, ran the test on Dec. 5 and posted it the next day. Every call is public, with code that checks every number.
+Satsawat Natakarnkitkul, an AI practitioner, ran the test on Dec. 5 and posted it the next day. Every call is public, along with the code that produced the numbers.
 
 They used CLINC150, a public set of requests to a personal assistant. They turned each of its topics into one agent.
 
@@ -90,7 +90,7 @@ The LLM agents did not change. Each still wrote every answer for the requests it
 
 **Requests that fit no agent: no contest.** The decision model said “none” to 82.7% of them. The LLM alone on the same model said it once in a thousand tries.
 
-**Faster.** The decision model made its typical pick in under a third of a second. The LLM alone took twice as long.
+**Faster.** The decision model made its typical pick in under a third of a second. The LLM alone on the same model took twice as long.
 
 **Steady.** The decision model made the same pick both times for every request it answered.
 
@@ -98,7 +98,7 @@ The LLM agents did not change. Each still wrote every answer for the requests it
 
 The LLM alone did not refuse the stray requests. It sent them to agents.
 
-It sent more than a quarter of its stray picks to the utility agent. It sent 218 to the home agent.
+It sent more than a quarter of its stray picks to the utility agent. It sent about a fifth to the home agent.
 
 Giving the LLM a “no agent fits” button helped only a little. It then turned away 25% of the stray requests.
 
@@ -106,13 +106,15 @@ Asking the LLM to think harder helped a little more. At medium effort, it turned
 
 ## The bigger LLM
 
-The larger LLM picked the right agent most often, 98.6% of the time. That lead over the decision model was real.
+The larger LLM picked the right agent most often, 98.6% of the time. That lead over the decision model was too large to be chance.
 
 It turned away 70% of the stray requests. The decision model turned away more.
 
-The test also coupled the two. The decision model picked first, and the larger LLM picked only when the decision model was unsure.
+The test also tried a backup setup. The decision model picked first, and the larger LLM picked only when the decision model was unsure.
 
-That happened on about a quarter of the picks. The coupled setup picked the right agent 98.3% of the time.
+The decision model was unsure on about a quarter of all requests. The backup setup picked the right agent 98.3% of the time.
+
+It turned away fewer stray requests than the decision model on every pick. The larger LLM let more of them through.
 
 ## How it works
 
@@ -122,20 +124,20 @@ That happened on about a quarter of the picks. The coupled setup picked the righ
 
 **How the test set it up.** Each setup read the same 10 agent descriptions. The decision model read them as options. The LLM read them as buttons.
 
-**The bar.** A bar is the lowest percentage at which the decision model’s pick is used on its own. The test set it at 83%, from separate practice requests. Below the bar, the pick went to the larger LLM.
+**The bar.** A bar is the lowest percentage at which the decision model’s pick is used on its own. In the backup setup, the test set the bar from separate practice requests. Below it, the pick went to the larger LLM.
 
 | Job | LLM alone | LLM coupled with a decision model |
 | --- | --- | --- |
 | Pick the agent | The LLM | The decision model |
 | Say no agent fits | The LLM, by pressing no button | The decision model, by picking “none” |
-| Unsure picks | The LLM | The larger LLM |
+| Unsure picks, in the backup setup | The LLM | The larger LLM |
 | Write the answer | The LLM agent | The LLM agent |
 
 ## What it means for you
 
 **Money.** Each stray request sent to the wrong agent costs a call that helps no one. The decision model also answered in half the time.
 
-**Customers.** A person who asks about a court filing and gets a banking answer loses trust. A plain “I can’t help with that here” keeps it.
+**Customers.** In my view, a person who asks about a court filing and gets an answer about utility bills loses trust. A plain “I can’t help with that here” keeps it.
 
 **Revenue.** In my view, an assistant that admits what it can’t do gets used more. The test did not measure use.
 
@@ -153,9 +155,9 @@ That happened on about a quarter of the picks. The coupled setup picked the righ
 
 **Why not give the LLM a “none” button?** The test tried that. It turned away only a quarter of the stray requests.
 
-**How many stray requests do I need for this to pay off?** Against the smaller LLM alone, about one request in a hundred. Count your own stray requests before you decide.
+**How many stray requests do I need for this to pay off?** It pays off once about one request in a hundred fits no agent. That is against the smaller LLM alone.
 
-**Will this hold on my requests?** Maybe not. Another study found the opposite on made-up call-center requests. Test both on your own.
+**Will this hold on my requests?** Maybe not. Another study, on made-up call-center requests, found the LLM said “none” more often than the decision model. Test both on your own.
 
 ### How to make the change in your own process
 
@@ -163,7 +165,7 @@ That happened on about a quarter of the picks. The coupled setup picked the righ
 2. **Add “none”** as an option, with a plain reply for those requests.
 3. **Pull past requests,** including ones that fit no agent, and mark the right answer for each.
 4. **Let a decision model pick the agent.** Let the LLM agents write.
-5. **Set the bar** on your past requests, and send picks below it to a larger LLM.
+5. **Set the bar** on your past requests. Sending picks below it to a larger LLM finds the right agent more often but turns away fewer stray requests.
 6. **Compare it with your LLM alone** on the same requests, counting stray requests separately.
 7. **Track how often its picks hold up,** so you can act on them with confidence.
 
@@ -198,10 +200,9 @@ My worked example runs this split on made-up requests, with “none” and a bar
 - **The requests.** They come from CLINC150, a public set from 2019. The models may have seen it in training. The requests are short and in English.
 - **The split.** The test used 500 requests that fit an agent and 500 that fit none, each run twice. The test’s author flagged 56 stray requests that one agent could arguably handle. Without them, the decision model turned away 88.9%.
 - **Refusals.** The Decisions API refused to pick for 3 requests. All 3 fit no agent, and the test left them out.
-- **The bar.** The 83% bar came from 400 separate practice requests. At that bar, 95.3% of the picks it kept were right.
-- **The coupled setup.** With gpt-6.2-sol on the unsure picks, it turned away 74.5% of stray requests. The decision model alone turned away more.
+- **The bar.** The backup setup’s bar was 83%, set on 400 separate practice requests. At that bar, 95.3% of the picks it kept were right.
+- **The backup setup.** With gpt-6.2-sol on the unsure picks, it turned away 74.5% of stray requests. The decision model on every pick turned away more.
 - **Wait times.** The decision model’s typical pick took 0.29 seconds. The LLM alone on gpt-6-luna took 0.59 seconds, and gpt-6.2-sol took 0.77 seconds.
-- **Cost.** Per pick, gpt-6.2-sol cost about 35 times what the decision model did, by my math from the test’s figures.
 - **The pay-off point.** The test counts a wrong agent and a missed “none” as one mistake each. The decision model made fewer mistakes than gpt-6-luna alone once about 1 in 100 requests fit no agent. Against gpt-6.2-sol, that share was about 18 in 100.
 - **The opposite result.** Laskar and colleagues, in a 2026 study on made-up call-center requests, found gpt-6-luna said “none” more often as an LLM than through the Decisions API.
 - **Not read.** The author’s companion article on Medium was blocked when I tried to open it.
