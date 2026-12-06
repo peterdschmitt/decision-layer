@@ -918,6 +918,96 @@ Most hosts could not be opened by the research tools this run (network policy); 
   - Just Build Lah! 2026 hackathon entries on the Gemini Decisions API.
   - ClauseGuard: Gemini Decision trigger check before a contract-capped trade, on the Hedera testnet (https://dev.to/doraking/clauseguard-an-ai-agent-that-reads-the-clause-before-it-trades-ethglobal-agentic-markets-505a).
 
+### Added 2026-12-06
+
+- **"Can a Decision Model Pick the Right Agent?": 1,000 CLINC150 requests routed to 10 agents (netsatsawat, GitHub, Dec 5; Medium article not opened)**: The OpenAI Decisions API (gpt-6-luna, 11 options including "none") against Agents SDK-style LLM triage agents (Luna low and medium effort, gpt-6.2-sol) and an embedding kNN.
+  - Right agent: 95.8% (decision model) vs 96.6% (Luna, p = 0.52) vs 98.6% (Sol).
+  - Said "none" when nothing fit: 82.7% vs 0.1% (Luna low), 31.0% (Luna medium), 25.0% (Luna with a none tool) and 70.2% (Sol).
+  - Median 0.29 s vs 0.59–0.77 s. Fewer total mistakes than every Luna agent once about 1% of traffic fits no agent.
+  - A Sol fallback on the unsure quarter gives 98.3% / 74.5%.
+  - Independent result (raw calls public; one public dataset). https://github.com/netsatsawat/decision-model-routing
+- **One decision model predicts aneurysm occlusion across coiling, intrasaccular devices and flow diversion (Colin Son / SeldingerMed; Research Square preprint Dec 2, doi:10.21203/rs.3.rs-11962054/v1; GitHub pushed Dec 5)**: pplx-decider-flash-v1.3 (4B), LoRA-tuned on 2,287 cohort outcomes from 1,312 publications. No LLM in the loop.
+  - Adequate occlusion AUC: 0.82 vs 0.69 (best published score) after coiling, and 0.75 vs 0.41 after intrasaccular devices. Flow diversion matched published scores.
+  - External coiling cohort of 156: 0.87, equal to the best score; meta-regression 0.36.
+  - Independent result (single-author preprint, not peer reviewed). https://github.com/SeldingerMed/aneurysm-occlusion-decider
+- **Triage Jev: ESI triage from intake plus chart (triage-jev.github.io, Dec 5)**: The decision model answers ESI decision points with probabilities, and a fixed rulebook sets the actions.
+  - On 42,246 MIMIC-IV ED stays: AUROC 0.91 for ICU or death within 24 h, tying LightGBM (0.907); 0.89 for ESI 1–2.
+  - 0.10 s per patient. Recorded stays only; no clinician review.
+  - Community demo (real data and answer key). https://triage-jev.github.io/
+- **Negative: an if-statement beat decision models at speeding up a coding agent (netsatsawat, GitHub, Dec 5)**: 240 runs of a gpt-6.2-sol agent.
+  - Rule "run tests after an edit": −0.97 s per task.
+  - Decisions API at the same point: −0.48 s. Before every step: +0.60 s.
+  - Local Strands Decider: +4.05 s and +8.47 s.
+  - Both models answered run_tests 256 of 256 times after edits.
+  - Negative result. https://github.com/netsatsawat/decision-model-agent-speed
+- **Decision models as web-agent verifiers on AgentRewardBench (shankar-soma, GitHub, Oct 10, pushed Dec 6; backfill)**: Code builds a short run record, and Jev answers success and side-effect questions.
+  - Success F1: 73.2 (Jev, about 3,400 tokens) vs 73.4 (Qwen3.8-27B judge, about 11,100 tokens) vs 75.9 (GPT-4o).
+  - Side effects F1: 36.4 asking per listed change vs 26.3 with one question.
+  - Missed the preset margin against GPT-4o. "Screening, not accepting."
+  - Independent result. https://github.com/shankar-soma/decision-model-verifier
+- **Jev-BAH: budget-aware skill selection (Samson Liu, University of Alberta; GitHub, Dec 5)**: Hybrid retrieval answers when BM25 and dense agree; otherwise Jev 1.14 picks from 20 skills.
+  - Hit@1 on SkillRet: RAG 0.609, always-Jev 0.771, gate 0.769.
+  - 34.7% of tasks skip Jev. Jev cost $0.107 vs $0.070.
+  - Independent result (student research). https://github.com/samsonliu11/Jev-BAH
+- **Surgical Jev: VideoJev-4B flags endometriosis lesions on recorded laparoscopy (surgical-jev.github.io, Dec 5)**: Lesion vs normal AUC 0.94 on unseen patients; 0.2 false alarms per minute; 5 checks per second at 0.13 s.
+  - Only 69% of lesion clips are flagged. Not tested in surgery.
+  - Community demo. https://surgical-jev.github.io/
+- **REALITY Inc. internal AI platform: the Gemini Decisions API decides what the Claude agent reuses (Zenn, REALITY Advent Calendar day 6, Dec 6 00:00 JST)**: Firestore vector search, then a Decisions API yes/no per candidate past session, artifact or skill ("is it useful for this request?"). Only the passing items go to a Claude Agent SDK agent used by non-engineers via the browser and Slack. Decisions API noted as pre-GA.
+  - No numbers.
+  - Published case (production, internal). https://zenn.dev/reality_tech/articles/d03601dfcf6a0c
+- **Crazy Taxi driven by AutoTrust-JEV-27B (InferenceKey; dev.to Dec 6, research post Nov 23)**: Rules settled 1,315 of 1,512 moves (87%), and the model chose between two legal turns for 197.
+  - Median 0.76 s (p90 0.84 s, 0 timeouts) on one AMD R9700 (Q6_K, llama.cpp).
+  - $2,268.70 shift vs $1,863 average, within the normal spread.
+  - No baseline for the model's picks; the authors say so.
+  - Vendor claim (inference host demo). https://inferencekey.com/research/jev-27b-drives-crazy-taxi
+- **Leaf Ant, a 4.76 MB CPU decision model (PlutoAI; Show HN, Dec 5)**:
+  - S1Bench 72.01% vs Laya Vega 46.81% vs Jev 1.13 76.10%.
+  - Typed workflows 73.90% vs Jev 1.13 73.80%.
+  - At a 0.75 confidence floor the pilot answered only 17.1% of 2,000 questions (6 wrong).
+  - Vendor claim. https://github.com/yessthisiskhaleel/leaf-ant
+- **PathCite: LLM writes, Jev triages a doctor's consultation sentences (asayenju, GitHub; evals Nov 28–29; backfill)**: Jev labels each sentence as small talk, medical claim or transcription error. Luna suggests transcription fixes, writes evidence searches and judges sources.
+  - Claim recall 100% on 76 hard cases (precision 84.1%).
+  - Synthetic, AI-graded tests.
+  - Community demo. https://github.com/asayenju/PathCite-AI-Pathology-Assistant
+- **Small builds (community demos, no outcome data)**:
+  - jev-casebook: 8 business modules with automate, refuse or ask-a-person thresholds (https://github.com/MatinShahin/jev-casebook).
+  - jev-job-router: pre-gates, then Jev APPLY/SKIP/UNSURE at about $0.0002, with UNSURE escalating to an LLM (https://github.com/Raviteja-1851/jev-job-router).
+  - Discord new-member spam bot: Jev Free, then Jev 1.14, then local Laya, dry-run by default (https://github.com/Parumezatizu/discord-spam-detector).
+  - JEV-Stream: Zhihu hackathon simultaneous-interpretation subtitles gated PASS/WAIT/BLOCK (https://github.com/hinawihako/jev-stream).
+  - jev-bridge: Jev drives the browser, and an LLM verifies and takes over when needed (https://github.com/yashwanth941v/jev-bridge).
+  - counsel: Jev pre-PR triage, with an LLM verifier only on flagged diffs (https://github.com/mhadifilms/counsel).
+  - ralph-jev-gauntlet: Jev screens requirements before a costly critic agent (https://github.com/flaviomartil/ralph-jev-gauntlet).
+  - fast-jev-compaction fork with PII masking (https://github.com/m-esm/fast-jev-compaction).
+  - Text2SQL judge harness (https://github.com/rmartinshort/txt2sql_evaluation).
+  - Bank service-request triage: Jev plus DeepSeek escalation, planned (https://github.com/denrzv/service-request-triage).
+  - DecisionRAG: no results yet (https://github.com/kilian-group/DecisionRAG).
+  - decision-guardrails (https://github.com/scholarly360/decision-guardrails).
+  - Gemini Decisions API as a lateral-thinking quiz host (https://qiita.com/shutokimura1106/items/d7ab4d37fb265c2de149).
+  - Rune 26B-A4B picks the button on an expense-claim screen, 8/8 at 0.45 s (https://zenn.dev/nakanishitf/articles/23eca87263db39).
+  - AntiGravity extension using gemini-decision-1 (https://dev.to/yaroslav_wise_48c47c08c84/why-my-coding-agent-kept-triggering-auto-compact-just-to-remember-last-tuesday-and-how-we-fixed-it-57e6).
+  - "Decision models play Terry Riley's In C". Side result: D3-mini and Clef-Flash failed to hold a sine wave (https://soundafter.com/in-c/).
+  - oh-my-pi `jevify`: Jev or the Decisions API filters about 40 sessions, and Opus reads the flagged dozen (HN item 50780793).
+  - gemini-ax command approval (https://github.com/vorojar/gemini-ax).
+  - koji0705 Self-RAG with Jev, Jev Advent Calendar, Nov 9 (https://qiita.com/koji0705/items/805b1c5260df06477449).
+  - Taiwan Jev workshop (https://github.com/BillCharlie/jev-workshop).
+  - Tess vaccine router, hackathon (https://github.com/20261204-hack-CH-ZH-ZRH-START/tess-ai-decision-model).
+- **New decision models (builder claims, self-benchmarked)**:
+  - AutoTrust-JEV-27B v1.1: Decision Index public 67.31 (https://huggingface.co/autotrust/AutoTrust-JEV-27B-v1.1).
+  - Qwen4-35B-A3B-Decision: 74.42 vs jev-1.14 72.12 on a 1,484-decision slice (https://github.com/colesmcintosh/qwen4-35b-a3b-decision).
+  - d3-edge-mlx: about 42 ms on an M3 Max (https://github.com/gavin-ali/d3-edge-mlx).
+  - Fovea on Ouro-2.6B (https://github.com/hectormh88/fovea).
+  - Fly Kev System One: 77.27% vs Kev's 73.12% (https://github.com/Gitguy268/fly-system-one).
+  - mia-sentiment-en-2b (https://github.com/leafiy/mia-sentiment-en-2b).
+  - Bancada benchmark lab (https://github.com/frederico-kluser/bancada).
+  - DIRT Index (https://github.com/jrnold/dirt-index).
+  - Tev1 on Jetson whitepaper (https://github.com/devsecfranklin/local-first-routing).
+  - WeMM-Decision (Tencent), seen only in OrcaRouter comparison pages.
+- **Unverified**:
+  - Mira, a 52-model OpenRouter app: a dev.to teardown reads Jev 1.14 as its #2 model by tokens, about 43B a month. Not confirmed (https://dev.to/alirezaai/mira-runs-52-models-behind-one-chat-window-the-router-is-the-product-4oln).
+  - SuperX: 61 Jev questions per post, fitted on 9,481 posts from 207 creators, "viral 2 in 3".
+  - Crowdcheck: 10,000 synthetic personas; the site returns 404.
+  - Both relayed by EveryInfra's roundup (https://zenn.dev/everyinfra/articles/jev-content-scoring).
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
