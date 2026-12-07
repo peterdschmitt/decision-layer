@@ -1008,6 +1008,107 @@ Most hosts could not be opened by the research tools this run (network policy); 
   - Crowdcheck: 10,000 synthetic personas; the site returns 404.
   - Both relayed by EveryInfra's roundup (https://zenn.dev/everyinfra/articles/jev-content-scoring).
 
+### Added 2026-12-07
+
+- **Modelplane: a self-hosted decision model vs Claude Opus 5.5 and MiMo-V2.6-Flash on spam and toxicity (Dennis Ramdass, Upbound / Modelplane; blog Dec 4, HN Dec 6)**: OTel-2.0-Decision-26B-A4B (4-bit) on one L40S, asked one question or five narrow yes/no checks combined by a code rule, on 600 UCI SMS Spam and 600 Civil Comments items.
+  - Spam: 89.2% → 97.7% with five checks, vs Opus 98.0% (586 vs 588 correct). $0.059 vs $1.521 per 1,000 decisions (−96%); 0.39 s vs 2.24 s.
+  - Toxicity: one question 74.0% vs Opus 75.3% (p = 0.46) for 99% less. Five checks made it worse (67.5%).
+  - MiMo with checks scored 97.0% at $0.048.
+  - Vendor claim (public data, harness published). https://modelplane.ai/blog/decision-models-on-modelplane
+- **"Evaluating Jev for LLM Moderation and Cascaded Guardrails" (Karakadioglu, Ozcan; arXiv 2612.07408, Dec 4)**: jev-1.13.0, unmodified, on public harm sets.
+  - About +9 F1 over Llama Guard 4. Vs Qwen3Guard strict: −1.0 F1 on prompts, −6.1 on responses.
+  - Routing about 1/5 of prompts to Qwen3Guard: +1.8 F1.
+  - Flags 63.7% of benign OR-Bench-Hard prompts. A fake verdict still flips 14–17% of correct decisions.
+  - Independent result. https://arxiv.org/abs/2612.07408
+- **FinJev: Clef-Flash 9B fine-tuned for 31 financial risk-scoring tasks (Yaodong Yang et al.; arXiv 2612.07148, Dec 4)**: 39,914 test cases with observed outcomes (loan, card, payment, company, bank and insurance data).
+  - Macro AUC 0.645 → 0.781. Recall at a 10% analyst review budget 22.5% → 38.5%.
+  - +2.98 points over task-specific XGBoost.
+  - Independent result (preprint). https://arxiv.org/abs/2612.07148
+- **Knowledge graph + Jev on a simulated die-casting line (banquet_kuma; Qiita, Dec 7, two parts)**: The graph decides what is certain, and Jev at ≥0.9 confidence covers the rest. Kimi K2.6 is the comparator.
+  - Limit-based answer key (2,548 cases): 93.3% agreement, misses 5.1% → 1.9%. Jev 71.7% vs LLM 61.7%, 0.34 s vs 1.22 s, $0.011 vs $0.162.
+  - Defect-outcome answer key (480 cases): 87.8% of defects flagged in advance, but 24.2% precision (17% base rate) and 56.5% false positives.
+  - Jev fired on 76% of cases with 2 irrelevant decoys; the graph's causal knowledge decided what was caught.
+  - Community demo (synthetic data, pre-committed answer key). https://qiita.com/banquet_kuma/items/a269a0534c1803386286
+- **DIY Auto mode, December round (dmgrok; Nov 30–Dec 4, pushed Dec 7)**: 67 coding requests × 3 runs; which model tier is needed.
+  - Agreement with the author's labels: Gemini Decision 1 89.6% at $0.04 per 1,000 (2.1% of Opus 5.5's cost). Haiku 5.5 85.1%, Opus 4.8 83.6%, Opus 5.5 71.6%, Jev 1.14 with rules 74.6%.
+  - The Opus 5.5 gap is significant (−17.9 points).
+  - Independent result. https://github.com/dmgrok/llm-auto-mode-router
+- **"When Can You Trust a Jev Probability?" (Sifa, Ramamurthy, Deußer, Berghaus; arXiv 2612.07552, Dec 4)**: Which training objectives give calibrated typed-decision probabilities.
+  - A Brier term keeps the right/wrong separation that a correctness-only reward destroys.
+  - Decision models stay confident when the evidence is removed and on items where annotators disagree.
+  - Independent result (caution). https://arxiv.org/abs/2612.07552
+- **Jev-Medical (Zheng et al.; arXiv 2612.07479, Dec 4)**: 84.9–90.2% on MedMCQA and MedQA.
+  - Accuracy falls 27–35 points when the correct option becomes "All other options are incorrect"; LLMs also drop.
+  - Ranks a reference option first in 93% of 20-candidate lung-cancer scenarios.
+  - Independent result. https://arxiv.org/abs/2612.07479
+- **jev-router for Hermes Agent (ValueMoonLab; Dec 6–7)**: Jev classifies each turn's difficulty and risk before the first model call.
+  - On 52 real turns: 48% routed to cheaper models, 4 fail-opens. $0.000028 and about 2 s per decision.
+  - No quality check.
+  - Community demo. https://github.com/ValueMoonLab/jev-router
+- **Decision Model Battery (SILT; release Nov 22, GitHub Dec 6; backfill)**: Pre-registered yes/no questions from real agent sessions.
+  - pplx-decider v1.1 27B 94.7%, OpenAI Decisions 88.0%, Jev 86.4%, Gemini Decisions 82.5%, Laya 64.8%.
+  - GPT-6.1 Sol reference 95.1%.
+  - Independent result. https://github.com/silt-tech/decision-model-battery
+- **Shoonya-Decision for property-graph query plans (arXiv 2612.07061)**: 312M and 1.07B decision models.
+  - 67.5% accuracy, 0% order flips, +22.9 points over a fixed-head baseline on unseen options.
+  - Ungated inference slowed 0.077 ms OLTP reads 338×.
+  - Independent result. https://arxiv.org/abs/2612.07061
+- **Nerima ward procedure finder (Pons LLC; Dec 7)**: Embedding search narrows 361 open-data procedures, then a decision model judges each one.
+  - Gemini Decisions API found 17/17 required procedures (84% precision, about 1 s per question). Local Nimble 9B 14/17 (27 s); gemma4 12B LLM 15/17 (38–49 s).
+  - 5 fictional consultations.
+  - Community demo. https://github.com/pons-llc/procedure-decision-model
+- **AIB DecisionBench-Game (aib.vote; dev.to Dec 7)**: 33 decision models, 4 real-time games, 40,573 decisions.
+  - Luna Decisions 69.5, Gemini Decision 1 66.5.
+  - Mercury Decide 82.2 when the clock waits vs 11.1 in real time.
+  - Independent result. https://dev.to/sw_yuh_104f679b2ee6f0d4/decision-models-play-whack-a-mole-what-33-models-lose-when-the-clock-doesnt-wait-337p
+- **ExaWizards embedding test (Zenn, Dec 7)**: 129 Japanese meaning triplets.
+  - Decisions API (gpt-6-luna) 122/129, vs best embedding 79 and Laya 59.
+  - Community demo. https://zenn.dev/exwzd/articles/20261207_test_embedding_models
+- **Pandause (Show HN Dec 6)**: Computer use with deterministic replay, then a decision model (Baseten Bison or gemini-decision-1) for drifted steps, then the host LLM agent for new screens.
+  - 2.1× faster and 4.6× cheaper than Claude computer-use on an OSWorld subset, with equal accuracy.
+  - Invoice reconciliation from 4–5 h to under 1 h (anecdote).
+  - Vendor claim. https://github.com/panda-use/pandause
+- **proof-screen-jev (WSongMath; Dec 7)**: Jev screens proof strategies.
+  - AUROC 0.997 on 103 items, but 1 in 5 one-wrong-step proofs pass.
+  - Community demo. https://github.com/WSongMath/proof-screen-jev
+- **fewer-calls (krtadev; Dec 6)**: Jev reads dental-insurance pages to avoid phone calls.
+  - 100 made-up patients: 96.3% of on-page answers auto-filled, 0 wrong; 255 ms per patient.
+  - Community demo. https://krtadev.github.io/fewer-calls/
+- **nankuru-slide (YokoSpace; Dec 6)**: Gemini Decision screens slides first, and the image LLM checks only flagged pages.
+  - Cost −56% on 8 fictional slides, the same 3 violations found.
+  - Community demo. https://github.com/YokoSpace/nankuru-slide
+- **Small builds (community demos unless noted):**
+  - lead-qual-agent (BishalN: code calculates, the decision model judges, the LLM writes);
+  - goFate! (Jev odds, dice, LLM prose);
+  - skeb-jev-cascade (synthetic moderation; Stage 1 recall 0.588);
+  - jev-screen (YouTube titles; weak signal, r ≈ 0.2);
+  - Hide News (NobodyWho, Laya; "doesn't really work that well");
+  - active_memory (Jev step scoring; tokens −53–59%, no pass-rate gain);
+  - OuterProduct RelBench (Qwen3.5-2B decision adapters, mean AUROC 0.806; vendor claim);
+  - torenia (Japanese stop-or-search model, withheld after failing pre-set checks);
+  - firstpass (Jev issue triage);
+  - shineos order-intake guardrails (design only, hypothetical thresholds);
+  - R client for local Jev (zgmfx20a);
+  - Jev × Z3 reasoning-tree template;
+  - elva2596 Spotlight router;
+  - ScalpBench;
+  - jrnold decision-simbench and subpop-dm;
+  - matevzg OpenClaw decision extensions;
+  - ACs-del awesome-system-one-models.
+- **More arXiv papers:**
+  - BLIP-Live-Jev (2612.07612): a Jev-style controller decides when a video assistant speaks; up to 9× faster, 96% fewer API tokens.
+  - ReMind-J (2612.07124): Jev for history routing and frame selection.
+  - "Decision Models: An Introduction" v2 (2611.32368): StartLux Instant 95.1%, 0.072 s.
+  - DKnown-Jev-2 (2611.31056 v3): a custom classifier beats Jev by 2.5 points.
+- **New models:** T-Tech T-Decision-1 (0.8B–27B, Apache-2.0, HF blog Dec 1). The 4B scored 48/54 on a community Colab suite vs Gemini Decision 1 53/54 (shibatamago_dev, Zenn Dec 7). Vendor release plus community test.
+- **Unverified:**
+  - Nadella "Bigger AI models aren't always better" (Dec 7; not opened);
+  - Latent Space conversation with TypeSafe's Diogo Almeida (biggo summaries only);
+  - Artificial Analysis v5 podcast "Decision models" chapter;
+  - Contextwaise (Show HN "using Jev"; site shows illustrative data only and does not name Jev);
+  - Plannotator sem-jiff;
+  - EveryInfra part 3 (relays agentjournal, Attest and killmyidea failure cases).
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
