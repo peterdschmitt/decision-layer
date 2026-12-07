@@ -22,9 +22,9 @@ snapshot:
   - label: "Why it matters"
     text: "AI agents make thousands of small calls. Is this spam? Does this need a person? Many teams send every one to a large LLM."
   - label: "Where the money is"
-    text: "On spam, a small decision model made the same calls for a sliver of the cost."
+    text: "On spam, a small decision model made the same calls for far less."
   - label: "Why an LLM alone falls short"
-    text: "It costs far more per call and takes longer. And it gives no record of why it said yes."
+    text: "It costs far more per call and takes longer. It gives no number for how sure it is."
   - label: "What to do"
     text: "Split a call into narrow questions when it rests on concrete signs. Keep one question when it is a judgment about the whole."
   - label: "What we haven’t checked"
@@ -44,19 +44,19 @@ sources:
     grade: Independent reporting
 ---
 
-Picture an AI agent that reads every text message a company receives. Before it writes anything, it has to answer one small question. Is this spam?
+AI agents make thousands of small yes-or-no calls. Is this text message spam? Does this case need a person?
 
-Most teams hand that question to a large LLM. It answers well. It is also slow and costly, and it never says why.
+When an LLM makes those calls alone, each one costs top price. The LLM gives no number for how sure it is. That is an unknown risk.
 
-Stop using LLMs alone. An LLM alone is an unknown risk.
+Stop using LLMs alone.
 
-However, when coupled with a decision model, the small calls can go to a model built only to make them. In a public test, a decision model asked five narrow questions caught spam as well as a top LLM. It cost 96% less.
+However, when coupled with a decision model, an LLM agent can hand those small calls to a model built only to make them. Last week, a public test showed how to set that up well. A decision model asked five narrow questions caught spam as well as a top LLM, for 96% less.
 
-A decision model is an AI that only makes choices. It gets a question and a list of options, gives each option a percentage, and never writes text. The LLM agent still does the reading, the planning and the writing.
+A decision model is an AI that only makes choices. It gets a question and a list of options. It gives each option a percentage and never writes text. The LLM agent still does the reading, the planning and the writing.
 
 ## The test
 
-Modelplane is an open-source tool for running AI models, maintained by the software company Upbound. Dennis Ramdass, an engineer there, ran the test and published it on Dec. 4.
+Modelplane is an open-source tool for running AI models. The software company Upbound maintains it. Dennis Ramdass, an engineer there, published the test on Dec. 4.
 
 The decision model was a small open model, built to answer in a single word. It ran on one graphics card, the kind a company can rent by the hour.
 
@@ -64,7 +64,7 @@ It went up against Claude Opus, a top LLM from Anthropic. A large open LLM from 
 
 The test used two public sets with human labels. One held text messages marked spam or not. The other held news-site comments marked toxic or clean.
 
-The test drew 600 items from each set, half of each kind. Every model answered every item two ways.
+The test drew 600 items from each set, half of each kind. Every model answered each item twice: once with one broad question, and once with five narrow ones.
 
 ## How it worked before
 
@@ -84,7 +84,7 @@ The test asked five narrow questions instead. Each one was a plain fact about th
 
 A plain rule in code made the call. If the message is not personal and any other answer is yes, it is spam.
 
-The decision model answered each question with a percentage for yes. A bar is the percentage at which an answer counts as yes. Here the bar was 50%.
+The decision model answered each question with a percentage for yes. A bar is the lowest percentage at which an answer counts as yes. Here the bar was 50%.
 
 The five questions ran at the same time, so a call still took one round trip. Ramdass wrote the questions before the first run and did not change them.
 
@@ -92,21 +92,21 @@ The five questions ran at the same time, so a call still took one round trip. Ra
 
 **Level with the top LLM.** The decision model got 97.7% of messages right with the five questions. Claude Opus, given the same questions, got 98%.
 
-**Two calls apart.** On the same 600 messages, that was a gap of two. The test found it too small to count.
+**Two messages apart.** Out of 600 messages, Claude Opus got two more right. The test found that gap too small to matter.
 
 **Far fewer false alarms.** With one question, the decision model raised 55 false alarms. With five, it raised only 3.
 
-**Cheaper and faster.** Each call cost 96% less than Claude Opus. The decision model answered in under half a second, about six times faster.
+**Cheaper and faster.** Each call, with all five questions, cost 96% less than Claude Opus. The decision model answered in under half a second. That was about six times faster.
 
 ## What happened on toxic comments
 
 Here the same trick backfired.
 
-**One question was enough.** Asked once, the decision model got 74% of comments right. Claude Opus did about as well, and the test found the gap too small to count. The decision model cost 99% less.
+**One question was enough.** Asked once, the decision model got 74% of comments right. Claude Opus scored slightly higher, and the test found the gap too small to matter. The decision model cost 99% less.
 
 **Five questions made it worse.** The rule flagged a comment if any answer was yes. The decision model’s score fell to 67.5%.
 
-**One loose question did the damage.** It asked whether the tone was hostile or mocking. It said yes to 181 of the 300 clean comments.
+**One loose question did the damage.** That question asked whether the tone was hostile or mocking. The decision model said yes to 181 of the 300 clean comments.
 
 **The record found it.** Every answer was saved, so a simple count of each question showed the problem. On 123 clean comments, that question was the only one that said yes.
 
@@ -122,11 +122,11 @@ Either way, count what each question catches on its own before you trust the rul
 
 ## How it works
 
-**What the decision model is.** It is a small open model, tuned to answer with one word. Ramdass did not build it.
+**What the decision model is.** It is a small open model, tuned to answer with one word. Another developer built it and shared it openly.
 
 **How it was trained.** I found no full account of its training. No one trained anything for this test.
 
-**How the test set it up.** Each question went to the decision model as its own request. The model gave a percentage for yes, and code compared it with the bar.
+**How the test set it up.** Each question went to the decision model as its own request. The decision model gave a percentage for yes. Code compared it with the bar.
 
 **Who decides what happens next.** The rule in code makes the call from the answers. The rule can be read and changed like any policy.
 
@@ -134,19 +134,20 @@ Either way, count what each question catches on its own before you trust the rul
 | --- | --- | --- |
 | Read and plan the work | The LLM | The LLM |
 | Answer each yes-or-no question | The LLM | The decision model |
-| Make the call from the answers | The LLM, with no record | A plain rule in code |
-| Show why a message was flagged | Not shown | Every answer is saved |
+| Make the call from the answers | The LLM, in one reply | A plain rule in code |
+| Say how sure it is | No number | A percentage for each answer |
+| Show why a message was flagged | Only what the LLM writes | Every answer is saved |
 | Write the reply | The LLM | The LLM |
 
 ## What it means for you
 
-**Money.** Ramdass priced the decision model by the cost of renting its graphics card. On a busy queue, that came to 96% less per call than Claude Opus. On a quiet one, the rented card can cost more than it saves.
+**Money.** Ramdass priced the decision model by the cost of renting its graphics card. On a busy queue, each call came out far cheaper than with Claude Opus. On a quiet one, the rented card can cost more than it saves.
 
 **Speed.** An agent that waits two seconds on every small call feels slow. The decision model answered in well under a second.
 
-**Risk.** A rule you can read is a rule you can defend. When the call is wrong, the saved answers show which question caused it.
+**Risk.** The rule sits in code, where an auditor can read it. When the call is wrong, the saved answers show which question caused it.
 
-**Customers.** False alarms on personal texts are the mistakes people notice. Splitting the question cut them sharply on spam. It raised them on comments.
+**Customers.** False alarms on personal texts are the mistakes people notice. Splitting the question cut them sharply on spam. On comments, false alarms more than doubled.
 
 ### Decision models in other industries
 
@@ -158,9 +159,9 @@ Either way, count what each question catches on its own before you trust the rul
 
 **Would a cheaper LLM do as well?** On spam, the large open LLM from Xiaomi scored close behind. At list prices it cost about the same as the decision model. The saving is against a top LLM.
 
-**Does the rule hold when spam is rare?** The test used half spam and half not. At one spam in a hundred, the author estimates about half of all alarms would be real.
+**Does the rule hold when spam is rare?** The test used half spam and half not. Suppose only one message in a hundred is spam. Ramdass estimates that about half the alarms would then be false.
 
-**Are the answers steady?** The test ran the decision model twice on every item. Fewer than 1% of its calls changed.
+**Are the answers steady?** The test ran the decision model’s five questions a second time on every item. Fewer than 1% of its calls changed.
 
 **Will this hold on my calls?** It is one test with one set of questions per task. Run it on a sample of your own traffic with known answers.
 
@@ -198,16 +199,18 @@ My worked example runs both rules on made-up messages and counts what each quest
 
 ## The fine print
 
-- **The source.** Everything about the test comes from Modelplane’s blog post by Dennis Ramdass, Dec. 4, 2026. Modelplane serves models, so this is the company’s own test. It reports both the win and the loss, and its test code is public. I did not rerun it.
+- **The source.** Everything about the test comes from Modelplane’s blog post by Dennis Ramdass, Dec. 4, 2026. Modelplane serves models and Upbound maintains it, so this is their own test. It reports both the win and the loss, and its test code is public. I did not rerun it.
+- **What was measured.** The test compared the decision model with the LLMs on the same calls. It did not run an LLM agent coupled with a decision model. That split is the author’s stated use and my framing.
 - **The models.** The decision model was OTel-2.0-Decision-26B-A4B, a 4-bit Gemma 4 model, on one NVIDIA L40S. The LLMs were Claude Opus 5.5 at low effort and Xiaomi MiMo-V2.6-Flash with thinking off. Opus answered the five questions in one reply.
 - **The data.** The text messages come from the UCI SMS Spam Collection. The comments come from Civil Comments. Each test drew 300 items per class.
 - **The spam scores.** Splitting the question fixed 56 of the decision model’s mistakes and added 5. With one question, the decision model scored 89.2% and Claude Opus 96.0%. With five, they scored 97.7% and 98.0%, or 586 and 588 of 600.
 - **The toxic-comment scores.** With one question, Claude Opus scored 75.3%. With five questions, Claude Opus scored 75.8% and the decision model 67.5%. The author found that dropping the loose question would lift both, but chose that after seeing the data.
 - **The comments left out.** The toxic-comment set left out comments its raters split on.
-- **Cost.** The decision model’s cost is the hourly price of the rented card divided by its speed on a full queue. The LLMs’ costs are list prices. The rented card costs less than Claude Opus once it makes about one call every second or two.
+- **False alarms on comments.** With one question, the decision model flagged 73 clean comments. With five, it flagged more than 180, since the loose question alone flagged 181.
+- **Cost.** The 96% saving on spam covers all five questions per call. The 99% saving on comments is for one question. The decision model’s cost is the hourly price of the rented card divided by its speed on a full queue. The LLMs’ costs are list prices. The rented card is cheaper than Claude Opus only while it stays busy, at about one call every second or two.
 - **Speed.** Typical answer times were 0.39 seconds for the decision model with five questions and 2.24 seconds for Claude Opus.
 - **The cheaper LLM.** MiMo-V2.6-Flash with five questions scored 97.0% on spam, at a cost close to the decision model’s.
-- **Steadiness.** Across two runs on all 1,200 items, 27 of 6,000 answers flipped and 8 calls changed. A separate setting took flips to zero in another test.
+- **Steadiness.** The test ran the five questions twice on all 1,200 items. Of 6,000 answers, 27 flipped. Eight calls changed. A separate setting took flips to zero in another test.
 - **The percentages.** The author warns that raw percentages from the model may not match real odds. That matters only if you use them beyond the 50% bar.
 - **The idea.** Splitting a call into narrow questions goes back to research such as Decomposed Prompting, from 2022.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts.
@@ -215,4 +218,4 @@ My worked example runs both rules on made-up messages and counts what each quest
 
 ## One next step
 
-On spam, five plain questions and a rule matched a top LLM for a sliver of the cost. On comments, the same trick backfired, and the saved answers showed why within one count. My worked example shows how to run that count. Subscribe below for access.
+On spam, five plain questions and a rule matched a top LLM for a sliver of the cost. On comments, the same trick backfired, and the saved answers showed why within one count. We show you how to run that count in my worked example. Subscribe below for access.
