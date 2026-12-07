@@ -1,6 +1,6 @@
 ---
 title: "A decision model matched a top LLM on spam for 96% less, by asking narrower questions"
-dek: "Stop using LLMs alone for yes-or-no calls. In a public test, a decision model asked five narrow questions caught spam as well as a top LLM. On toxic comments, the trick backfired."
+dek: "Stop using LLMs alone for yes-or-no calls. In a public test, a decision model given five narrow questions caught spam as well as a top LLM. On toxic comments, the trick backfired."
 kind: How-to
 readMinutes: 8
 author: Peter Schmitt
@@ -10,21 +10,21 @@ lastChecked: 2026-12-07
 modelVersion: OTel-2.0-Decision-26B-A4B as the decision model, against Claude Opus 5.5 and MiMo-V2.6-Flash, as run in the test
 stats:
   - value: "96%"
-    label: "lower cost than a top LLM on spam, same accuracy"
+    label: "lower cost per call than a top LLM on spam"
   - value: "94%"
     label: "fewer false spam alarms after splitting the question"
   - value: "About 6x"
     label: "faster answers than the top LLM"
   - value: "Worse"
     label: "on toxic comments, where splitting the question backfired"
-statsNote: "All numbers come from Modelplane’s public test, published Dec. 4, 2026, on 600 text messages and 600 news-site comments with human labels."
+statsNote: "All numbers come from Modelplane’s public test, published Dec. 4, 2026, on 600 text messages and 600 news-site comments with human labels. On spam, the decision model scored within two messages of the top LLM. The cost saving assumes the decision model’s rented graphics card stays busy."
 snapshot:
   - label: "Why it matters"
     text: "AI agents make thousands of small calls. Is this spam? Does this need a person? Many teams send every one to a large LLM."
   - label: "Where the money is"
     text: "On spam, a small decision model made the same calls for far less."
   - label: "Why an LLM alone falls short"
-    text: "It costs far more per call and takes longer. It gives no number for how sure it is."
+    text: "A top LLM costs far more per call and takes longer. It gives no number for how sure it is."
   - label: "What to do"
     text: "Split a call into narrow questions when it rests on concrete signs. Keep one question when it is a judgment about the whole."
   - label: "What we haven’t checked"
@@ -46,11 +46,11 @@ sources:
 
 AI agents make thousands of small yes-or-no calls. Is this text message spam? Does this case need a person?
 
-When an LLM makes those calls alone, each one costs top price. The LLM gives no number for how sure it is. That is an unknown risk.
+When an LLM makes those calls alone, each one costs top price. The LLM gives no number for how sure it is, so you cannot tell when it is guessing. That is an unknown risk.
 
 Stop using LLMs alone.
 
-However, when coupled with a decision model, an LLM agent can hand those small calls to a model built only to make them. Last week, a public test showed how to set that up well. A decision model asked five narrow questions caught spam as well as a top LLM, for 96% less.
+However, when coupled with a decision model, an LLM agent hands those small calls to the decision model. Last week, a public test measured the decision model’s half of that job. Given five narrow questions, it caught spam as well as a top LLM, for 96% less.
 
 A decision model is an AI that only makes choices. It gets a question and a list of options. It gives each option a percentage and never writes text. The LLM agent still does the reading, the planning and the writing.
 
@@ -84,9 +84,9 @@ The test asked five narrow questions instead. Each one was a plain fact about th
 
 A plain rule in code made the call. If the message is not personal and any other answer is yes, it is spam.
 
-The decision model answered each question with a percentage for yes. A bar is the lowest percentage at which an answer counts as yes. Here the bar was 50%.
+The decision model answered each question with a percentage for yes. Any answer at 50% or above counted as yes.
 
-The five questions ran at the same time, so a call still took one round trip. Ramdass wrote the questions before the first run and did not change them.
+The five questions ran at the same time. So a call took about as long as one question. Ramdass wrote the questions before the first run and did not change them.
 
 ## What happened on spam
 
@@ -96,19 +96,19 @@ The five questions ran at the same time, so a call still took one round trip. Ra
 
 **Far fewer false alarms.** With one question, the decision model raised 55 false alarms. With five, it raised only 3.
 
-**Cheaper and faster.** Each call, with all five questions, cost 96% less than Claude Opus. The decision model answered in under half a second. That was about six times faster.
+**Cheaper and faster.** Each call cost 96% less than Claude Opus answering the same five questions. The decision model answered in under half a second. That was about six times faster.
 
 ## What happened on toxic comments
 
-Here the same trick backfired.
+Here the same trick backfired for the decision model. Claude Opus, given the same questions, did about as well as with one.
 
 **One question was enough.** Asked once, the decision model got 74% of comments right. Claude Opus scored slightly higher, and the test found the gap too small to matter. The decision model cost 99% less.
 
-**Five questions made it worse.** The rule flagged a comment if any answer was yes. The decision model’s score fell to 67.5%.
+**Five questions made it worse.** The test split this call too, into questions about insults, threats, vulgar words, attacks on identity and hostile tone. The rule flagged a comment if any answer was yes. The decision model’s score fell to 67.5%.
 
 **One loose question did the damage.** That question asked whether the tone was hostile or mocking. The decision model said yes to 181 of the 300 clean comments.
 
-**The record found it.** Every answer was saved, so a simple count of each question showed the problem. On 123 clean comments, that question was the only one that said yes.
+**The record found it.** Every answer was saved, so a simple count of each question showed the problem. On 123 of those, it was the only question that said yes. Those comments were flagged because of it alone.
 
 ## When to split a call
 
@@ -126,7 +126,7 @@ Either way, count what each question catches on its own before you trust the rul
 
 **How it was trained.** I found no full account of its training. No one trained anything for this test.
 
-**How the test set it up.** Each question went to the decision model as its own request. The decision model gave a percentage for yes. Code compared it with the bar.
+**How the test set it up.** Each question went to the decision model as its own request. The decision model gave a percentage for yes. Code checked whether it reached 50%.
 
 **Who decides what happens next.** The rule in code makes the call from the answers. The rule can be read and changed like any policy.
 
@@ -204,18 +204,18 @@ My worked example runs both rules on made-up messages and counts what each quest
 - **The models.** The decision model was OTel-2.0-Decision-26B-A4B, a 4-bit Gemma 4 model, on one NVIDIA L40S. The LLMs were Claude Opus 5.5 at low effort and Xiaomi MiMo-V2.6-Flash with thinking off. Opus answered the five questions in one reply.
 - **The data.** The text messages come from the UCI SMS Spam Collection. The comments come from Civil Comments. Each test drew 300 items per class.
 - **The spam scores.** Splitting the question fixed 56 of the decision model’s mistakes and added 5. With one question, the decision model scored 89.2% and Claude Opus 96.0%. With five, they scored 97.7% and 98.0%, or 586 and 588 of 600.
-- **The toxic-comment scores.** With one question, Claude Opus scored 75.3%. With five questions, Claude Opus scored 75.8% and the decision model 67.5%. The author found that dropping the loose question would lift both, but chose that after seeing the data.
+- **The toxic-comment scores.** With one question, Claude Opus scored 75.3%. With five questions, Claude Opus scored 75.8% and the decision model 67.5%. The author found that dropping the loose question would lift both scores. That fix was chosen after seeing the data.
 - **The comments left out.** The toxic-comment set left out comments its raters split on.
 - **False alarms on comments.** With one question, the decision model flagged 73 clean comments. With five, it flagged more than 180, since the loose question alone flagged 181.
 - **Cost.** The 96% saving on spam covers all five questions per call. The 99% saving on comments is for one question. The decision model’s cost is the hourly price of the rented card divided by its speed on a full queue. The LLMs’ costs are list prices. The rented card is cheaper than Claude Opus only while it stays busy, at about one call every second or two.
 - **Speed.** Typical answer times were 0.39 seconds for the decision model with five questions and 2.24 seconds for Claude Opus.
 - **The cheaper LLM.** MiMo-V2.6-Flash with five questions scored 97.0% on spam, at a cost close to the decision model’s.
 - **Steadiness.** The test ran the five questions twice on all 1,200 items. Of 6,000 answers, 27 flipped. Eight calls changed. A separate setting took flips to zero in another test.
-- **The percentages.** The author warns that raw percentages from the model may not match real odds. That matters only if you use them beyond the 50% bar.
+- **The percentages.** The author warns that raw percentages from the decision model may not match real odds. That matters only if you use them for more than the 50% line.
 - **The idea.** Splitting a call into narrow questions goes back to research such as Decomposed Prompting, from 2022.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts.
 - **Independence.** Decision Layer is not affiliated with Modelplane, Upbound, Anthropic, Xiaomi, Jack & Jill or Harness.
 
 ## One next step
 
-On spam, five plain questions and a rule matched a top LLM for a sliver of the cost. On comments, the same trick backfired, and the saved answers showed why within one count. We show you how to run that count in my worked example. Subscribe below for access.
+On spam, five plain questions and a rule matched a top LLM for a sliver of the cost. On comments, the same trick backfired, and the saved answers showed why within one count. My worked example shows how to run that count. Subscribe below for access.
