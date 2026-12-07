@@ -22,7 +22,7 @@ snapshot:
   - label: "Why it matters"
     text: "AI agents make thousands of small calls. Is this spam? Does this need a person? Many teams send every one to a large LLM."
   - label: "Where the money is"
-    text: "On spam, a small decision model made the same calls for far less."
+    text: "On spam, a small decision model was as accurate as a top LLM, for far less."
   - label: "Why an LLM alone falls short"
     text: "A top LLM costs far more per call and takes longer. It gives no number for how sure it is."
   - label: "What to do"
@@ -46,13 +46,13 @@ sources:
 
 AI agents make thousands of small yes-or-no calls. Is this text message spam? Does this case need a person?
 
-When an LLM makes those calls alone, each one costs top price. The LLM gives no number for how sure it is, so you cannot tell when it is guessing. That is an unknown risk.
+When a top LLM makes those calls alone, each one costs top price. The LLM gives no number for how sure it is, so you cannot tell when it is guessing. That is an unknown risk.
 
 Stop using LLMs alone.
 
 However, when coupled with a decision model, an LLM agent hands those small calls to the decision model. Last week, a public test measured the decision model’s half of that job. Given five narrow questions, it caught spam as well as a top LLM, for 96% less.
 
-A decision model is an AI that only makes choices. It gets a question and a list of options. It gives each option a percentage and never writes text. The LLM agent still does the reading, the planning and the writing.
+A decision model is an AI that only makes choices. It gets a question and a list of options. It gives each option a percentage and never writes text. In the setup I suggest, the LLM agent still does the reading, the planning and the writing.
 
 ## The test
 
@@ -92,9 +92,7 @@ The five questions ran at the same time. So a call took about as long as one que
 
 **Level with the top LLM.** The decision model got 97.7% of messages right with the five questions. Claude Opus, given the same questions, got 98%.
 
-**Two messages apart.** Out of 600 messages, Claude Opus got two more right. The test found that gap too small to matter.
-
-**Far fewer false alarms.** With one question, the decision model raised 55 false alarms. With five, it raised only 3.
+**Far fewer false alarms.** With one question, the decision model raised 55 false alarms. Splitting the question cut that to 3.
 
 **Cheaper and faster.** Each call cost 96% less than Claude Opus answering the same five questions. The decision model answered in under half a second. That was about six times faster.
 
@@ -102,7 +100,7 @@ The five questions ran at the same time. So a call took about as long as one que
 
 Here the same trick backfired for the decision model. Claude Opus, given the same questions, did about as well as with one.
 
-**One question was enough.** Asked once, the decision model got 74% of comments right. Claude Opus scored slightly higher, and the test found the gap too small to matter. The decision model cost 99% less.
+**One question was enough.** Asked once, the decision model got 74% of comments right. Claude Opus scored slightly higher. The decision model cost 99% less.
 
 **Five questions made it worse.** The test split this call too, into questions about insults, threats, vulgar words, attacks on identity and hostile tone. The rule flagged a comment if any answer was yes. The decision model’s score fell to 67.5%.
 
@@ -122,13 +120,15 @@ Either way, count what each question catches on its own before you trust the rul
 
 ## How it works
 
-**What the decision model is.** It is a small open model, tuned to answer with one word. Another developer built it and shared it openly.
+**What the decision model is.** It is a small open model that another developer built and shared openly.
 
-**How it was trained.** I found no full account of its training. No one trained anything for this test.
+**How it was trained.** The test describes it only as a Gemma 4 model tuned to answer with one word. No one trained anything for this test.
 
 **How the test set it up.** Each question went to the decision model as its own request. The decision model gave a percentage for yes. Code checked whether it reached 50%.
 
-**Who decides what happens next.** The rule in code makes the call from the answers. The rule can be read and changed like any policy.
+**Who decides what happens next.** The decision model decides through its answers. A plain rule in code turns those answers into the call. The rule can be read and changed like any policy.
+
+The test measured only the yes-or-no answers. The split below is my suggestion for putting them to work.
 
 | Job | LLM alone | LLM coupled with a decision model |
 | --- | --- | --- |
@@ -141,7 +141,7 @@ Either way, count what each question catches on its own before you trust the rul
 
 ## What it means for you
 
-**Money.** Ramdass priced the decision model by the cost of renting its graphics card. On a busy queue, each call came out far cheaper than with Claude Opus. On a quiet one, the rented card can cost more than it saves.
+**Money.** Ramdass priced the decision model by the cost of renting its graphics card. On a busy queue, each call came out far cheaper than with Claude Opus.
 
 **Speed.** An agent that waits two seconds on every small call feels slow. The decision model answered in well under a second.
 
@@ -151,7 +151,7 @@ Either way, count what each question catches on its own before you trust the rul
 
 ### Decision models in other industries
 
-- **Hiring.** The recruiting company Jack & Jill had a decision model score each candidate against each criterion. An LLM read only the shortlist, and screening costs fell 88%. [How Jack & Jill did it](https://decision-layer-indol.vercel.app/blog/jack-and-jill-coupled-llm-decision-model/).
+- **Hiring.** The recruiting company Jack & Jill had a decision model make the first score on every candidate. An LLM read only the shortlist, and screening costs fell 88%. [How Jack & Jill did it](https://decision-layer-indol.vercel.app/blog/jack-and-jill-coupled-llm-decision-model/).
 - **Security.** Harness had a decision model decide which software connections send data to AI. An LLM wrote explanations only where needed. [How Harness did it](https://decision-layer-indol.vercel.app/blog/harness-ai-api-inventory-decision-model/).
 - **Support and claims.** A refund request or an insurance claim often rests on a few plain facts. Each fact could be one narrow question. This is my suggestion, not something the test measured.
 
@@ -200,14 +200,15 @@ My worked example runs both rules on made-up messages and counts what each quest
 ## The fine print
 
 - **The source.** Everything about the test comes from Modelplane’s blog post by Dennis Ramdass, Dec. 4, 2026. Modelplane serves models and Upbound maintains it, so this is their own test. It reports both the win and the loss, and its test code is public. I did not rerun it.
-- **What was measured.** The test compared the decision model with the LLMs on the same calls. It did not run an LLM agent coupled with a decision model. That split is the author’s stated use and my framing.
+- **What was measured.** The test compared the decision model with the LLMs on the same calls. It did not run an LLM agent coupled with a decision model. The author says small decision models suit the bounded calls inside an agent, not its planning. The split between them is my framing.
 - **The models.** The decision model was OTel-2.0-Decision-26B-A4B, a 4-bit Gemma 4 model, on one NVIDIA L40S. The LLMs were Claude Opus 5.5 at low effort and Xiaomi MiMo-V2.6-Flash with thinking off. Opus answered the five questions in one reply.
 - **The data.** The text messages come from the UCI SMS Spam Collection. The comments come from Civil Comments. Each test drew 300 items per class.
 - **The spam scores.** Splitting the question fixed 56 of the decision model’s mistakes and added 5. With one question, the decision model scored 89.2% and Claude Opus 96.0%. With five, they scored 97.7% and 98.0%, or 586 and 588 of 600.
+- **The ties.** On spam with five questions, Claude Opus got two more messages right out of 600. On comments with one question, it scored slightly higher. The test found both gaps within its margin of error.
 - **The toxic-comment scores.** With one question, Claude Opus scored 75.3%. With five questions, Claude Opus scored 75.8% and the decision model 67.5%. The author found that dropping the loose question would lift both scores. That fix was chosen after seeing the data.
 - **The comments left out.** The toxic-comment set left out comments its raters split on.
 - **False alarms on comments.** With one question, the decision model flagged 73 clean comments. With five, it flagged more than 180, since the loose question alone flagged 181.
-- **Cost.** The 96% saving on spam covers all five questions per call. The 99% saving on comments is for one question. The decision model’s cost is the hourly price of the rented card divided by its speed on a full queue. The LLMs’ costs are list prices. The rented card is cheaper than Claude Opus only while it stays busy, at about one call every second or two.
+- **Cost.** The 96% saving on spam covers all five questions per call. The 99% saving on comments is for one question. The decision model’s cost is the hourly price of the rented card divided by its speed on a full queue. The LLMs’ costs are list prices. The rented card is cheaper than Claude Opus only while it stays busy, at about one call every second or two. On a quiet queue, it can cost more than it saves.
 - **Speed.** Typical answer times were 0.39 seconds for the decision model with five questions and 2.24 seconds for Claude Opus.
 - **The cheaper LLM.** MiMo-V2.6-Flash with five questions scored 97.0% on spam, at a cost close to the decision model’s.
 - **Steadiness.** The test ran the five questions twice on all 1,200 items. Of 6,000 answers, 27 flipped. Eight calls changed. A separate setting took flips to zero in another test.
