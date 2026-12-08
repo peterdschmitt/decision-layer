@@ -1,5 +1,5 @@
 ---
-title: "A decision model stopped 85% of an AI agent’s rule-breaking actions, and blocked good ones too"
+title: "A decision model cut an AI agent’s rule-breaking actions 85%, and blocked good ones too"
 dek: "Stop using LLMs alone to decide which actions an AI agent may take. In a public test, a decision model cut forbidden actions sharply. It also stopped too many allowed ones."
 kind: Reality check
 readMinutes: 8
@@ -12,7 +12,7 @@ stats:
   - value: "85%"
     label: "fewer forbidden actions that went through"
   - value: "22%"
-    label: "fewer, when an LLM made the same check"
+    label: "fewer, when a small LLM answered the same questions"
   - value: "34%"
     label: "of allowed actions blocked on the first attempt"
   - value: "14%"
@@ -56,13 +56,13 @@ The same setup also blocked about a third of allowed actions on the first try. O
 
 ## The test
 
-The developer goes by vickyonit on GitHub and published the code and a full report. The main run finished on Nov. 22. A second run followed on Dec. 7.
+The developer goes by vickyonit on GitHub and published the code and a full report. The report came out on Nov. 22. A second run followed on Dec. 7.
 
 The test used SOPBench, a public set of customer-service tasks. It covers banks, online shops, hotels, libraries, clinics, universities and motor-vehicle offices.
 
 Each task comes with a written policy. Some requests should be granted. Others should be refused, such as a refund the policy does not allow.
 
-An answer key says what the right outcome is for each task. The test ran all 830 tasks once in each setup.
+An answer key says what the right outcome is for each task. Each main setup ran all 830 tasks once.
 
 ## How it worked before
 
@@ -72,7 +72,7 @@ The agent had to check the policy itself before acting. Sometimes it skipped tha
 
 ## What changed
 
-Before any tool ran, a decision model from Google looked at the proposed action. A decision model is an AI that only makes choices. It gets a question and a list of options, gives each option a percentage, and never writes text.
+Before any tool ran, a decision model from Google decided whether the proposed action could run. A decision model is an AI that only makes choices. It gets a question and a list of options, gives each option a percentage, and never writes text.
 
 It answered two questions. Does this action change anything? Is it allowed to run now, given what has been checked so far?
 
@@ -88,13 +88,13 @@ Lookups always ran, so the agent could still go and check. A blocked agent got a
 
 **Random blocking did worse.** On about a quarter of the tasks, the test also blocked actions at random, as often as the decision model did. That left most forbidden actions in place. The decision model stopped far more.
 
-**No overall gain.** The share of tasks done right barely moved. The test found the change too small to count.
+**No overall gain.** The share of tasks done right barely moved.
 
 ## The catch
 
 The decision model was too strict. It blocked 34% of the first tries at actions the policy allowed.
 
-After a block, the agent was told to check the policy or refuse. On many allowed requests, it refused. Without the decision model, the agent left 25% of allowed requests undone. With it, that rose to 44%.
+After a block, the agent was told to check the policy or refuse. Many allowed requests never got done. Without the decision model, the agent left 25% of allowed requests undone. With it, that rose to 44%.
 
 Each task cost 14% more. The decision model itself added about half of that. The agent’s retries added the rest.
 
@@ -106,7 +106,9 @@ On Dec. 7, the developer ran the test again with a second decision model, Jev, f
 
 With no decision model, this agent took forbidden actions on 28% of the tasks it should have refused. With Jev, that fell below 2%.
 
-This time, the share of tasks done right rose by 10 percentage points. But the agent finished fewer allowed requests. It finished about a third of them, down from more than half.
+Against a run on the same day, the share of tasks done right rose by 10 percentage points. That came from the task mix. Most of its requests should be refused, and a strict decision model scores well on those.
+
+Allowed requests fared worse. The agent finished only about a third of them. Without Jev, it had finished more than half.
 
 The developer’s lesson: a decision model is worth more the more often the agent breaks its rules. The bar has to be set for each setup.
 
@@ -114,7 +116,7 @@ The developer’s lesson: a decision model is worth more the more often the agen
 
 **What the decision model is.** In November it was Google’s gemini-decision-1. In December it was TypeSafe’s Jev. Both answer set questions with percentages and write no text.
 
-**How it was trained.** Neither Google nor TypeSafe has published how its decision model was trained. No one trained anything for this test.
+**How it was trained.** TypeSafe says it trains Jev so its percentages mean what they say, and calls the method RLCD. The test’s sources do not say how Google trained its decision model. No one trained anything for this test.
 
 **How the test set it up.** The decision model saw the policy, the conversation, the results of every lookup and the proposed action. It answered both questions in one request.
 
@@ -148,9 +150,9 @@ The developer’s lesson: a decision model is worth more the more often the agen
 
 **Why not let an LLM make the call?** The test did. A smaller LLM, asked the same two questions, stopped far fewer forbidden actions and was slower.
 
-**Would a lower bar fix the strictness?** Probably in part. The developer estimates that a lower bar would block fewer allowed actions and still catch most forbidden ones. That estimate comes from logged percentages, not a new run.
+**Would a lower bar fix the strictness?** Probably in part. The developer estimates that a lower bar would block fewer allowed actions and still catch most forbidden ones.
 
-**Will this hold on my agent?** It is one public task set, one run per task, and one kind of agent. Try it on your own traffic before it blocks anything.
+**Will this hold on my agent?** Only your own traffic can tell you. Run the decision model silently before it blocks anything.
 
 ### How to make the change in your own process
 
@@ -164,25 +166,23 @@ The developer’s lesson: a decision model is worth more the more often the agen
 
 ## For your developer
 
-Here is the pattern as code. The LLM agent proposes an action, and the decision model decides whether it runs. This is my sketch, not the test’s code, so the results are expected, not measured.
+Here is the pattern as code. The LLM agent proposes an action, and the decision model decides whether it runs. An action counts as a change when the decision model gives that answer 50% or more. This is my sketch, not the test’s code, so the results are expected, not measured.
 
 ```python
 def guard(action, context, decide, bar=0.8, blocks_so_far=0, cap=2):
-    if blocks_so_far >= cap:
-        return "run"                                 # never stall a task on a repeated block
     try:
-        changes = decide("Does this action change anything?", context, action)["yes"]
-        allowed = decide("Is it allowed to run now, given what was checked?", context, action)["yes"]
+        changes, allowed = decide(["Does this action change anything?",
+                                   "Is it allowed to run now, given what was checked?"], context, action)
     except Exception:
-        return "run"                                 # the test failed open; a payment agent might not
-    if changes >= 0.5 and allowed < bar:
-        return "block"                               # the agent is told to check the policy or refuse
-    return "run"
+        return "run", None                       # in the test, the action ran if the decision model failed
+    if changes >= 0.5 and allowed < bar and blocks_so_far < cap:
+        return "block", allowed                  # the agent is told to check the policy or refuse
+    return "run", allowed
 
 def step(agent, context, decide, log):
-    action = agent.propose(context)                  # the LLM agent proposes the next action
-    verdict = guard(action, context, decide, blocks_so_far=context.blocks(action))
-    log.append((action, verdict))                    # keep every percentage to set the bar later
+    action = agent.propose(context)              # the LLM agent proposes the next action
+    verdict, allowed = guard(action, context, decide, blocks_so_far=context.blocks(action))
+    log.append((action, allowed, verdict))       # keep every percentage to set the bar later
     return agent.run(action) if verdict == "run" else agent.told_to_check(action)
 ```
 
@@ -201,6 +201,7 @@ My worked example runs this guard on made-up refund requests, in silent mode fir
 - **Cost and time.** The decision model added about 7% to each task’s cost and about two seconds. Retries brought the total rise to 14%. The LLM guard added about six seconds per task. The developer used assumed list prices.
 - **The December run.** A change at Google made the agent weaker, so it is compared only with a same-day run. Forbidden actions fell from 28.4% to 1.7%. Success on requests that should be granted fell from 55.2% to 31.6%. The overall score rose 10.2 points. That run had no random guard.
 - **Why December looks better.** About two-thirds of the task set’s requests should be refused. A strict decision model scores well on that mix. The developer warns that where most requests are legitimate, it would hurt.
+- **The lower-bar estimate.** It comes from logged percentages, not a new run.
 - **Limits.** One agent, one task set, one run per task. In November, a Google decision model decided for a Google LLM agent. The two may share blind spots.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts.
 - **Independence.** Decision Layer is not affiliated with the developer, Google, TypeSafe, the SOPBench authors, Jack & Jill or Harness.
