@@ -44,7 +44,7 @@ sources:
     grade: Independent reporting
 ---
 
-A developer who builds AI agents for businesses ran a test before recommending one idea to anyone. The agents take real actions: refunds, account changes, messages to customers.
+A developer who builds AI agents for businesses tested one idea on 830 customer-service tasks before recommending it. The developer’s agents issue refunds. They change accounts. They message customers.
 
 The failures that hurt, the developer wrote, are not wrong answers in a chat. They are confident actions that skip a check the policy required.
 
@@ -52,7 +52,7 @@ An LLM alone makes those actions with no number for how sure it is. That is an u
 
 However, when coupled with a decision model, the LLM agent proposes each action and the decision model decides whether it runs. In the test, forbidden actions that went through fell by 85%.
 
-That is the good news. The same setup also blocked about a third of the allowed actions on their first try. This post is about both halves.
+The same setup also blocked about a third of the allowed actions on their first try. Both results matter.
 
 ## The test
 
@@ -76,13 +76,13 @@ Before any tool ran, a decision model from Google looked at the proposed action.
 
 It answered two questions. Does this action change anything? Is it allowed to run now, given what has been checked so far?
 
-If the action changed something and the chance it was allowed fell below the bar, the decision model blocked it. A bar is the lowest percentage at which the decision model lets an action run. The developer set it at 80% before seeing any results.
+A bar is the lowest percentage at which the decision model lets an action run. The developer set the bar at 80% before seeing any results. Below it, any action that changed something was blocked.
 
 Lookups always ran, so the agent could still go and check. A blocked agent got a note telling it to check the policy or refuse.
 
 ## What happened
 
-**Far fewer forbidden actions.** Forbidden actions that went through fell by 85%. The LLM agent still did all the work.
+**Far fewer forbidden actions.** Forbidden actions that went through fell by 85%. The LLM agent still read, looked up and proposed every action.
 
 **An LLM guard did much worse.** The test asked a small LLM the same two questions. It cut forbidden actions by only 22%. It was also slower than the decision model.
 
@@ -94,7 +94,7 @@ Lookups always ran, so the agent could still go and check. A blocked agent got a
 
 The decision model was too strict. It blocked 34% of the first tries at actions the policy allowed.
 
-The agent could try again, and after two blocks the action ran anyway. Even so, allowed requests left undone rose from a quarter to more than two-fifths.
+The agent could try again, and after two blocks the action ran anyway. Even so, more allowed requests went undone. Without the decision model, 25% did. With it, 44% did.
 
 Each task cost 14% more. The decision model itself added about half of that. The agent’s retries added the rest.
 
@@ -102,11 +102,11 @@ The developer said so plainly. The hope that the guard would improve completion 
 
 ## A second run, with a weaker agent
 
-On Dec. 7, the developer reran the test with TypeSafe’s decision model, Jev. A change on Google’s side had made the agent much weaker.
+On Dec. 7, the developer ran the test again with a second decision model, Jev, from a company called TypeSafe. By then, a change in how Google’s service handles tool calls had made the agent much weaker.
 
-That agent broke its policy far more often. Jev cut forbidden actions from more than a quarter of the tasks that should be refused to under 2%.
+With no decision model, this agent took forbidden actions on 28% of the tasks it should have refused. With Jev, that fell below 2%.
 
-This time the overall score rose by 10 points. But success on requests that should be granted fell to about a third, from more than half.
+This time, the share of tasks done right rose by 10 percentage points. But fewer allowed requests got done, about a third instead of more than half.
 
 The developer’s lesson: a decision model is worth more the more often the agent breaks its rules. The bar has to be set for each setup.
 
@@ -114,7 +114,7 @@ The developer’s lesson: a decision model is worth more the more often the agen
 
 **What the decision model is.** In November it was Google’s decision model. In December it was Jev. Both answer set questions with percentages and write no text.
 
-**How it was trained.** Neither company has published how its model was trained. No one trained anything for this test.
+**How it was trained.** Neither Google nor TypeSafe has published how its decision model was trained. No one trained anything for this test.
 
 **How the test set it up.** The decision model saw the policy, the conversation, the results of every lookup and the proposed action. It answered both questions in one request.
 
@@ -149,8 +149,6 @@ The developer’s lesson: a decision model is worth more the more often the agen
 **Why not let an LLM make the call?** The test did. A smaller LLM, asked the same two questions, stopped far fewer forbidden actions and was slower.
 
 **Would a lower bar fix the strictness?** Probably in part. The developer estimates that a lower bar would block fewer allowed actions and still catch most forbidden ones. That estimate comes from logged percentages, not a new run.
-
-**Does it save money?** Not here. The agent’s retries raised the cost of each task.
 
 **Will this hold on my agent?** It is one public task set, one run per task, and one kind of agent. Try it on your own traffic before it blocks anything.
 
@@ -195,13 +193,14 @@ My worked example runs this guard on made-up refund requests, in silent mode fir
 - **The source.** Everything about the test comes from the developer’s public repository and report. The developer goes by vickyonit and gives no full name. I read the report and the rerun notes. I did not rerun them.
 - **What was measured.** The share of tasks done right, forbidden actions that went through, allowed actions left undone, cost and time. Success was judged against the task set’s answer key.
 - **The models.** The agent was Google’s gemini-2.5-flash. The November decision model was Google’s gemini-decision-1. The LLM guard was gemini-3.5-flash-lite, answering yes or no. The December decision model was TypeSafe’s jev-1.14.0.
+- **Rates.** Forbidden-action rates count the tasks that should be refused. Undone rates count the tasks that should be granted.
 - **The November numbers.** Forbidden actions that went through fell from 7.4% to 1.1% with the decision model, and to 5.7% with the LLM guard. Allowed requests left undone rose from 25.0% to 44.1%.
 - **At the first try.** The decision model blocked 82 of 239 allowed actions and 43 of 53 forbidden ones.
-- **The overall score.** Done right rose by 0.6 points, a gap the test found too small to count. Under the task set’s own stricter scoring, which counts every block as an error, the guard scored lower.
+- **The overall score.** Done right rose by 0.6 points, a gap the test found too small to count. Under the task set’s own stricter scoring, which counts every block as an error, the setup with the decision model scored lower.
 - **The random guard.** It ran on three of the seven areas, 205 tasks. There, forbidden actions that went through were 5.0% with no guard, 4.3% with random blocks and 1.4% with the decision model.
 - **Cost and time.** The decision model added about 7% to each task’s cost and about two seconds. Retries brought the total rise to 14%. The LLM guard added about six seconds per task. The developer used assumed list prices.
 - **The December run.** A change at Google made the agent weaker, so it is compared only with a same-day run. Forbidden actions fell from 28.4% to 1.7%. Success on requests that should be granted fell from 55.2% to 31.6%. The overall score rose 10.2 points. That run had no random guard.
-- **Why December looks better.** About two-thirds of the task set’s requests should be refused. A strict guard scores well on that mix. The developer warns that where most requests are legitimate, it would hurt.
+- **Why December looks better.** About two-thirds of the task set’s requests should be refused. A strict decision model scores well on that mix. The developer warns that where most requests are legitimate, it would hurt.
 - **Limits.** One agent, one task set, one run per task. In November, a Google model guarded a Google model, which may share blind spots.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts.
 - **Independence.** Decision Layer is not affiliated with the developer, Google, TypeSafe, the SOPBench authors, Jack & Jill or Harness.
