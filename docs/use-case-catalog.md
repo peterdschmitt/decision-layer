@@ -1109,6 +1109,86 @@ Most hosts could not be opened by the research tools this run (network policy); 
   - Plannotator sem-jiff;
   - EveryInfra part 3 (relays agentjournal, Attest and killmyidea failure cases).
 
+### Added 2026-12-08
+
+- **Harness: AppSec "is this endpoint an AI API?" classifier rebuilt on Jev (Ritabrata Moitra, Harness blog, Oct 5; backfill)**: Jev answers two noul questions per endpoint and code applies the thresholds. An LLM now only writes the reason for positives (about 4.5% of endpoints), and endpoints with p between 0.2 and 0.8 fall back to a single-shot LLM.
+  - Eval: 500 endpoints from Zendesk production traffic (43 positives), hand-verified. Jev made 7 errors (4 FP, 3 FN), all in the 0.3–0.8 band (17 endpoints, 3.4%). No errors below 0.3 (448) or above 0.9 (25). All approaches "~98–99%".
+  - ~$0.00015 per endpoint vs $0.176 for the old 7,000-call LLM pipeline (~1,200×) and $0.022 for a single-shot LLM (~150×). Being deployed.
+  - Published case (company test on production traffic). https://www.harness.io/blog/judgment-not-generation-rebuilding-our-ai-api-classifier-on-jev
+- **Decision models vs LLM judges on physician-validated rubric grading (Gangadharan et al., CRASH Lab, Ashoka University; arXiv 2612.09244, Dec 5)**: 8,496 rubric evaluations, 180 simulated AI-doctor conversations, 10 rare diseases; 7 decision models and 2 LLM judges.
+  - Jev 1.14 98.0% (κ 0.955) vs Gemini 3.8 Flash 94.0%. The other decision models scored 93.3–95.0%; DeepSeek V4 Flash 92.2%.
+  - $0.21 vs $15.00 to grade all conversations. Median 11 s vs 130 s per conversation. Pplx Decider: $0.08, 95%.
+  - Simulated conversations; the reference standard is one physician plus two students. Independent result. https://arxiv.org/abs/2612.09244
+- **Roblox: multimodal decision models on 85 private operational tasks (Zhengxiang Wang et al.; arXiv 2612.08250, Dec 4)**: three open-weight models across three marketplace surfaces.
+  - Adaptation improved at least 80 of 85 tasks for every model. Joint questions cut amortized latency 7–11× on one H200.
+  - Fixed-head classifiers came within 1.6 points at lower serving cost when the task set is fixed.
+  - Published case (company test, private data). https://arxiv.org/abs/2612.08250
+- **system1-bench: a decision-model guard on a reasoning agent's tool calls (vickyonit; GitHub Dec 7)**: SOPBench, 830 tasks, 4 arms, with a generative-guard control and a random-veto placebo. A Gemini 2.5 Flash agent proposes calls; the guard vetoes state-changing calls with P(permitted) < 0.8.
+  - November: completed violations 7.4% → 1.1% (−85%) vs −22% for the generative guard. Pass rate 77.1% → 77.7%. Missed legitimate actions 25.0% → 44.1%. Cost +14%. Placebo 4.3%.
+  - Jev rerun (Dec 7): violations 28.4% → 1.7%. Pass rate 59.0% → 69.3% (p = 2e-7). Legitimate-request success 55% → 32%. AUROC 0.78.
+  - Community demo (controlled, public benchmark). https://github.com/vickyonit/system1-bench
+- **beetl: Jev and the OpenAI Decisions API inside a production data agent (beetl.io blog, Oct 7; backfill)**: the decision model ranks datasets for the LLM agent and second-checks automation reports.
+  - Right datasets found 97% (Jev) vs 91% (Decisions API) on 28 replayed turns. Searches −18–36% with Jev, answers unchanged. Input tokens −18%.
+  - 2,000-dataset catalog: 2.1 s and $0.016 vs 6.6 s and $0.061. The Decisions API put 57 of 179 used datasets below 0.1.
+  - No false alarms in 30 live automation runs. Both models failed arithmetic boundaries.
+  - Published case (company test; fixture data). https://beetl.io/blog/decision-models-in-a-production-agent/
+- **gwskills: a Jev router restores skill loading for scientific agents (Islam, Zhou, Wadekar; arXiv 2612.10543, Dec 2)**: Jev asks one yes/no question per skill before the session.
+  - With the full SkillsBench library, sessions loading a relevant skill rose from 8% to 96%. Recovers most of the gain from hand-assigned skills at negligible cost.
+  - Independent result. https://arxiv.org/abs/2612.10543
+- **Cisco Decision Model 1 (Cisco Blogs, Dec 7)**: a new choice/score/noul decision model for network-operations agents, in developer preview in Cisco Model Foundry.
+  - Claims to match or beat Jev 1.14 on 4 of 5 suites (7,979 examples). Latency 135–239 ms; Jev faster. Cisco's own figures on the page are truncated.
+  - Vendor claim. https://blogs.cisco.com/ai/cisco-decision-model-1-the-decision-plane-for-agenticops
+- **Attacking LLMs with shared-backbone decision models (Hussein, Sauwens, Van hamme, Desmet, KU Leuven; arXiv 2612.11370, cs.CR, Dec 7)**: decision models that share a backbone with a vendor's LLM are cheap surrogates for jailbreak, prompt-injection and distillation attacks, shown on the OpenAI and Gemini Decisions APIs.
+  - Negative result (security). https://arxiv.org/abs/2612.11370
+- **6G network agents with Jev mapping actions to agents (Zacarias, Gentzen, Grunewald, Jukan; arXiv 2612.11301, Dec 7)**: unsafe runs 25–32% → 11–22% with 2.5–3× fewer LLM tokens. 25–29% of PASS reports unconfirmed by the oracle. Jev 7× faster than the LLM and slightly more accurate, but uncalibrated.
+  - Independent result (emulated). https://arxiv.org/abs/2612.11301
+- **Decision models authorizing actions when visual relations change (Ma, Meng, Bhardwaj; arXiv 2612.10068, Dec 6)**: 576 pairs. Jev 1.14 approved after a partial repair in 5 of 7 groups where it switched. GPT-6.1 Sol solved more pairs. Predicted facts introduced unsafe approvals.
+  - Negative result. https://arxiv.org/abs/2612.10068
+- **Fastbrowse with Jev vs GPT-6 Luna alone, 20 browser tasks × 3 (m13v; GitHub Dec 7)**: passed 53/60 vs 58/60; median 13.6 s vs 16.4 s; $0.160 vs $0.556. Jev missed the price-comparison tasks. Raw traces published.
+  - Community demo (mixed). https://github.com/m13v/fastbrowse-jev-vs-luna
+- **Biology decision eval: 2,404 questions, ten models (iandriver; GitHub Dec 7)**: Liquid d1-ultra 80%, Gemini Decision 1 79, Mammoth-1 79, Pplx Decider v1.3 78, Strands 12B 76, Jev 1.14 75, DeepSeek V4 Flash (chat) 72; baseline 45. The outcome-based "holdup" family is near chance (49–59%).
+  - Independent result (community). https://github.com/iandriver/biology-decision-eval
+- **decision-layer: four decision APIs on 200 Banking77 intents (epequeno / EAP Software; Dec 7)**: Pplx Decider 96.0%, Gemini Decision 1 90.5, Jev 89.5, GPT-6 Luna Decisions 80.5. Answered accuracy within 2 points; the spread is abstention. $0.005–0.030 per 1,000.
+  - Community demo. https://github.com/epequeno/decision-layer
+- **TabJEV (Zhi Tu et al.; arXiv 2612.09765, Dec 6)**: decision models are the best zero-shot option on 12 tabular datasets, but trained trees win on most. AutoThink costs 25–108× the latency for no consistent gain.
+  - Independent result. https://arxiv.org/abs/2612.09765
+- **prompt2adapter (IBM Research; arXiv 2612.08325, Dec 4)**: LoRA "System 1.5" adapters as an alternative to a separate decision model. Within 1.5–2.5 points of a reasoning student at 2 vs 543 output tokens on toxic comments.
+  - Independent result. https://arxiv.org/abs/2612.08325
+- **LaYA on cross-platform game reviews (keinan21; GitHub Dec 7)**: 7,079 held-out reviews, 13 games. LaYA macro-F1 0.9282, third behind RoBERTa-large 0.9376 and DeBERTa-v3 0.9369.
+  - Negative result (community). https://github.com/keinan21/laya-game-sentiment
+- **VLX-Decide (Om AI Lab; arXiv 2612.11416, Dec 7; 36Kr Dec 8)**: multimodal System 1 decision model. MADI 85.9 (27B) and 80.4 (2B), above 29 baselines.
+  - Vendor claim. https://arxiv.org/abs/2612.11416
+- **inbound-guard-mcp (nissa-seru; GitHub Dec 8)**: a SubQ Snap → Liquid d1 cascade screens inbound messages for prompt injection. AUROC 0.9861 on 2,850 public wild items; 92.1% recall at 1% FPR; 1.06 calls per message.
+  - Community demo. https://github.com/nissa-seru/inbound-guard-mcp
+- **Secnd AI Ren 400M (dev.to Dec 8; secndai.com)**: acts alone only above a 99%-precision gate; "1 error in 923 answers" on a 2,000-decision mixed test; 4 ms p50 on a B200.
+  - Vendor claim. https://dev.to/rishitsharmar89/a-400m-decision-model-that-knows-when-not-to-act-587g
+- **Small items (community demos unless noted):**
+  - jev-anthropic-router (Jev picks the Claude tier and effort, $0.00007 per decision; https://github.com/aimanismailwork/jev-anthropic-router);
+  - rominirani WhatsApp photo-damage triage with gemini-decision-1 and specialist review in Sheets (https://github.com/rominirani/whatsapp-decisions-triage);
+  - agent-evals (Jev as a CI gate for agents; https://github.com/marianoberton/agent-evals);
+  - Judges' Table (decision model as judge for Turkish→English MT, no results yet; https://github.com/meltemcelik/judges-table);
+  - JEV-Reproduction (87.8% OOD; https://github.com/ZywOo112/JEV-Reproduction);
+  - VisualDecision stability benchmark (https://github.com/Trilarflagz/VisualDecision);
+  - antibait X ragebait filter (https://github.com/mormonnegro/antibait);
+  - Radar-de-Vagas job screening, ranking accuracy 52% → 70% (https://github.com/michelxxx2323/Radar-de-Vagas);
+  - trialproof paywall auditor (https://github.com/opaielsheikh/trialproof);
+  - DeciLoop tool routing for DeepSeek Harness (https://github.com/JiehangXie/DeciLoop);
+  - BaitWatch-AI with AMD's D3 decision model (not benchmarked; https://github.com/reachvishwa/BaitWatch-AI);
+  - Rezolve.ai "Jev and 9 alternatives" dev.to explainer (vendor-adjacent);
+  - koji0705 Multi-hop RAG and DecisionRAG (Qiita Jev Advent Calendar, Nov 10; backfill);
+  - EveryInfra field report part 1 (Zenn, Dec 8; retrospective);
+  - arXiv B-TreeWM 2612.10683, Action Decision Models 2612.11711, AnyContrast 2612.11604, TRACE-J 2612.08977, VerdictAD v2 2611.02654.
+- **Seen, not opened or unverified:**
+  - "Building with Jev: Applied AI at EliseAI & TypeSafe AI" (Superpower Daily, Dec 8);
+  - TheSequence #988 "The Rise of Decision Models";
+  - Beinsure routing story; A&M "Probability Economy" part 4;
+  - SubQ Snap 1.3 tops AA Decision Index v2.1 (77);
+  - n8n year-in-review mention;
+  - PolyAI Dialog-DCN-1 audio decision models (backfill);
+  - Tacit EU benchmark (backfill);
+  - HN comments 50801928 and 50802011;
+  - off-topic: karmanivero "B+ for a dime" (SubQ Savant, a reasoning LLM).
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
