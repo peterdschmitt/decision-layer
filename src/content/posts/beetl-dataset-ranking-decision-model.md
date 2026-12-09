@@ -1,6 +1,6 @@
 ---
 title: "A decision model cut an AI agent’s searches 28%, with the same answers"
-dek: "Stop using LLMs alone to pick what an AI agent reads. At Beetl, a decision model ranked the agent’s data first. The agent searched less and answered just as well."
+dek: "Stop using LLMs alone to pick what an AI agent reads. In a Beetl test, a decision model ranked the agent’s data first. The agent searched less and answered just as well."
 kind: Worked example
 readMinutes: 8
 author: Peter Schmitt
@@ -38,7 +38,7 @@ sources:
     grade: Company report
 ---
 
-Beetl stopped letting its AI agent hunt for data on its own. It coupled the agent with a decision model. Beetl is a small software company in Vienna. Its agent answers questions from a business’s accounting, shop and shipping data.
+Beetl, a software company in Vienna, runs an AI agent that answers questions from a business’s accounting, shop and shipping data. This autumn, it tested a change to how that agent finds its data.
 
 Someone types: “How many orders are in the EU region?” Before the agent can answer, it has to find the right table. A customer’s data can hold dozens of tables that look almost alike.
 
@@ -94,17 +94,17 @@ Asking about all the tables in one request fixed it. Seen together, the original
 
 **A bar would have hurt.** A bar is a cut-off percentage below which an option is dropped. Beetl tested a bar of 50%. With Jev, it would have dropped about a quarter of the tables the agent needed.
 
-So Beetl ranks and keeps the top five. It never drops a table for falling below a percentage.
+So Beetl chose to rank and keep the top five. It never drops a table for falling below a percentage.
 
-**Big catalogs needed a second round.** Jev can read about 190 tables at once. Beyond that, Beetl scores the tables in batches, then scores each batch’s best together.
+**Big catalogs needed a second round.** Jev can read about 190 tables at once. Beyond that, Beetl scored the tables in batches, then scored each batch’s best together.
 
-**No counting.** Beetl also asked both decision models to judge raw tables of numbers. Both missed checks that needed arithmetic. The agent computes in its queries, and the decision model judges what was computed.
+**No counting.** Beetl also gave both decision models raw tables of numbers and asked whether a rule was met. Both went wrong where the answer needed arithmetic. So the agent does the math in its queries, and the decision model never counts.
 
 ## A second job
 
-Beetl gave the decision model one more job. After each scheduled report, it decides whether the result changed since the last run. The LLM agent’s own report does not say that.
+Beetl gave the decision model one more job. After each scheduled report, it decided whether the result had changed since the last run. The LLM agent’s own report does not say that.
 
-Beetl ran 30 reports on a test account with live automations. The agent made no mistakes for the decision model to catch. Neither decision model raised a false alarm.
+Beetl ran 30 reports on a test account with live automations. Both decision models made that call right all but once.
 
 ## How it works
 
@@ -144,9 +144,9 @@ Beetl ran 30 reports on a test account with live automations. The agent made no 
 
 **Is the saving worth the extra call?** Beetl reports that the ranking costs little next to its LLM. Run the numbers on your own catalog.
 
-**Which decision model should I use?** Beetl found both cut searches by about the same amount. Jev cost less per request, and runs with it were quicker. OpenAI’s gave the same answer every time, which helps with audits.
+**Which decision model should I use?** Beetl found both cut searches by about the same amount. Jev cost less per request and answered faster than OpenAI’s. OpenAI’s gave the same answer every time, which helps with audits.
 
-**Will this hold on my data?** It is one company’s test on made-up data, with small samples. Try it on your own questions first.
+**Will this hold on my data?** Only your own questions can tell you. Run the ranking on questions with known answers before you rely on it.
 
 ### How to make the change in your own process
 
@@ -191,6 +191,7 @@ My worked example runs this ranking on a made-up catalog full of lookalike table
 - **The main test.** It used 13 test questions, each run five times per setup. Each setup got 64 of 65 right.
 - **Searches.** Searches per run fell 28% with Jev and 27% with OpenAI’s model. Beetl puts the likely range at 18% to 36% for Jev.
 - **Steps and reading.** With Jev, the LLM agent’s steps fell 11%. Text read fell 18%. OpenAI’s model cut steps by 8%. Its runs took 19% longer.
+- **Time.** With Jev, runs took about as long as without ranking.
 - **One request for all tables.** On 28 replayed questions, Jev’s share of right “yes” answers rose from 0.57 to 0.85. Tables called relevant per question fell from about six to about one.
 - **Sure when wrong.** Across 9,384 judgments, OpenAI’s model scored 57 of 179 needed tables below 10%. Jev did so twice.
 - **The bar.** A 50% cut-off would have dropped a quarter of needed tables with Jev and 41% with OpenAI’s model.
@@ -198,15 +199,15 @@ My worked example runs this ranking on a made-up catalog full of lookalike table
 - **Setup.** Beetl says it spent two days wiring Jev in. OpenAI released its Decisions API the day Beetl finished.
 - **Batch size.** Jev reads about 190 tables with their columns per request.
 - **Long jobs.** With Jev, fixing a broken data feed went from about three searches to one. Follow-up questions read more text, because ranked results carry five tables.
-- **Second job.** Beetl ran 30 report runs with live automations on its test account. The agent was right every time. The decision model’s “changed since last run” flag was right 23 of 24 times, with no false alarms.
+- **Second job.** Beetl ran 30 report runs with live automations on its test account. The agent was right every time. Both decision models got “changed since last run” right 23 of 24 times. Their one shared miss, which Beetl calls debatable, flagged a check as changed when its finding stayed clear.
 - **Large catalogs.** With a second round, Jev found the needed tables every time in catalogs up to 2,000 tables.
 - **Arithmetic.** Reading raw tables, Jev got 17 of 21 tricky checks right and OpenAI’s model 16. The agent itself got all of them right.
 - **Fake instructions.** Instructions hidden in reports flipped 0 of 20 answers with either model. The samples were small and written by Beetl.
 - **What “relevant” means.** Beetl counted a table as relevant if the agent used it. That is a noisy label.
-- **Prices.** Beetl reports Jev at about seven times cheaper than its Gemini LLM for the same text. It puts OpenAI’s model at about 3.5 times Jev’s cost per request. The post gives no cost for the ranking call per search. Beetl says that, for customer data, the lack of a zero-retention option would rule out OpenAI’s model for now.
+- **Prices.** Beetl reports Jev at about seven times cheaper than its Gemini LLM for the same text. It puts OpenAI’s model at about 3.5 times Jev’s cost per request. Beetl says that, for customer data, the lack of a zero-retention option would rule out OpenAI’s model for now.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts.
 - **Independence.** Decision Layer is not affiliated with Beetl, TypeSafe, OpenAI, Google, OpenRouter, Jack & Jill or Harness.
 
 ## One next step
 
-Beetl’s agent spent less time hunting for the right table once a decision model ranked them first. It got the same answers. My worked example shows how to rank options in one request, and why not to cut them off. Subscribe below for access.
+Beetl’s agent searched less once a decision model ranked the tables first. It got the same answers. My worked example shows how to rank options in one request, and why not to cut them off. Subscribe below for access.
