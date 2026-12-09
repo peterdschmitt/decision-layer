@@ -17,7 +17,7 @@ stats:
     label: "less text for the agent to read"
   - value: "0 of 20"
     label: "hidden fake instructions that changed a decision"
-statsNote: "All numbers come from Beetl’s own test, published Oct. 7, 2026, on its test accounts with data it made up. The first three numbers are for Jev, a decision model made by TypeSafe."
+statsNote: "All numbers come from Beetl’s own test, published Oct. 7, 2026, on its test accounts with data it made up. The first three numbers are for Jev, a decision model made by TypeSafe. A decision model is an AI that only picks between options."
 snapshot:
   - label: "Why it matters"
     text: "AI agents spend much of their time looking for the right data. Each wrong look costs time and money."
@@ -56,7 +56,7 @@ Bougouma Fall, Beetl’s co-founder and chief technology officer, wrote up the t
 
 A decision model is an AI that only makes choices. It gets a question and a list of options. It gives each option a percentage and never writes text.
 
-Beetl tried two. One was Jev, from TypeSafe. The other was OpenAI’s Decisions API. OpenAI released it the day Beetl finished testing Jev.
+Beetl tried two. One was Jev, from TypeSafe. The other was OpenAI’s Decisions API. OpenAI released it the day Beetl finished its Jev tests.
 
 The team ran its own set of test questions, each with a known right answer. It ran them without ranking, with Jev and with OpenAI’s decision model.
 
@@ -70,7 +70,7 @@ So the agent often searched again. Every search result stayed in the conversatio
 
 ## What changed
 
-Now, each time the agent searched, the decision model ranked every table in the catalog. It answered one question per table: does the agent need this table to answer the question?
+Now, each search went to the decision model first. It scored every table in one request. Each score said how likely the agent was to need that table.
 
 The top five went back to the agent. The LLM agent still chose, queried and wrote the answer.
 
@@ -86,15 +86,15 @@ Asking about all the tables in one request fixed it. Seen together, the original
 
 **Less to read.** With Jev, the agent took fewer steps and read 18% less text. Beetl says the biggest gain came on long jobs, such as fixing a broken data feed.
 
-**Hard to fool.** The team hid fake instructions in reports, telling the decision model what to answer. None of the 20 changed a decision.
+**Not fooled in a small test.** The team hid fake instructions in reports, telling the decision model what to answer. None of the 20 changed a decision.
 
 ## Where it went wrong
 
-**OpenAI’s decision model was sure when it was wrong.** Beetl checked how often each decision model ruled out a table the agent really needed. OpenAI’s model did it far more often than Jev, and with near certainty.
+**OpenAI’s decision model was sure when it was wrong.** Beetl checked how often each decision model ruled out a table the agent really needed. OpenAI’s model did this 57 times, with near certainty. Jev did it twice.
 
 **A bar would have hurt.** A bar is a cut-off percentage below which an option is dropped. Beetl tested a bar of 50%. With Jev, it would have dropped about a quarter of the tables the agent needed.
 
-So Beetl chose to rank and keep the top five. It never drops a table for falling below a percentage.
+So Beetl chose to rank and keep the top five. Its code never drops a table for falling below a percentage.
 
 **Big catalogs needed a second round.** Jev can read about 190 tables at once. Beyond that, Beetl scored the tables in batches, then scored each batch’s best together.
 
@@ -104,7 +104,7 @@ So Beetl chose to rank and keep the top five. It never drops a table for falling
 
 Beetl gave the decision model one more job. After each scheduled report, it decided whether the result had changed since the last run. The LLM agent’s own report does not say that.
 
-Beetl ran 30 reports on a test account with live automations. Both decision models made that call right all but once.
+Beetl ran reports on a test account with live automations. Each decision model missed this call only once.
 
 ## How it works
 
@@ -124,13 +124,13 @@ Beetl ran 30 reports on a test account with live automations. Both decision mode
 
 ## What it means for you
 
-**Money.** Every search an agent skips is reading it does not pay for. Beetl says Jev costs a fraction of its small LLM for the same amount of text.
+**Money.** Each skipped search is text the agent does not pay to read. Beetl says Jev costs about a seventh of its LLM for the same text.
 
 **Customers.** With Jev, the agent took fewer steps to reach an answer. Beetl expects bigger gains on vague questions, such as “which customers are slipping?” That is Beetl’s view, not something the test measured.
 
 **Revenue.** In my view, an agent that finds the right data first can take on more of a team’s questions. The test did not measure use.
 
-**Risk.** The two decision models behaved differently on the same request. One hedged when unsure. The other was sure even when wrong. Test the one you will ship.
+**Risk.** Jev and OpenAI’s Decisions API behaved differently on the same request. Jev hedged when unsure. OpenAI’s was sure even when wrong. Test the decision model you will ship.
 
 ### Decision models in other industries
 
@@ -142,9 +142,9 @@ Beetl ran 30 reports on a test account with live automations. Both decision mode
 
 **Why not let the LLM pick the tables?** It did, before. It searched by name and often searched again. Ranking by the decision model cut those extra searches.
 
-**Is the saving worth the extra call?** Beetl reports that the ranking costs little next to its LLM. Run the numbers on your own catalog.
+**Is the saving worth the extra call?** Beetl reports that the decision model’s ranking costs little next to its LLM. Run the numbers on your own catalog.
 
-**Which decision model should I use?** Beetl found both cut searches by about the same amount. Jev cost less per request and answered faster than OpenAI’s. OpenAI’s gave the same answer every time, which helps with audits.
+**Which decision model should I use?** Beetl found both cut searches by about the same amount. Jev cost less per request, and runs with OpenAI’s took longer. OpenAI’s gave the same answer every time, which helps with audits.
 
 **Will this hold on my data?** Only your own questions can tell you. Run the ranking on questions with known answers before you rely on it.
 
@@ -190,13 +190,13 @@ My worked example runs this ranking on a made-up catalog full of lookalike table
 - **The models.** The agent ran on Google’s Gemini 3.5 Flash Lite. The decision models were TypeSafe’s jev-1.13 and OpenAI’s Decisions API, both reached through OpenRouter.
 - **The main test.** It used 13 test questions, each run five times per setup. Each setup got 64 of 65 right.
 - **Searches.** Searches per run fell 28% with Jev and 27% with OpenAI’s model. Beetl puts the likely range at 18% to 36% for Jev.
-- **Steps and reading.** With Jev, the LLM agent’s steps fell 11%. Text read fell 18%. OpenAI’s model cut steps by 8%. Its runs took 19% longer.
+- **Steps and reading.** With Jev, the LLM agent’s steps fell 11%. Text read fell 18%. OpenAI’s model cut steps by 8%. Runs with OpenAI’s model took 19% longer.
 - **Time.** With Jev, runs took about as long as without ranking.
 - **One request for all tables.** On 28 replayed questions, Jev’s share of right “yes” answers rose from 0.57 to 0.85. Tables called relevant per question fell from about six to about one.
 - **Sure when wrong.** Across 9,384 judgments, OpenAI’s model scored 57 of 179 needed tables below 10%. Jev did so twice.
 - **The bar.** A 50% cut-off would have dropped a quarter of needed tables with Jev and 41% with OpenAI’s model.
 - **Repeat answers.** Jev’s percentages moved by up to 0.15 between identical requests. OpenAI’s model returned the same answer every time.
-- **Setup.** Beetl says it spent two days wiring Jev in. OpenAI released its Decisions API the day Beetl finished.
+- **Setup.** Beetl says it spent two days wiring Jev in and measuring it. OpenAI released its Decisions API the day that work finished.
 - **Batch size.** Jev reads about 190 tables with their columns per request.
 - **Long jobs.** With Jev, fixing a broken data feed went from about three searches to one. Follow-up questions read more text, because ranked results carry five tables.
 - **Second job.** Beetl ran 30 report runs with live automations on its test account. The agent was right every time. Both decision models got “changed since last run” right 23 of 24 times. Their one shared miss, which Beetl calls debatable, flagged a check as changed when its finding stayed clear.
@@ -204,7 +204,7 @@ My worked example runs this ranking on a made-up catalog full of lookalike table
 - **Arithmetic.** Reading raw tables, Jev got 17 of 21 tricky checks right and OpenAI’s model 16. The agent itself got all of them right.
 - **Fake instructions.** Instructions hidden in reports flipped 0 of 20 answers with either model. The samples were small and written by Beetl.
 - **What “relevant” means.** Beetl counted a table as relevant if the agent used it. That is a noisy label.
-- **Prices.** Beetl reports Jev at about seven times cheaper than its Gemini LLM for the same text. It puts OpenAI’s model at about 3.5 times Jev’s cost per request. Beetl says that, for customer data, the lack of a zero-retention option would rule out OpenAI’s model for now.
+- **Prices.** Beetl reports Jev costs about one-seventh as much as its Gemini LLM for the same text. It puts OpenAI’s model at about 3.5 times Jev’s cost per request. Beetl says that, for customer data, the lack of a zero-retention option would rule out OpenAI’s model for now.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts.
 - **Independence.** Decision Layer is not affiliated with Beetl, TypeSafe, OpenAI, Google, OpenRouter, Jack & Jill or Harness.
 
