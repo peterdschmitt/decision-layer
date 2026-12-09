@@ -1189,6 +1189,67 @@ Most hosts could not be opened by the research tools this run (network policy); 
   - HN comments 50801928 and 50802011;
   - off-topic: karmanivero "B+ for a dime" (SubQ Savant, a reasoning LLM).
 
+### Added 2026-12-09
+
+- **puq code: a decision model chooses effort, tools and model in a production coding agent (Hakan Torun, Ali Yılmaz, XON; arXiv 2612.11850, Dec 7)**: the LLM writes code; a small decision model served by puq.ai picks tools, search ranking, effort and (opt-in) Sonnet vs Opus. Data: 504 test-graded sessions.
+  - With the router choosing Sonnet, a new real-world benchmark cost 65% less than Claude Code on Opus 5.5 (CI −71% to −59%), with every test passing. A hard scenario cost $0.65 vs $1.82 per session.
+  - Lowering effort saved 17–40%. Decisions cost under 0.1% of a session.
+  - In-sample, 2–4 sessions per cell, and the router never escalated. Published case (company test). https://arxiv.org/abs/2612.11850
+- **Organokov: a Jev-first cascade in front of a Claude Sonnet 4.6 document classifier (Mukharbek Organokov, blog Dec 1, updated Dec 9; backfill)**: Jev is kept at p ≥ 0.95; otherwise the LLM decides. Data: 300 private labelled documents.
+  - Jev alone ~84% vs LLM ~97%. The cascade reached ~97% with ~75% kept, 0.3 s vs 6.5 s median, and ~¼ of the cost.
+  - With the threshold learned on held-out halves (2,000 splits), a confident wrong answer got through in about half the splits. CLINC150 replication: 88.7% vs 88.8%.
+  - Never shipped. Published case (company test). https://www.organokov.com/blog/decision-models-jev
+- **TwoPass: a decision model checks LLM answers and sends doubts to people (Rustam Kolumbayev, dev.to Dec 8)**: on all 3,080 Banking77 test messages with Clef as the checker, 97.5% were auto-answered at 95.7% accuracy and 2.5% went to a person. Overall 94.3% vs 88.1% for Opus 5.5 alone.
+  - The cost advantage ($0.48 vs $4.13 per 1,000) fell to $0.43 vs $0.45 once prompt caching was on.
+  - The tool's own answer on flagged rows was right only 38% of the time. Community demo. https://dev.to/rustam_kolumbayev_e97ba1d/i-built-a-tool-to-check-ais-work-the-most-useful-thing-it-says-is-im-not-sure-47h9
+- **MedDecisionBench: Jev vs gpt-5.6-sol on nine medical-agent decision steps (Hao Wei et al., CUHK; arXiv 2612.11744, listed Dec 9)**: 9,310 items, 18 tracks. Jev 0.758 vs 0.790 macro, equivalent on 4 tracks and ahead on MedNLI, at 228× lower cost and >10× lower latency.
+  - A confidence-gated hybrid needs the LLM for most tool-routing and abstention decisions.
+  - Closed loop of 152 cases: 59% of the LLM-only cost and 72% of the wait time, success −2.0 points (90% interval −6.9 to +3.0). Independent result. https://arxiv.org/abs/2612.11744
+- **DeciderGraph: Elephant-1 executes a procedural graph instead of an LLM agent (Hannah Sansford et al., Interval; arXiv 2612.12067, Dec 7)**: generative baselines cost 9–170× more per correct answer.
+  - Simulated defect tracing: +16–21 points with a LoRA, model time 31.3 s → 2.8 s per case.
+  - Customer service: matches the best pass@1 with selective escalation, 165.1 s → 8.6 s. Published case (company test, simulated). https://arxiv.org/abs/2612.12067
+- **Decision models are lenient judges (Soham Dan et al., Scale AI; arXiv 2612.12159, Dec 7)**: on 97 questions every closed model answers correctly, Jev rejects only 63.4% of wrong responses vs 93.7% for gpt-6-luna with reasoning. A trusted reference answer helps; prompt rewording and thresholds do not close the gap. Negative result. https://arxiv.org/abs/2612.12159
+- **Jev vs XGBoost on card fraud, including real IEEE-CIS data (renanhrt, GitHub Dec 8)**:
+  - On 590k real Vesta transactions, Jev zero-shot PR-AUC was 0.049 (random 0.034; ROC-AUC 0.583), vs 0.247 for XGBoost trained on only 100 frauds. Averaging Jev in hurt every XGBoost.
+  - On synthetic data with chat text, Jev answers stacked as XGBoost features helped with scarce labels (0.653 vs 0.556 at 25 frauds) and on unseen scam scripts.
+  - Negative result (real data) and community demo. https://github.com/renanhrt/analise-fraude-jev
+- **sure-label: Kev-4B labels GitHub issues inside an Action only when sure (egehazar, GitHub Dec 8)**: replayed against maintainers' labels, it labelled pandas 59% at 98.3% (116/118) and scikit-learn 49% at 90.6%. That matches Claude Opus 5.5 on the issues it labels; the rest go to "Needs Triage". Community demo, real answer key. https://github.com/egehazar/sure-label
+- **Decision models on security log triage (mfaks, GitHub; pushed Dec 9; backfill)**: 3,036 AIT-LDS windows, six decision models vs three deterministic rules.
+  - No model can auto-close benign traffic without missing a stolen-certificate VPN login. Excluding that case, only Jev auto-closes 17–18% safely.
+  - Injected text tricks 4 of 6 models into closing real attacks. Independent result (partly negative). https://github.com/mfaks/decision-model-log-triage
+- **YoJo: Jev verifies OpenStreetMap speed limits from driving video (Caldeira et al., IST Lisbon and Khalifa University; arXiv 2612.13112, Dec 8)**: one Jev call per frame, with OCR as a second reader and a human confirming each correction.
+  - 33 of 33 speed-sign readings above 0.6 confidence were correct, and wrong map limits were found on 3 of 4 Abu Dhabi drives. $0.00014 per frame.
+  - Independent result (small real data). https://arxiv.org/abs/2612.13112
+- **Mushi Mushi: Jev in shadow mode in a production bug-report classifier (kensaurus, Zenn Dec 8)**: GPT-6.1 Terra classifies; since Dec 8 Jev answers one choice question per report and only logs it.
+  - Against a 4-LLM majority on 50 summaries (not human labels): 58–72% auto-confirmable at 92–94% agreement.
+  - Side finding: the LLM self-reported ≥0.95 confidence on 65% of 2,694 reports, but only 47% of those led to a shipped fix.
+  - Published case (production shadow; thin). https://zenn.dev/kensaurus/articles/97f8932ce7c950
+- **Blitzrank reranking with decision models (Ian Whalen, blog Dec 8)**: on four IR sets, nDCG@10 was d1.3-ultra 0.643, Jev 0.618–0.620 and GPT-6 Luna RankGPT 0.614. Jev took about 1m 50s vs 39m 45s for Luna, at $0.75–0.95 vs $2.07. Community demo. https://iwhalen.com/decisions-blitzrank/
+- **Decision models on Bengali (Ismail Hossain Polas; arXiv 2612.11745)**: Jev was best on 5 of 5 tasks (Belebele 0.918). Rule-based romanization cost 13.5–35.9 points; all systems were overconfident until temperature-scaled. Independent result. https://arxiv.org/abs/2612.11745
+- **Flaky-test detection with decision models (miguelece, GitHub Dec 8)**: detection AUPRC is at most 0.161 at 3.4% prevalence, and no model beats a surface-feature baseline. Categorization reaches macro-F1 0.59–0.69. 0 of 30 model-calibration combinations stay calibrated under a prevalence shift. Independent result (partly negative). https://github.com/miguelece/decisions-flaky-artifacts
+- **Google on-device decisions: ML Kit GenAI Decisions API (alpha) and MediaPipe Decision Maker (Google AI Edge, Dec 8)**: Gemini Nano via AICore on Android; EmbeddingGemma 2, Gemma 4, Laya and GLiNER2.5-Decide cross-platform. Claims 3.8–5.5× faster and >50% less energy than generation. Demos only. Vendor claim. https://developers.googleblog.com/on-device-structured-decisions-in-google-ai-edge-gallery/
+- **Gemini Decision 1 rate limits tripled on paid tiers (The New Stack, Dec 8)**: 6× on Tier 3; free tier unchanged. News. https://thenewstack.io/gemini-decisions-limit-triples/
+- **Zoom Decisions API and the Chrome "Decisions API" explainer (seen Dec 9)**:
+  - Zoom offers `zoom-decisions`, `zoom-decisions-pro` and `zoom-guardrails` (https://developers.zoom.us/docs/ai-services/decisions/).
+  - Chrome's built-in AI team proposes `window.DecisionModel`, not approved to ship (https://github.com/explainers-by-googlers/decisions-api).
+  - Vendor material.
+- **Choice-trained decision models for survey simulation (Wadi, Ma; arXiv 2611.31613, v2 Dec 8; backfill)**: training KEV-0.8B/4B/9B on two archival studies cut part-worth error by 12–99% on six unseen studies. A pilot of 36–50 people plus the model matched 66–601 respondents. Independent result. https://arxiv.org/abs/2611.31613
+- **Vectorless code search with Gemini Decision 1 (Rintaro Matsumoto, dev.to Dec 8; gap item)**: on 505 Python stdlib files, R@1 97.1% with no index vs 88.6% for dense RAG (72.9 s build), and 97.5% for Flash-Lite at 3.2× the latency. A stop rule cut "not found" calls by 90.8%. Community demo. https://dev.to/rintaromatsumoto/vectorless-tree-search-vs-rag-llms-where-calibrated-system-1-models-actually-win-19ld
+- **Tool-Prune and Nullspan (Hemanth HM; arXiv 2612.12523, 2612.12539)**: Jev two-stage tool selection reaches 99.5% Top-1 on 443 BFCL tools. Direct dispatch at τ = 0.85 handles 93.7% of queries with no LLM turn. Vendor claim (own libraries). https://arxiv.org/abs/2612.12523
+- **smartcrop: Jev Box plus a noul check for subject-aware e-commerce crops (Lautaro Chini, dev.to Dec 8; gap item)**: falls back to a saliency crop when the subject is not found. No accuracy figures. Community demo. https://dev.to/snowydevd/crop-images-by-natural-human-language-2p3m
+- **LLM vs decision models on 30 cosmetics ad phrases (wonbywondev, GitHub Dec 8)**: all three got 27 of 27 right. The LLM's stated confidence changed on 22 of 30 phrases across reruns, the Decisions API's on 0. Cost $0.084 vs $0.001. Community demo. https://github.com/wonbywondev/llm-vs-judge-model
+- **Gemini Decisions API: question wording moves probabilities (y-miyake, Qiita Dec 9)**: red and green phrases separate cleanly, but adding context pushed safe phrases up to 0.86. Batching 30 items was 19× faster but flipped some verdicts. Community demo. https://qiita.com/y-miyake/items/107f8d092fe6b3cf5aee
+- **outbound-guard (nissa-seru, GitHub Dec 9)**: screens outbound agent messages and tool calls with decision-model cascades; pair accuracy drops from 100% to 13% without context items. Community demo. https://github.com/nissa-seru/outbound-guard
+- **Small builds (Dec 8–9; community demos, no outcome numbers)**:
+  - deer-flow Jev extensions (content screening, context pruning, classification; org ownership unverified);
+  - classifier-compact (Drex/Jev context compaction for pi);
+  - glaforge/nb3-parallax (Gemini Decision 1 guardrail);
+  - OuterProduct Kronecker-9B (#2 of 219 on MulTaBench text; vendor);
+  - Antonio-Intra smart-llm-router (own 40-case benchmark);
+  - DuncanBeard microsoft-decision-demo (via GitHub Copilot's System One endpoint);
+  - jev-hook-grader, gmail-decision-filter, Jarvis86, galfredevs/jev, rollpick, auto-tickets, System-1-Console, zoom-decisions-in-action.
+- **Overviews (Dec 8–9)**: Ben Lorica, "What I've learned using decision models" (Gradient Flow; https://gradientflow.com/what-ive-learned-using-decision-models/); The AI Insider, "Beyond JEV" (https://theaiinsider.tech/2026/12/09/beyond-jev-the-emerging-ai-decision-models-challenging-traditional-llms/); Thomas Paul, "Jevolution", one-pass TTS with a 0.8B Jev-style model (6.7% WER at about 300 ms; research demo).
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
