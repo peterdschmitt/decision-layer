@@ -1,6 +1,6 @@
 ---
-title: "A decision model cut a document sorter’s cost 74%, and a second test showed its limit"
-dek: "Stop using LLMs alone to sort documents. One engineer let a decision model settle the sure ones first. It matched the LLM at a fraction of the cost."
+title: "In a test, a decision model cut a document sorter’s cost 74%, then hit a limit"
+dek: "Stop using LLMs alone to sort documents. In a test, one engineer let a decision model settle the sure ones first. It matched the LLM at a fraction of the cost."
 kind: Explainer
 readMinutes: 8
 author: Peter Schmitt
@@ -104,7 +104,7 @@ Organokov’s conclusion: the result that counts is the one on documents the bar
 
 ## What it means for you
 
-**Money.** The saving follows the share of documents the decision model settles. Settle three in four, and the bill falls by about three quarters.
+**Money.** The saving follows the share of documents the decision model settles. The decision model itself costs very little. Here it settled most documents, and the bill fell by about the same share.
 
 **Customers.** A faster answer helps when a person is waiting on the sort, such as a claim or a support request.
 
@@ -126,7 +126,7 @@ Organokov’s conclusion: the result that counts is the one on documents the bar
 
 **How many fresh documents do I need?** Hundreds at least. In Organokov’s view, half of 300 was too few to include every kind of sure mistake.
 
-**Can I rerun this test?** Not this one. The documents are private. Organokov shares the method and a public version of it.
+**Can I run this on my own documents?** Yes. Organokov’s free test kit takes both models’ answers on your documents, beside the right ones, and runs both tests.
 
 ### How to make the change in your own process
 
@@ -173,6 +173,7 @@ Organokov’s own test kit is free with [the original post](https://www.organoko
 ## The fine print
 
 - **The source.** Everything about the test comes from Mukharbek Organokov’s blog post, published Dec. 1, 2026, and updated Dec. 9. I read it and did not rerun it.
+- **Status.** It was a test. The setup never went live.
 - **Who.** Organokov is a machine-learning engineer in Paris. The post does not name the company or the categories.
 - **The data.** The test used 300 labelled documents. They are private, so no one can rerun it.
 - **The models.** The decision model was TypeSafe’s jev-1.13. The LLM was Anthropic’s Claude Sonnet 4.6.
