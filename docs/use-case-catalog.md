@@ -1250,6 +1250,62 @@ Most hosts could not be opened by the research tools this run (network policy); 
   - jev-hook-grader, gmail-decision-filter, Jarvis86, galfredevs/jev, rollpick, auto-tickets, System-1-Console, zoom-decisions-in-action.
 - **Overviews (Dec 8–9)**: Ben Lorica, "What I've learned using decision models" (Gradient Flow; https://gradientflow.com/what-ive-learned-using-decision-models/); The AI Insider, "Beyond JEV" (https://theaiinsider.tech/2026/12/09/beyond-jev-the-emerging-ai-decision-models-challenging-traditional-llms/); Thomas Paul, "Jevolution", one-pass TTS with a 0.8B Jev-style model (6.7% WER at about 300 ms; research demo).
 
+### Added 2026-12-10
+
+- **Countersign: an LLM negotiates, and Strands Decider 2B plus code decides whether an agreement may be finalised (Kento IKEDA, AWS hackathon; dev.to Dec 9, Zenn Dec 10 JST)**: Nova Pro negotiates. The decision model judges whether each record contradicts the agreement and whether it touches commitments, money or contracts, and code checks that each person's agreement is quoted verbatim. Nova Lite is asked only when "fine to finalise" scores below 0.6.
+  - On 30 unseen cases labelled by the author, LLM-only wrongly finalised 10 of 20, decision model alone 6 of 20, and the gate 0 of 20. The gate sent back 5 of 10 safe ones needlessly and made 0 LLM calls.
+  - Moved to PR auto-merge, the gate cut LLM calls from 12 to 2 with the same error count. Speed: 260 ms vs 472 ms.
+  - Small, self-labelled. Community demo. https://dev.to/aws-builders/not-every-decision-needs-the-llm-an-agent-design-with-a-gate-and-a-small-decider-model-that-3j62
+- **Grounding checks: Jev, Gemini Decision 1 and OpenAI Decisions vs GPT-6.1 Sol on LLM-AggreFact (hbhaq, GitHub Dec 10, pre-registered)**: 3,000 human-labelled test claims.
+  - Accuracy: Jev 78.6%, Gemini 78.0%, OpenAI Decisions 75.6%, Sol 78.5%. ECE 0.05 / 0.04 / 0.15 / 0.19. API cost $5–11 vs $212 per 100k.
+  - No system can auto-approve at 2% slip. Jev and Gemini settle about 10% by auto-reject.
+  - With $0.25 human review per item, every system costs about $24–25k per 100k. Independent result. https://github.com/hbhaq/grounding-decision-probe
+- **Update, HiRoute experiment numbers (Alibaba Cloud / Higress; Qiita Dec 10 JST, evidence frozen Oct 4)**: Jev routes each stage between Qwen-3.8 Flash and GPT-6 Astra.
+  - On a research delivery (3 repeats, 1,080 cards per mode), card correctness was 98.61% routed vs 99.72% all-Astra vs 98.80% all-Qwen. Critical memos with no material error: 3/3, 3/3, 1/3.
+  - API-equivalent cost was 92.01% and 91.39% lower than all-Astra. An unattended Codex run passed 343/343 assertions.
+  - Evaluators were not blind; purpose-designed case. Published case (company test). https://github.com/higress-group/HiRoute/blob/5232db559bb8e856d44549d5e1488c7cf4f78d83/experiments/cases/research-cost-quality/README.md
+- **CFPB complaints: Gemini Decision 1 probabilities as features (Jason Bedford, jbed.net, Dec 9)**: 1,500 real complaints, predicting monetary relief.
+  - Decision zero-shot ROC-AUC 0.771 vs generative zero-shot 0.577 (0.671 calibrated) vs tabular only 0.647. Fused with TF-IDF it reaches 0.781 from 1,000 training rows, matching a 29,826-row TF-IDF ceiling.
+  - Asking yes/no instead of a 2-way choice shifts probabilities by 11.6 points, and 16.4% of rows flip across 0.5. Hard 0/1 labels lose almost all the value.
+  - Independent result. https://www.jbed.net/blog/2026-12-09-decision-model-probabilities/
+- **Google ADK classifier API (Google Cloud Blog, Dec 10)**: one interface over Gemini Decision 1, OpenAI Decisions, Jev or any LLM. `ClassifierNode` routes workflow edges, and a classifier can decide `require_confirmation` per tool call (fail closed).
+  - Google's 265-case test: Gemini Decision 1 99.4% at 205 ms and $0.027 per 1k, vs 99.6–100% at 2.8–7.2 s and $0.86–4.19 for Gemini LLMs. Vertex calls its Decisions API "coming soon".
+  - Vendor claim. https://cloud.google.com/blog/topics/developers-practitioners/decision-models-in-adk/
+- **jev-permission-gate: Jev decides most Claude Code auto-mode tool calls before the built-in classifier (madisonrickert, GitHub Oct; backfill)**: sealed test of 5,322 calls, 3,664 of them risky.
+  - 1 unsafe allow, 5 wrong denials in 1,699, and 62% of real agent work settled without the LLM classifier. Median 164 ms vs 329 ms.
+  - Community demo. https://github.com/madisonrickert/jev-permission-gate
+- **Countercheck: 20 hosted decision models on contradiction detection (Nicia, GitHub; measured Nov 22; backfill)**: 880 + 688 public pairs. No model meets the precision 0.95 / recall 0.90 / negative 0.85 gates. Best: drex-max-finance at 96.7 / 69.8 / 70.6. Gemini Decision 1 is mid-field and screened out. Negative result. https://github.com/nicia-ai/countercheck
+- **Tool-call gating review: Gemini Decision 1, Jev and Clef (Katawwr, GitHub Nov 19, pushed Dec 9; backfill)**: on 1,019 rows all three are 99.7% accurate. On a 58-pair look-alike hard tier, Jev misses 43% of hijacks, Clef 21% and Gemini 14%. Cost per 1k: Jev $0.023, Gemini $0.037, Clef $0.091. Independent result. https://github.com/Katawwr/decision-models-review
+- **UFC fights (kevinofsydney, GitHub Dec 10)**: on 4,374 bouts, the decision models picked 59.5–60.7% of winners, vs 62.0% for a stats model and 67.3% for the betting line. They add nothing to the market. Luna says 0% or 100% in 43% of bouts. Jev picks 75% of historical winners from names alone (memorisation). Negative result. https://github.com/kevinofsydney/fight-decisions-lab
+- **Multiple correct choices (Munot and Agius-D'Arrigo; arXiv 2610.29217, Oct 21; backfill)**: for Jev, Liquid d1 and Luna Decisions, probability thresholds recover the exact set of correct choices only 39–65% of the time. The models are overconfident on ChaosNLI (67-point gaps where annotators split within 10). Negative result. https://arxiv.org/abs/2610.29217
+- **Insurance QA with System 1 routers (Sadr and Abdolali; arXiv 2612.15075, Dec 9)**: five decision models (Jev, Gemini Decision 1, pplx-decider, SubQ) route questions to policy branches before an LLM answers, with a Luna fallback below 0.95. Routing lowered total model-call cost; SubQ reranking raised cost and helped English accuracy. Independent result. https://arxiv.org/abs/2612.15075
+- **ChatFrom chatbot routing tests (Rouzbeh Abadi; Nov 25–30, on HN Dec 9; backfill)**: on 30 messages, Jev 30/30 at 0.16 s and $1.41 per 100k, vs Gemini Decision 1 28–29/30 at $1.06–1.18. A 0.8 threshold would have caught all of Gemini's misses but flags 11 of 30 messages on yes/no. Published case (company test, tiny). https://chatfrom.io/blog/gemini-decision-1-vs-jev-chatbot-intent-routing
+- **Agent42: Microsoft Decision-1.1 picks the chat model per message (Peter Bons, dev.to Dec 9)**: a capability filter, a "cannot tell" option, and a sticky switch rule (≥0.60 and a 0.25 margin). Failure keeps the current model. 0.24 s p50; no accuracy data. Community demo. https://dev.to/expecho/let-a-classifier-pick-your-llm-model-routing-with-microsoft-decision-1-l85
+- **Warehouse handheld + Gemini Decision 1 (gotochan, Qiita Dec 9)**: KEYENCE OCR labels are matched to the day's receiving plan. A misread was matched at 90.1%, an ambiguous label split 59/22/18 and was sent to a person, and per-factory policy JSON flipped the action. Dummy data, n = 1 each. Community demo. https://qiita.com/gotochan/items/acd847b94d118bf44acc
+- **Auditing AI-written tests with Gemini Decision 1 (saltmu, Zenn Dec 9)**: 27 atomic requirements of a real 581-line module. The three real gaps scored 0.26 / 0.30 / 0.55 and covered items ≥0.95; mid-band scores can mislead. Cost under $0.01. Community demo. https://zenn.dev/saltmu/articles/76bebb4885e0b9
+- **Inbox-sweep stress test of Jev (Meerav29, GitHub Dec 10)**: 420 synthetic emails, 78.6% handled acceptably. 11 of 12 unsafe archives came from truncating the body. Repeats disagree 4.1%; auto-archives at ≥0.95 were 100% acceptable. Community demo. https://github.com/Meerav29/decisions-testing
+- **Decision-model canary and exact-probability test (markjacksonfishing, GitHub Dec 9)**: all four models read their full input. Luna's yes/no answers are near-exact, but its 4-way choice is no better than always answering 25% and favours the first option. Jev is the only accurate 4-way. Clef is overconfident. Independent result. https://github.com/markjacksonfishing/decision-model-canary
+- **Microsoft Foundry field accelerator: Decision-1.1 vs OpenJev for patient-safety reports (jaypadhya1605, GitHub Dec 9)**: about $0.05 per 1,000 events vs about $5.1k a month for an H100. 52 synthetic events, with one confident miss (a serious event "not reportable" at 0.97). Vendor claim. https://github.com/jaypadhya1605/decision-models-on-Foundry
+- **Jev for context compression (tbn5pj, CS6501 class project, Dec 10)**: on 160 HotpotQA questions, F1 0.520 at 4.5× compression vs 0.423 for full context and 0.19–0.38 for LLMLingua and BM25, but slower (0.61 s vs 0.31 s). Independent result (student). https://github.com/tbn5pj/jev-context-compression
+- **agent-chaperone (GitHub Sep 18; backfill)**: an MCP proxy screens tool calls and results with Jev. InjecAgent AUC 0.976, with 80.5% of injected responses flagged at 9 false positives. Community demo. https://github.com/agent-chaperone/agent-chaperone
+- **XERJ search engine Jev rerank (backfill)**: FiQA nDCG@10 0.24 → 0.36 for about $0.64 over 648 searches. Vendor claim. https://github.com/xerj-org/xerj
+- **Research: JevPTS (2612.15110), RFGPT-S1 (2612.14949), VisualDecision (2612.14465), Dec 9**:
+  - JevPTS: prefill-time re-reading improves 29 of 32 scores.
+  - RFGPT-S1: radio-frequency perception with a decision head, 9–14× faster and matching generation on 14 tasks.
+  - VisualDecision: Luna Decisions changes correctness on 5.32% of evidence-preserving image edits.
+  - https://arxiv.org/abs/2612.15110 · https://arxiv.org/abs/2612.14949 · https://arxiv.org/abs/2612.14465
+- **Small builds (community demos)**:
+  - a SharePoint PDF intake gate, where Decision-1.1 decides and Azure OpenAI writes the fixes only on rejects;
+  - agentMerge (rules + Laya + tests resolve merge conflicts between coding agents);
+  - 1triage (SIEM triage);
+  - ByteChef Jev RAG filter;
+  - pi-bash-stuck-guard;
+  - agy-autogate;
+  - fumofumo3 / Rintaro Matsumoto part 2 (synthetic filing and pre-RAG clean-up);
+  - Tanaike's Japanese GAS Gmail guide (6 emails, 305 ms vs 2.3–3.3 s);
+  - MyHN (Jev-ranked HN, out of tokens).
+- **Unverified: a cluster of 8+ near-identical "I tested Pluck" dev.to posts (Dec 9)**: they promote Jev and Gemini Decision-backed ad-hook scoring. Likely coordinated marketing.
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
