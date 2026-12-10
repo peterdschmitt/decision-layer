@@ -16,8 +16,8 @@ stats:
   - value: "3 in 4"
     label: "documents settled without asking the LLM"
   - value: "About half"
-    label: "of retests let at least one sure wrong answer through"
-statsNote: "All numbers come from Mukharbek Organokov’s own test on 300 private documents, published Dec. 1, 2026, and updated Dec. 9. The setup never went live."
+    label: "of fair retests let a confident wrong answer through"
+statsNote: "All numbers come from Mukharbek Organokov’s own test on 300 private documents. Organokov published it Dec. 1, 2026, and updated it Dec. 9. The setup never went live."
 snapshot:
   - label: "Why it matters"
     text: "Sorting documents is a small choice an AI makes thousands of times. Each LLM call costs money and seconds."
@@ -40,15 +40,15 @@ sources:
 
 Mukharbek Organokov builds machine-learning systems in Paris. One of them sorted documents into categories.
 
-Every document went to Anthropic’s Claude Sonnet. That is a large language model, or LLM. It got a long set of instructions.
+Every document went to Anthropic’s Claude Sonnet 4.6. That is a large language model, or LLM. It got a long set of instructions.
 
-Each document took seconds and cost money. Many of them were easy to sort.
+Each answer took about 6.5 seconds. Many documents were easy to sort.
 
 Stop using LLMs alone. An LLM alone gives no number for how sure it is. Every answer, easy or hard, carries an unknown risk.
 
-However, when coupled with a decision model, the LLM saw only the hard documents. A decision model called Jev settled the easy ones first. In Organokov’s test, the pair sorted as well as the LLM alone, at about 74% less cost.
+However, when coupled with a decision model, the LLM saw only the hard documents. A decision model called Jev settled the easy ones first. In Organokov’s test, the pair sorted as well as the LLM alone. It cost about 74% less.
 
-Then Organokov ran a harder test, and it found a limit. That second test is the part I want every leader to copy. Here is how both worked, and how to run them yourself.
+Then Organokov ran a harder test. That test found a limit. That second test is the part I want every leader to copy. Here is how both worked, and how to run them yourself.
 
 ## What changed
 
@@ -70,19 +70,19 @@ That cut-off is the bar. A bar is the percentage a decision model must reach bef
 
 **Faster.** A typical document got its answer in under a second. The LLM alone took several seconds.
 
-**No sure mistakes.** Among the documents Jev settled, none were wrong.
+**No sure mistakes, at first.** Among the documents Jev settled, none were wrong.
 
 ## The harder test
 
 But the bar was chosen on the same documents it was then scored on. A bar picked that way flatters the result.
 
-So Organokov split the documents at random into two halves. The bar was set on one half, then scored on the other half it had never seen. Organokov ran this retest 2,000 times.
+So Organokov split the documents at random into two halves. The bar was set on one half. It was then tried on the unseen half. Organokov ran this retest 2,000 times.
 
 **Accuracy mostly held.** In most of those tests, the pair still matched the LLM. In about one in eight, it fell short.
 
 **Sure mistakes got through.** A sure mistake is a wrong answer that clears the bar. About half the tests had at least one. That answer stood, and the LLM never saw it.
 
-**Chasing accuracy made it worse.** Organokov also tried a second rule: pick the bar that scored best on the first half. That rule picked a lower bar. It fell short of the LLM in about half the tests.
+**Chasing accuracy made it worse.** Organokov also tried the bar with the best accuracy on the first half. That bar was lower. It fell short of the LLM in about half the tests.
 
 Organokov’s conclusion: the result that counts is the one on documents the bar never saw.
 
@@ -104,13 +104,13 @@ Organokov’s conclusion: the result that counts is the one on documents the bar
 
 ## What it means for you
 
-**Money.** The saving follows the share of documents the decision model settles. The decision model itself costs very little. Here it settled most documents, and the bill fell by about the same share.
+**Money.** The saving follows the share of documents Jev settles. Here Jev settled about three in four. Jev’s own cost was a sliver of one LLM call.
 
 **Customers.** A faster answer helps when a person is waiting on the sort, such as a claim or a support request.
 
 **Revenue.** In my view, a cheaper sort lets a team put AI on more of its paperwork. The test did not measure that.
 
-**Risk.** A bar set on the same documents hides the rare sure mistake. A test on fresh documents shows it. That is what lets you automate with confidence.
+**Risk.** A bar set on the same documents hides the rare sure mistake. A test on fresh documents shows it. That turns an unknown risk into a measured one, and that is what lets you automate with confidence.
 
 ### Decision models in other industries
 
@@ -122,11 +122,11 @@ Organokov’s conclusion: the result that counts is the one on documents the bar
 
 **Did Jev make the answers better?** No. The LLM set the ceiling. The pair matched it for less money and time.
 
-**Why not just raise the bar?** A higher bar sends more documents to the LLM and saves less. In the retests, Organokov’s bar was never lower than the one the halves picked.
+**Why not just raise the bar?** A higher bar sends more documents to the LLM and saves less. Only a test on fresh documents shows whether a bar is high enough.
 
 **How many fresh documents do I need?** Hundreds at least. In Organokov’s view, half of 300 was too few to include every kind of sure mistake.
 
-**Can I run this on my own documents?** Yes. Organokov’s free test kit takes both models’ answers on your documents, beside the right ones, and runs both tests.
+**Can I run this on my own documents?** Yes. Organokov’s free test kit takes both models’ answers on your documents and the right answers, then runs both tests.
 
 ### How to make the change in your own process
 
@@ -180,13 +180,13 @@ Organokov’s own test kit is free with [the original post](https://www.organoko
 - **Accuracy.** Jev alone sorted about 84% right. The LLM alone and the pair each sorted about 97% right.
 - **Share settled.** At the 95% bar, Jev settled about 75% of documents. None of about 220 settled answers was wrong.
 - **What that zero means.** With about 220 answers and none wrong, Organokov puts the true error rate below about 1.4%.
-- **Cost.** The pair cost about 26% of the LLM alone, computed from list prices. At newer Sonnet prices it was about 27%.
+- **Cost.** The pair cost about 26% of the LLM alone, computed from list prices. Jev cost about 1% to 2% of one LLM call. At newer Sonnet prices it was about 27%.
 - **Speed.** The typical answer took about 0.3 seconds with the pair. The LLM alone took about 6.5 seconds.
 - **How the bar was picked.** The pair first matched the LLM at a 90% bar. Organokov chose 95% for margin.
-- **The retest.** The documents were split at random 2,000 times. The bar was set on one half and scored on the other.
+- **The retest.** The documents were split at random 2,000 times. On one half, the rule picked the lowest bar with no wrong settled answer. That bar was then scored on the other half.
 - **Retest results.** The pair fell short of the LLM in about one test in eight. The worst gap was 5 percentage points.
 - **Sure mistakes.** In about half the retests, at least one wrong answer cleared the bar.
-- **Best-score bar.** A bar chosen for the best score sat near 83%. It fell short of the LLM in about half the tests.
+- **Best-score bar.** A bar chosen for the best score was set near 83% sure. It fell short of the LLM in about half the tests.
 - **A public check.** Organokov repeated the method on a public set of 5,500 requests, with two small local models. Neither was Jev or an LLM. The pair scored 88.7%. The stronger model alone scored 88.8%.
 - **What the author says.** The pair saved time and money but did not add accuracy. One category rarely cleared the bar, so the LLM handled it.
 - **Data review.** Every document sent to a hosted decision model leaves your systems. Organokov advises a data review first.
