@@ -180,7 +180,7 @@ Organokov’s own test kit is free with [the original post](https://www.organoko
 - **Accuracy.** Jev alone sorted about 84% right. The LLM alone and the pair each sorted about 97% right.
 - **Share settled.** At the 95% bar, Jev settled about 75% of documents. None of about 220 settled answers was wrong.
 - **What that zero means.** With about 220 answers and none wrong, Organokov puts the true error rate below about 1.4%.
-- **Cost.** The pair cost about 26% of the LLM alone, computed from list prices. Jev cost about 1% to 2% of one LLM call. At newer Sonnet prices it was about 27%.
+- **Cost.** The pair cost about 26% of the LLM alone, computed from list prices. At newer Sonnet prices the pair cost about 27%. Jev cost about 1% to 2% of one LLM call.
 - **Speed.** The typical answer took about 0.3 seconds with the pair. The LLM alone took about 6.5 seconds.
 - **How the bar was picked.** The pair first matched the LLM at a 90% bar. Organokov chose 95% for margin.
 - **The retest.** The documents were split at random 2,000 times. On one half, the rule picked the lowest bar with no wrong settled answer. That bar was then scored on the other half.
