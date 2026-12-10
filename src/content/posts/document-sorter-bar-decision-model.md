@@ -16,7 +16,7 @@ stats:
   - value: "3 in 4"
     label: "documents settled without asking the LLM"
   - value: "About half"
-    label: "of the fresh-half tests let one sure mistake through"
+    label: "of retests let at least one sure wrong answer through"
 statsNote: "All numbers come from Mukharbek Organokov’s own test on 300 private documents, published Dec. 1, 2026, and updated Dec. 9. The setup never went live."
 snapshot:
   - label: "Why it matters"
@@ -38,13 +38,15 @@ sources:
     grade: Independent reporting
 ---
 
-Mukharbek Organokov builds machine-learning systems in Paris. One of them sorted documents into categories. Every document went to an LLM, Anthropic’s Claude Sonnet, with a long set of instructions.
+Mukharbek Organokov builds machine-learning systems in Paris. One of them sorted documents into categories.
 
-That worked. But each document took seconds and cost money. Most of the documents were easy.
+Every document went to Anthropic’s Claude Sonnet. That is a large language model, or LLM. It got a long set of instructions.
+
+Each document took seconds and cost money. Many of them were easy to sort.
 
 Stop using LLMs alone. An LLM alone gives no number for how sure it is. Every answer, easy or hard, carries an unknown risk.
 
-However, when coupled with a decision model, the easy documents were settled first. In Organokov’s test, the pair sorted as well as the LLM alone. It cost about 74% less.
+However, when coupled with a decision model, the LLM saw only the hard documents. A decision model called Jev settled the easy ones first. In Organokov’s test, the pair sorted as well as the LLM alone, at about 74% less cost.
 
 Then Organokov ran a harder test, and it found a limit. That second test is the part I want every leader to copy. Here is how both worked, and how to run them yourself.
 
@@ -60,11 +62,11 @@ That cut-off is the bar. A bar is the percentage a decision model must reach bef
 
 ## What happened
 
-**Same accuracy.** Organokov used 300 documents with known right answers. The LLM alone sorted about 97% of them correctly. The pair matched it, document for document.
+**Same accuracy.** Organokov used 300 documents with known right answers. The LLM alone sorted about 97% of them correctly. The pair did just as well.
 
 **Most of the work moved.** Jev settled about three in four documents. The LLM saw only the rest.
 
-**Lower cost.** The pair cost about a quarter of what the LLM alone cost. Jev’s share of that was small.
+**Lower cost.** The pair cost about a quarter of what the LLM alone cost.
 
 **Faster.** A typical document got its answer in under a second. The LLM alone took several seconds.
 
@@ -72,17 +74,17 @@ That cut-off is the bar. A bar is the percentage a decision model must reach bef
 
 ## The harder test
 
-Here is the catch. The bar was chosen on the same documents it was then scored on. A bar picked that way always looks good.
+But the bar was chosen on the same documents it was then scored on. A bar picked that way flatters the result.
 
-So Organokov split the documents at random into two halves. The bar was set on one half, then scored on the other half it had never seen. This was repeated 2,000 times.
+So Organokov split the documents at random into two halves. The bar was set on one half, then scored on the other half it had never seen. Organokov ran this retest 2,000 times.
 
 **Accuracy mostly held.** In most of those tests, the pair still matched the LLM. In about one in eight, it fell short.
 
-**Sure mistakes got through.** In about half the tests, Jev was very sure of at least one wrong answer. That answer stood, and the LLM never saw it.
+**Sure mistakes got through.** A sure mistake is a wrong answer that clears the bar. About half the tests had at least one. That answer stood, and the LLM never saw it.
 
-**Chasing accuracy made it worse.** Setting the bar for the best score on the first half picked a lower bar. That bar fell short of the LLM in about half the tests.
+**Chasing accuracy made it worse.** Organokov also tried a second rule: pick the bar that scored best on the first half. That rule picked a lower bar. It fell short of the LLM in about half the tests.
 
-Organokov’s conclusion is plain. The result that counts is the one on documents the bar never saw. The setup never went live.
+Organokov’s conclusion: the result that counts is the one on documents the bar never saw.
 
 ## How it works
 
@@ -108,7 +110,7 @@ Organokov’s conclusion is plain. The result that counts is the one on document
 
 **Revenue.** In my view, a cheaper sort lets a team put AI on more of its paperwork. The test did not measure that.
 
-**Risk.** This is where the second test earns its keep. A bar set on the same documents hides the rare sure mistake. A bar set on fresh documents shows it.
+**Risk.** A bar set on the same documents hides the rare sure mistake. A test on fresh documents shows it. That is what lets you automate with confidence.
 
 ### Decision models in other industries
 
@@ -118,11 +120,11 @@ Organokov’s conclusion is plain. The result that counts is the one on document
 
 ### The hard questions
 
-**Did the decision model make the answers better?** No. The LLM set the ceiling. The pair matched it for less money and time.
+**Did Jev make the answers better?** No. The LLM set the ceiling. The pair matched it for less money and time.
 
-**Why not just raise the bar?** A higher bar sends more documents to the LLM and saves less. Organokov already sat at the cautious end of what the halves picked.
+**Why not just raise the bar?** A higher bar sends more documents to the LLM and saves less. In the retests, Organokov’s bar was never lower than the one the halves picked.
 
-**How many fresh documents do I need?** More than you think. Half of 300 documents was too few to hold every kind of sure mistake.
+**How many fresh documents do I need?** Hundreds at least. In Organokov’s view, half of 300 was too few to include every kind of sure mistake.
 
 **Can I rerun this test?** Not this one. The documents are private. Organokov shares the method and a public version of it.
 
@@ -143,11 +145,13 @@ Here is the pattern as code. The decision model settles sure answers, and the LL
 ```python
 import random
 
+CATEGORIES = ["invoice", "receipt", "contract", "letter"]   # your own categories
+
 def sort_document(text, decide, ask_llm, bar=0.95):
     try:
-        chances = decide(text, CATEGORIES + ["unknown"])    # a percentage per category
+        chances = decide(text, CATEGORIES + ["unknown"])    # a chance from 0 to 1 per category
     except Exception:
-        return ask_llm(text)                                 # any error: the LLM decides, as before
+        return ask_llm(text)                                 # any error or time-out: the LLM decides, as before
     best = max(chances, key=chances.get)
     return best if best != "unknown" and chances[best] >= bar else ask_llm(text)
 
@@ -156,15 +160,15 @@ def sure_mistakes(items, bar):                               # items: (chances, 
                if (best := max(ch, key=ch.get)) != "unknown" and ch[best] >= bar and best != right)
 
 def test_bar_on_fresh_half(items):
-    random.shuffle(items)
+    items = random.sample(items, len(items))                 # a new random order each time
     first, second = items[:len(items) // 2], items[len(items) // 2:]
     bar = next((b / 100 for b in range(50, 101) if sure_mistakes(first, b / 100) == 0), 1.01)
     return bar, sure_mistakes(second, bar)                   # set on one half, counted on the other
 ```
 
-My worked example runs this test thousands of times on made-up documents. It shows how often a sure mistake slips through. [Subscribe for access](https://decision-layer-indol.vercel.app/subscribe/).
+My worked example runs this test hundreds of times on made-up documents. It shows how often a sure mistake slips through.
 
-Organokov’s own test kit, with a public version of the check, is free on the post linked below. It is the author’s code, not mine.
+Organokov’s own test kit is free with [the original post](https://www.organokov.com/blog/decision-models-jev). It is Organokov’s code, not mine.
 
 ## The fine print
 
@@ -178,14 +182,14 @@ Organokov’s own test kit, with a public version of the check, is free on the p
 - **Cost.** The pair cost about 26% of the LLM alone, computed from list prices. At newer Sonnet prices it was about 27%.
 - **Speed.** The typical answer took about 0.3 seconds with the pair. The LLM alone took about 6.5 seconds.
 - **How the bar was picked.** The pair first matched the LLM at a 90% bar. Organokov chose 95% for margin.
-- **The fresh-half test.** The documents were split at random 2,000 times. The bar was set on one half and scored on the other.
-- **Fresh-half results.** The pair fell short of the LLM in about one test in eight. The worst gap was 5 points.
-- **Sure mistakes.** In about half the fresh-half tests, at least one wrong answer cleared the bar.
+- **The retest.** The documents were split at random 2,000 times. The bar was set on one half and scored on the other.
+- **Retest results.** The pair fell short of the LLM in about one test in eight. The worst gap was 5 percentage points.
+- **Sure mistakes.** In about half the retests, at least one wrong answer cleared the bar.
 - **Best-score bar.** A bar chosen for the best score sat near 83%. It fell short of the LLM in about half the tests.
-- **A public check.** Organokov repeated the method on a public set of 5,500 requests, with two small local models. Neither was Jev or an LLM. The pair scored 88.7% against 88.8%.
+- **A public check.** Organokov repeated the method on a public set of 5,500 requests, with two small local models. Neither was Jev or an LLM. The pair scored 88.7%. The stronger model alone scored 88.8%.
 - **What the author says.** The pair saved time and money but did not add accuracy. One category rarely cleared the bar, so the LLM handled it.
 - **Data review.** Every document sent to a hosted decision model leaves your systems. Organokov advises a data review first.
-- **The press.** The AI Insider covered the post on Dec. 9. Its summary left out the fresh-half results.
+- **The press.** The AI Insider covered the post on Dec. 9. Its summary left out the retests.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts.
 - **Independence.** Decision Layer is not affiliated with Organokov, TypeSafe, Anthropic, The AI Insider, Jack & Jill or Harness.
 
