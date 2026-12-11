@@ -58,7 +58,7 @@ That is why it cannot fill in a form. It cannot write “Ministry of Tourism of 
 
 **The LLM’s job.** Anthropic’s small, cheap LLM, Claude Haiku, read each form once. It filled in all six fields, or wrote “not on this form.”
 
-**The decision model’s job.** Cloudflare’s Clef, a decision model, got one question per field. It gave a percentage for “yes” and for “no.”
+**The decision model’s job.** Cloudflare’s Clef, a decision model, got one question per field. It gave a percentage to each of three answers: yes, no, or can’t tell.
 
 Here is one question Clef got. The form’s signing date is March 14, 1983. Is that right?
 
@@ -68,7 +68,9 @@ Here is one question Clef got. The form’s signing date is March 14, 1983. Is t
 
 ## How the bar was set
 
-Kolumbayev split the forms into groups and set the bar on 300 of them. The target was that 95% of filed values would be right.
+Kolumbayev set the bar using a group of 300 forms. The target was that 95% of filed values would be right.
+
+To meet that target, Clef had to be about 82% sure.
 
 Then the bar was locked. It was tested on 500 different forms it had never seen.
 
@@ -84,25 +86,23 @@ A bar tested on the same forms it was set on looks better than it is.
 
 **Fewer confident mistakes.** The test covered 3,000 values. The top LLM alone filed 249 wrong ones.
 
-The coupled setup filed 109. Part of that gap comes from filing fewer values.
+The coupled setup filed 109 wrong ones. Part of that gap is because it filed fewer values.
 
 **The bar held.** Kolumbayev asked for 95% of filed values to be right. On the unseen forms, the result was about 95.5%.
 
 **Other decision models matched it.** Jev, from TypeSafe, and OpenAI’s Luna were tried in Clef’s place. Each got its own bar, and each landed near 95% right.
 
-**Lower cost.** The coupled setup cost about 89% less than the top LLM alone.
-
 ## What went wrong
 
 **One field missed.** The foreign client is a free-text box that often holds a list. The same names show up elsewhere on the form. Filed values for that field were right only about 87% of the time.
 
-**Blanks were hard.** Clef was far less willing to file “not on this form.” Only about half of those answers were filed without a person.
+**Blanks were hard.** Clef was far less willing to file “not on this form” than a real value. Only about half of those answers were filed without a person.
 
-**A second LLM added cost, not results.** Kolumbayev also had a stronger LLM, Claude Sonnet, reread the values Clef would not file. No bar on those hard leftovers reached 95%, so nothing more was filed. The reread made the coupled setup about 4.6 times as costly to run.
+**A second LLM added cost, not results.** Kolumbayev also had a stronger LLM, Claude Sonnet, reread the values Clef would not file. No bar on those hard leftovers reached 95%. Nothing more was filed. The reread raised the coupled setup’s cost to about half that of the top LLM.
 
 **The answer key had errors.** Kolumbayev reread the forms behind all 109 confident wrong values. In 70 of them, the answer key was wrong or incomplete, and the filed value was right.
 
-Rereading the forms behind the top LLM’s mistakes found the answer key wrong in 76. Even then, the coupled setup made far fewer real mistakes.
+Kolumbayev also reread the forms behind the top LLM’s 249 wrong values. The answer key was wrong in 76 of them. Even after both rereads, the coupled setup made far fewer real mistakes.
 
 ## Who does what
 
@@ -117,7 +117,7 @@ Rereading the forms behind the top LLM’s mistakes found the answer key wrong i
 | Read the form and fill in each field | The LLM | The LLM |
 | Decide which values are filed | No one: all are filed | The decision model |
 | Handle the rest | Not needed | A person, with the LLM’s guess filled in |
-| Set the bar | Not needed | You, on forms you then set aside |
+| Set the bar | Not needed | You, on past forms, then tested on other forms |
 
 ## What it means for you
 
