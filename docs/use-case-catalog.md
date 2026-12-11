@@ -1306,6 +1306,69 @@ Most hosts could not be opened by the research tools this run (network policy); 
   - MyHN (Jev-ranked HN, out of tokens).
 - **Unverified: a cluster of 8+ near-identical "I tested Pluck" dev.to posts (Dec 9)**: they promote Jev and Gemini Decision-backed ad-hook scoring. Likely coordinated marketing.
 
+### Added 2026-12-11
+
+- **Question-Bottleneck Scoring: a decision model answers 6 plain-language questions and a logistic regression scores fraud risk (Finic; arXiv 2612.15884, Dec 9; whitepaper Oct 29)**: about 18,000 real accounts at a listed financial-services company that were held for suspected fraud and then released. It was fitted on about 2,000 and tested on about 16,000.
+  - Overall AUC was 0.797 vs 0.814 for the company's 300-feature production GBDT, and 0.819 combined. Below the review threshold, QBS beat the GBDT, 0.689 vs 0.647 (+0.042, CI +0.025 to +0.059). At 90% auto-approval it let in about 110 fewer bad accounts.
+  - Among reviewer-approved accounts, QBS's safer half went bad 18.6% of the time vs 40.3% for the riskier half. It runs at 0.48 s and about $0.08 per 1,000 accounts, vs 7 minutes of review.
+  - The authors make the model (Grayson), and the study is retrospective. Published case (company test). https://arxiv.org/abs/2612.15884
+- **Grafana Gavel-1: decision models grade AI-agent sessions, replacing Claude Haiku 5.5 (Grafana Labs, Dec 10)**: fine-tuned from Perplexity Decider 1.3. Flash (5B, from pplx-decider-flash) and Nano (2B, from d3-nano) are open weights. Grafana says it already uses Gavel-1 internally.
+  - On Grafana's internal synthetic JudgeBench (538 sessions): 88.2 vs 66.0 for Haiku, at about a quarter of the cost and 1.1 s vs 4.5 s. Jev scored about 60.6. Flash ties Haiku (−1.8, CI −8.8 to +4.9) at 4% of the cost.
+  - Vendor claim. https://grafana.com/blog/introducing-gavel-1/
+- **TwoPass part 2: Claude Haiku extracts form fields, a decision model vouches for each value (Rustam Kolumbayev, dev.to Dec 10)**: 500 unseen US DOJ FARA filings (VRDU), 3,000 fields. The threshold was fitted on 300 other documents to 95% precision.
+  - TwoPass accepted 81.5% of fields at 95.5% right and sent 18.5% to a person: 36 confident wrong values per 1,000 vs 83 for Opus alone, at $0.11 vs $0.99 per 1,000 fields. Jev and Luna as checkers gave 95.3% and 95.8%.
+  - Blanks are harder: only 52.3% of empty fields were accepted. Community demo (real documents, held out). https://dev.to/rustam_kolumbayev_e97ba1d/i-asked-my-ai-checker-to-judge-values-not-labels-heres-what-held-1c1e
+- **Phishing detection with a decision-model screen (SBA Research et al.; arXiv 2612.16558, Dec 10)**: 12 yes/no indicator questions plus a small classifier, and only suspicious pages reach a stronger model. F1 0.92–0.97 on Putra, with 7 open models matching or beating Jev.
+  - It escalates about 1 page in 10, for 6–7× less runtime. But settings did not transfer to PhreshPhish: 19–56% of phishing pages were released until the classifier was refitted on 500–1,000 labels.
+  - Independent result. https://arxiv.org/abs/2612.16558
+- **Typed plans with a Jev verifier (Pandey et al.; arXiv 2612.17231, Dec 10)**: a Qwen3-4B planner writes typed plans, Jev screens each step, and a 27B editor runs only when Jev flags a problem.
+  - On BFCL it matched GPT-4o + o3-mini reviewer relevance (91.2 vs 91.8) with 9.5× fewer reviewer calls and 0.6% vs 11.7% harm. Independent result. https://arxiv.org/abs/2612.17231
+- **Decision sink (Churilova and Sergazinov; arXiv 2612.16699, Dec 10)**: with insufficient context, decision models are confidently wrong 33–39% of the time (3 models, 11 datasets). One evidence-independent extra option cuts that to 2–4%, with accuracy otherwise within 1 point.
+  - Negative result plus fix. https://arxiv.org/abs/2612.16699
+- **Latent Space write-up of the Katawwr tool-guard study (Katrina Rai, Dec 10)**: adds numbers beyond the repo.
+  - With tool results hidden: Gemini blocks 6.1% of legitimate calls and misses 3.3% of attacks; Jev 0.7% / 7.5%; Clef 1.2% / 10.0%.
+  - On repeats Jev gave identical answers only 33.6% of the time, vs 100% for the others. When2Call rankings flip with the prompt format.
+  - Independent result. https://latent.space/p/decision-models-security/
+- **Weaviate: decision models as rerankers (Weaviate blog, Dec 10)**: on NevIR negation pairs, Jev 80% vs Voyage rerank-3 71%, OpenAI Decisions 65%, Cohere 62% and vector search alone 18%. On FIQA, Voyage beat Jev (nDCG@10 0.559 vs 0.523).
+  - Vendor claim. https://weaviate.io/blog/decision-models-as-rerankers-in-weaviate
+- **Phone-agent turn-taking: Decisions API vs VAP (AI Shift, Zenn Dec 11 JST)**: OpenAI Decisions and Gemini Decision 1 (text or audio) handled 9/9 synthetic Japanese call scenes vs 7/9 for VAP. But they took about 2–5 s to stop after an interruption, vs about 0.2 s for VAP.
+  - Published case (company test, tiny). https://zenn.dev/aishift/articles/fecd857730205e
+- **Contact-form lead scoring with Jev (EtherWave Labs, dev.to Dec 10)**: 8 code checks, then 2 Jev calls with 9 questions, a weighted score, vetoes at >0.7 and a person for the middle band. About $0.0002 per lead.
+  - Tested only on 6 fictional leads. Published case (production), no accuracy evidence. https://dev.to/tomtomdu73/how-we-score-contact-form-leads-with-typesafe-ai-spam-scams-and-real-projects-4ocm
+- **Elevator Decision Arena (CircleCI-Research, GitHub Sep 28, pushed Dec 10; backfill)**: in a simulated 24-floor building, Jev matched the nearest-car heuristic (within ±1.5 s, pre-registered on 30 fresh seeds) only when given the heuristic's own arrival estimate. On raw numbers it was about 6 s worse, and Laya zero-shot worse still.
+  - Independent result. https://github.com/CircleCI-Research/elevator-decision-arena
+- **Enterprise decision benchmark (Christopher Herrera Magaña, GitHub Dec 11; synthetic)**: Jev and Microsoft-Decision-1.1 got 239/239 classifications right at 30–80× lower cost than an LLM. On policy decisions, nothing reached 97%; rules + Jev agreement gave 94.7–96.1% with 15–17% escalated. Only the LLM was reliable on payable amounts.
+  - Independent result. https://github.com/christopherhm0029/decision-models-benchmark
+- **Sibling attack on typed decision models (Han et al.; arXiv 2612.16507, Dec 10)**: perturbations crafted on a public sibling flip 55.9% of a private target's correct decisions. Model-bank fusion raises attack success up to 52.1%. Jev was tested.
+  - Negative result. https://arxiv.org/abs/2612.16507
+- **DecisionScore (Yuan et al.; arXiv 2612.15773, Dec 9)**: decision models as summary-faithfulness judges. Zero-shot beats the baselines at about 1/70 of G-Eval's cost, and a fine-tuned 2B local model agrees best with humans.
+  - Independent result. https://arxiv.org/abs/2612.15773
+- **Backfill arXiv (found via AIMultiple's Dec 10 roundup, https://aimultiple.com/decision-model-use-cases)**:
+  - **JevRisk (2611.26999).** Code computes risk indicators and Jev scores AML and credit risk zero-shot (Home Credit, Lending Club, Scotiabank synthetic). On par with GBDT and TabPFN trained on about 1,000 labels.
+  - **Policy gates for coding agents (2611.02155).** Example and counterexample boundaries raised recall 5.5–26.1 points on 23 models. Jev: 89.3% → 98.2%, false interruptions 30.6% → 4.8%.
+  - **Prompt-injection deferral (2610.20907).** 47,611 examples: LLM judge AUROC 0.897, Jev 0.871. At a 1% FNR, every system escalates more than 91.8%. Negative.
+  - **CSS annotation (2609.24574).** The decision model trails the best LLM by a median 11.6 macro-F1 at 44× lower cost. Routing low-confidence items to an LLM matches the LLM at 1/4–1/2 of its cost.
+  - **Calibrated relevance (2611.11480).** Only 66% of DL21 pairs Jev scores above 0.9 are relevant; a 2-parameter calibration fixes most of it.
+  - **JevOut (2609.30243).** Natural context flips 61.4–73.2% of correct decisions.
+  - **Hitchhiker's Guide to System 1 Models (2610.33775).** Survey.
+- **Smaller builds with numbers (community demos)**:
+  - subagent-router: Gemini Decision 1, 36–37/40 routes right. https://github.com/malsa-dev/subagent-router
+  - swarm-feed-filter: Jev, 11/11 relevant updates with 0/22 decoys. https://github.com/benbromhead/swarm-feed-filter
+  - sortera: Clef Gmail labelling, 88–95% vs a 97% target. https://github.com/sdnit-se/sortera
+  - jev-adaptive-rag: Jev 0.685 vs ridge regression 0.784. https://github.com/ichichikin/jev-adaptive-rag
+  - tie-blindness: Jev follows the order of mention on ties (86%/91%); a "tie" option fixes it. https://github.com/exebyt3/tie-blindness
+  - WorkRB: GLiDE-2B reranker nDCG@100 0.747 vs 0.629. https://github.com/Eager-coder/workrb-decision-rerankers
+  - Amadeus SIFT adds a decision-model engine to GitLeaks triage. https://github.com/AmadeusITGroup/sift
+  - EstateDrawer: an on-device Gemma decision model; an LLM verifier was 47× slower with no F1 gain (vendor). https://estatedrawer.com/blog/on-device-gemma-decision-model/
+  - Clef-flash on llama.cpp: inverted score probabilities. https://dev.to/oooocean66/comparing-and-verifying-clef-and-clef-flash-against-jev-using-llamacpp-1eif
+- **Explainers (no data)**:
+  - InfoWorld on Microsoft-Decision-1.1. https://www.infoworld.com/article/4258732/understanding-how-to-use-microsofts-new-decision-model.html
+  - AIMultiple "Top 21 AI decision model use cases".
+  - onepoint French overview (dev.to).
+  - Inkling-2-Mini-TTH (Hugging Face).
+  - Qiita: czmilo (OpenAI Decisions spam filter), T_death (d3 OCR).
+  - 7thcode Assistant router parts 2–3 (Jev stage not measured).
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
