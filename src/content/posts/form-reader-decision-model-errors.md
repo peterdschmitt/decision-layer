@@ -15,9 +15,9 @@ stats:
     label: "lower cost than the top LLM alone"
   - value: "4 in 5"
     label: "values filed with no person involved"
-  - value: "1 in 5"
-    label: "values sent to a person, with a guess filled in"
-statsNote: "All numbers come from Rustam Kolumbayev’s own test on 500 public US government forms, published Dec. 10, 2026. It is a test, not a live system."
+  - value: "95.5%"
+    label: "of filed values were right, on forms never seen before"
+statsNote: "All numbers come from Rustam Kolumbayev’s own test, published Dec. 10, 2026. Results are on 500 public US government forms held back for testing. It is a test, not a live system."
 snapshot:
   - label: "Why it matters"
     text: "A blank field is annoying. A confident wrong value goes straight into someone’s spreadsheet."
@@ -38,7 +38,7 @@ sources:
     grade: Company report
 ---
 
-Rustam Kolumbayev wanted to pull six facts out of government forms. The forms are public records from people who work in the United States for foreign governments and companies.
+Rustam Kolumbayev, a developer, wanted to pull six facts out of government forms. He [published his test](https://dev.to/rustam_kolumbayev_e97ba1d/i-asked-my-ai-checker-to-judge-values-not-labels-heres-what-held-1c1e) on Dec. 10. The forms are public records from people who work in the United States for foreign governments and companies.
 
 The facts were plain: a date, a registration number, a company name, a signer’s name and title, and the foreign client. About one field in four was empty on the form. For those, the right answer was “not on this form.”
 
@@ -85,11 +85,13 @@ A bar tested on the same forms it was set on looks better than it is.
 | Values sent to a person | None | None | About 1 in 5 |
 | Cost | Highest | Lowest | About a ninth of the top LLM |
 
-**Fewer confident mistakes.** The top LLM alone filed 249 wrong values. The coupled setup filed 109.
+**Fewer confident mistakes.** The test covered 3,000 values. The top LLM alone filed 249 wrong ones.
+
+The coupled setup filed 109. Part of that gap comes from filing fewer values.
 
 **The bar held.** Kolumbayev asked for 95% of filed values to be right. On the unseen forms, the result was about 95.5%.
 
-**Other decision models agreed.** Jev, from TypeSafe, and OpenAI’s Luna were tried in Clef’s place. Each got its own bar, and each landed near 95% right.
+**Other decision models matched it.** Jev, from TypeSafe, and OpenAI’s Luna were tried in Clef’s place. Each got its own bar, and each landed near 95% right.
 
 **Lower cost.** The coupled setup cost about 89% less than the top LLM alone.
 
@@ -97,9 +99,9 @@ A bar tested on the same forms it was set on looks better than it is.
 
 **One field missed.** The foreign client is a free-text box that often holds a list. The same names show up elsewhere on the form. Filed values for that field were right only about 87% of the time.
 
-**Blanks were hard.** The decision model was far less willing to file “not on this form.” Only about half of those answers were filed without a person.
+**Blanks were hard.** Clef was far less willing to file “not on this form.” Only about half of those answers were filed without a person.
 
-**A second LLM added cost, not results.** Kolumbayev also had a stronger LLM, Claude Sonnet, reread the forms the decision model would not file. No bar on those hard leftovers reached 95%, so nothing more was filed. The reread made the setup about 4.6 times as costly.
+**A second LLM added cost, not results.** Kolumbayev also had a stronger LLM, Claude Sonnet, reread the values Clef would not file. No bar on those hard leftovers reached 95%, so nothing more was filed. The reread made the coupled setup about 4.6 times as costly to run.
 
 **The answer key had errors.** Kolumbayev went through all 109 confident wrong values by hand. In 70 of them, the coupled setup was right and the answer key was wrong.
 
@@ -124,7 +126,7 @@ The same check on the top LLM’s mistakes found the answer key wrong in 76. Aft
 
 **Money.** The cheap LLM plus the decision model cost about a ninth of the top LLM. That covers the AI models only, not the person who handles one value in five.
 
-**Customers.** A confident wrong value reaches a customer as a wrong date on a contract or a wrong name on a claim. In this test, the coupled setup filed 140 fewer of them than the top LLM.
+**Customers.** In this test, the coupled setup filed 140 fewer confident wrong values than the top LLM. In your business, each one could be a wrong date on a contract.
 
 **Revenue.** In my view, a team that trusts four in five filed values can take on more forms with the same people. The test did not measure that.
 
@@ -140,7 +142,7 @@ The same check on the top LLM’s mistakes found the answer key wrong in 76. Aft
 
 **Why not just use the best LLM?** It cost far more and filed more confident mistakes. It also gave no way to tell its right values from its wrong ones.
 
-**Is one in five going to a person too many?** It is the price of the 95% promise. Asking for 98% would send most values to a person.
+**Is one in five going to a person too many?** It is the price of the 95% promise. Asking for 98% would send about three in five values to a person.
 
 **Which fields should I not trust?** Free-text boxes that hold lists, and blanks. Test those fields on their own.
 
@@ -180,7 +182,7 @@ def set_bar(past, target=0.95):                              # past: (chance of 
 
 My worked example runs this on made-up forms, with a bar set on one group and tested on another. It also checks each field on its own. [Subscribe for access](https://decision-layer-indol.vercel.app/subscribe/).
 
-Kolumbayev’s own code and results are public on GitHub, linked below. It is the author’s code, not mine.
+Kolumbayev’s own code and results are [public on GitHub](https://github.com/Rubick1997/twopass). That code is his, not mine.
 
 ## The fine print
 
@@ -189,7 +191,7 @@ Kolumbayev’s own code and results are public on GitHub, linked below. It is th
 - **The forms.** The forms are public US Justice Department filings under the Foreign Agents Registration Act. They come from a research set published by Google Research.
 - **The split.** Kolumbayev used 30 forms to build, 300 to set the bar, and 500 to test. That split is the author’s own.
 - **The models.** The LLM was Anthropic’s Claude Haiku 5.5. The decision model was Cloudflare’s Clef. The comparison was Claude Opus 5.5 alone.
-- **The bar.** It was set for 95% of filed values to be right. Clef’s bar came out near 82% sure.
+- **The bar.** It was set for 95% of filed values to be right. In practice, Clef had to be about 82% sure.
 - **Results on 500 unseen forms.** The coupled setup filed 81.5% of values. Of those, 95.5% were right.
 - **The top LLM alone.** Claude Opus filed every value, and 91.7% were right.
 - **The cheap LLM alone.** Claude Haiku filed every value, and 86.8% were right.
@@ -200,7 +202,7 @@ Kolumbayev’s own code and results are public on GitHub, linked below. It is th
 - **Field by field.** Registration numbers were 99.8% right when filed. The foreign client field was 87% right.
 - **Blanks.** When a field had a value, about 90% were filed. When the right answer was “not on this form,” about half were.
 - **A stricter bar.** Set for 98% right, Clef would file only about 38% of values.
-- **The second LLM.** The Sonnet reread filed nothing extra. It did improve the guess a person sees on a held value, from about half right to about four in five.
+- **The second LLM.** The Sonnet reread filed nothing extra. It did improve the guess a person sees on a held value, from about half right to about four in five. With it, the setup cost about half as much as Opus alone.
 - **The answer key.** Kolumbayev reviewed all 109 confident wrong values. The coupled setup was right in 70, wrong in 20, and unclear in 19.
 - **The same review for Opus.** Of its 249, Opus was right in 76, wrong in 86, and unclear in 87.
 - **After review.** Per 1,000 fields, the coupled setup made 7 to 13 real mistakes. Opus made 29 to 58.
