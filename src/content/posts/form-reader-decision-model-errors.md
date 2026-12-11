@@ -38,17 +38,17 @@ sources:
     grade: Company report
 ---
 
-Rustam Kolumbayev wanted to pull six facts out of government forms. The forms are public filings from people who work in the United States for foreign governments and companies.
+Rustam Kolumbayev wanted to pull six facts out of government forms. The forms are public records from people who work in the United States for foreign governments and companies.
 
-The facts were plain: a date, a registration number, a company name, a signer’s name and title, and the foreign client. On about one form field in four, the right answer was “not on this form.”
+The facts were plain: a date, a registration number, a company name, a signer’s name and title, and the foreign client. About one field in four was empty on the form. For those, the right answer was “not on this form.”
 
 A reader of Kolumbayev’s earlier work had warned about one danger. A confident wrong number is worse than a blank, because it goes straight into someone’s spreadsheet.
 
-Stop using LLMs alone. An LLM fills in every field and gives no number for which values to trust. Every value carries an unknown risk.
+Stop using LLMs alone. An LLM fills in every field. It does not tell you which values to trust, so every value carries an unknown risk.
 
 However, when coupled with a decision model, a cheap LLM did better than the most capable LLM working alone. It made 56% fewer confident mistakes. It cost about 89% less.
 
-Here is how Kolumbayev set it up, how the three setups compared, and what went wrong.
+Here is how it worked, and what went wrong.
 
 ## How it worked
 
@@ -60,9 +60,9 @@ That is why it cannot fill in a form. It cannot write “Ministry of Tourism of 
 
 **The decision model’s job.** Cloudflare’s Clef, a decision model, got one question per field. It gave a percentage for “yes” and for “no.”
 
-Here is one question: the form says the signing date is March 14, 1983. Is that right?
+Here is one question. The LLM says the signing date is March 14, 1983. Is that right?
 
-**What happened next.** When Clef was sure enough, the value was filed. When it was not, the value went to a person, with the LLM’s best guess already filled in.
+**What happened next.** When Clef was sure enough, the value was filed, meaning it went into the records with no person involved. When it was not, the value went to a person, with the LLM’s best guess already filled in.
 
 “Sure enough” is the bar. A bar is the percentage a decision model must reach before a value is filed without a person.
 
@@ -72,7 +72,7 @@ Kolumbayev split the forms into groups and set the bar on 300 of them. The targe
 
 Then the bar was locked. It was tested on 500 different forms it had never seen.
 
-That is the step most teams skip. A bar set on the same forms it is tested on always looks better than it is.
+A bar tested on the same forms it was set on looks better than it is.
 
 ## The three setups compared
 
@@ -89,7 +89,7 @@ That is the step most teams skip. A bar set on the same forms it is tested on al
 
 **The bar held.** Kolumbayev asked for 95% of filed values to be right. On the unseen forms, the result was about 95.5%.
 
-**Other decision models agreed.** Jev, from TypeSafe, and OpenAI’s Luna were tried in Clef’s place. Each landed at about the same level with its own bar.
+**Other decision models agreed.** Jev, from TypeSafe, and OpenAI’s Luna were tried in Clef’s place. Each got its own bar, and each landed near 95% right.
 
 **Lower cost.** The coupled setup cost about 89% less than the top LLM alone.
 
@@ -99,11 +99,13 @@ That is the step most teams skip. A bar set on the same forms it is tested on al
 
 **Blanks were hard.** The decision model was far less willing to file “not on this form.” Only about half of those answers were filed without a person.
 
-**A second LLM added cost, not results.** Kolumbayev also had a stronger LLM, Claude Sonnet, reread the forms the decision model would not file. No bar on those hard leftovers reached 95%. So nothing more was filed, and the step cost about 4.6 times as much.
+**A second LLM added cost, not results.** Kolumbayev also had a stronger LLM, Claude Sonnet, reread the forms the decision model would not file. No bar on those hard leftovers reached 95%, so nothing more was filed. The reread made the setup about 4.6 times as costly.
 
-**The answer key had errors.** Kolumbayev went through all 109 confident wrong values by hand. In 70 of them, the tool was right and the answer key was wrong.
+**The answer key had errors.** Kolumbayev went through all 109 confident wrong values by hand. In 70 of them, the coupled setup was right and the answer key was wrong.
 
-## How it works
+The same check on the top LLM’s mistakes found the answer key wrong in 76. After both reviews, the coupled setup still made far fewer real mistakes.
+
+## Who does what
 
 **What the decision model is.** Clef answers one plain question per value: is this right? It returns a percentage, not text.
 
@@ -120,9 +122,9 @@ That is the step most teams skip. A bar set on the same forms it is tested on al
 
 ## What it means for you
 
-**Money.** The cheap LLM plus the decision model cost about a ninth of the top LLM. Most of the saving came from not needing the top LLM at all.
+**Money.** The cheap LLM plus the decision model cost about a ninth of the top LLM. That covers the AI models only, not the person who handles one value in five.
 
-**Customers.** A confident wrong value reaches a customer as a wrong date on a contract or a wrong name on a claim. Fewer of those means fewer apologies.
+**Customers.** A confident wrong value reaches a customer as a wrong date on a contract or a wrong name on a claim. In this test, the coupled setup filed 140 fewer of them than the top LLM.
 
 **Revenue.** In my view, a team that trusts four in five filed values can take on more forms with the same people. The test did not measure that.
 
@@ -136,7 +138,7 @@ That is the step most teams skip. A bar set on the same forms it is tested on al
 
 ### The hard questions
 
-**Why not just use the best LLM?** It cost about nine times as much and filed more confident mistakes. It also gave no way to tell its right values from its wrong ones.
+**Why not just use the best LLM?** It cost far more and filed more confident mistakes. It also gave no way to tell its right values from its wrong ones.
 
 **Is one in five going to a person too many?** It is the price of the 95% promise. Asking for 98% would send most values to a person.
 
@@ -192,17 +194,21 @@ Kolumbayev’s own code and results are public on GitHub, linked below. It is th
 - **The top LLM alone.** Claude Opus filed every value, and 91.7% were right.
 - **The cheap LLM alone.** Claude Haiku filed every value, and 86.8% were right.
 - **Confident wrong values.** The coupled setup filed 36 per 1,000 fields. Claude Opus alone filed 83 per 1,000.
-- **Cost.** Costs were figured at list prices in November 2026, with the same discounts for every setup. The coupled setup cost about 11% of Opus alone.
+- **Per value filed.** The coupled setup filed fewer values, so part of the 56% comes from that. Of values filed, 4.5% were wrong, against 8.3% for Opus.
+- **Cost.** Costs are AI model fees at list prices in November 2026, with the same discounts for every setup. The coupled setup cost about 11% of Opus alone. People’s time is not counted.
 - **Other decision models.** With their own bars, Jev and Luna landed at 95.3% and 95.8% right. Kolumbayev calls the three a tie.
 - **Field by field.** Registration numbers were 99.8% right when filed. The foreign client field was 87% right.
 - **Blanks.** When a field had a value, about 90% were filed. When the right answer was “not on this form,” about half were.
 - **A stricter bar.** Set for 98% right, Clef would file only about 38% of values.
 - **The second LLM.** The Sonnet reread filed nothing extra. It did improve the guess a person sees on a held value, from about half right to about four in five.
-- **The answer key.** Kolumbayev reviewed all 109 confident wrong values. The tool was right in 70, wrong in 20, and unclear in 19. Kolumbayev did the review alone and could see which value was the tool’s.
+- **The answer key.** Kolumbayev reviewed all 109 confident wrong values. The coupled setup was right in 70, wrong in 20, and unclear in 19.
+- **The same review for Opus.** Of its 249, Opus was right in 76, wrong in 86, and unclear in 87.
+- **After review.** Per 1,000 fields, the coupled setup made 7 to 13 real mistakes. Opus made 29 to 58.
+- **A caution on the review.** Kolumbayev did it alone and could see which value came from which setup.
 - **An earlier slip.** Kolumbayev first set the Sonnet bar on the wrong forms, and the result fell below target. Both versions are in the public code.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts.
 - **Independence.** Decision Layer is not affiliated with Kolumbayev, Cloudflare, Anthropic, TypeSafe, OpenAI, Google, Jack & Jill or Harness.
 
 ## One next step
 
-A cheap LLM coupled with a decision model filed fewer confident mistakes than the top LLM, at about a ninth of the cost. The key was a bar set on some forms and tested on others. My worked example shows how to do that with your own fields. Subscribe below for access.
+A cheap LLM coupled with a decision model filed fewer confident mistakes than the top LLM, at a fraction of the cost. The key was a bar set on some forms and tested on others. My worked example shows how to do that with your own fields. Subscribe below for access.
