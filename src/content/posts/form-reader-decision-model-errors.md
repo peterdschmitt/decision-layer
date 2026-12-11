@@ -98,7 +98,9 @@ The coupled setup filed 109 wrong ones. Part of that gap is because it filed few
 
 **Blanks were hard.** Clef was far less willing to file “not on this form” than a real value. Only about half of those answers were filed without a person.
 
-**A second LLM added cost, not results.** Kolumbayev also had a stronger LLM, Claude Sonnet, reread the values Clef would not file. No bar on those hard leftovers reached 95%. Nothing more was filed. The reread raised the coupled setup’s cost to about half that of the top LLM.
+**A second LLM added cost, not results.** Kolumbayev also had a stronger LLM, Claude Sonnet, reread the values Clef would not file.
+
+No bar on those hard leftovers reached 95%. Nothing more was filed. The reread raised the coupled setup’s cost to about half that of the top LLM.
 
 **The answer key had errors.** Kolumbayev reread the forms behind all 109 confident wrong values. In 70 of them, the answer key was wrong or incomplete, and the filed value was right.
 
