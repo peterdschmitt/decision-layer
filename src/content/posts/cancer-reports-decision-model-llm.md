@@ -10,14 +10,14 @@ lastChecked: 2026-12-12
 modelVersion: Together AI’s Tev1 4B as the decision model, with GLM-5.3-flash as the LLM for unsure answers, as tested by Indranil Mallick and Paromita Roy
 stats:
   - value: "98%"
-    label: "of fields right with the decision model and LLM together"
+    label: "of fields right, unsure answers passed to a cloud LLM"
   - value: "62%"
     label: "of answers settled by the decision model alone"
   - value: "4x"
-    label: "faster than a bigger LLM on the same local computer"
+    label: "faster than Qwen, a bigger LLM on the same computer"
   - value: "1 in 2"
-    label: "edge-of-tissue cancers missed by the decision model alone"
-statsNote: "All numbers come from one study at Tata Medical Center in Kolkata, posted Nov. 15, 2026. The LLM step was simulated on recorded answers. Nothing went live."
+    label: "cancers at the tissue edge missed by the decision model"
+statsNote: "All numbers come from one study at Tata Medical Center in Kolkata, posted Nov. 15, 2026. The LLM was not run live. The doctors reused answers it had already given."
 snapshot:
   - label: "Why it matters"
     text: "Hospitals, insurers and banks all turn free text into database fields. Each wrong field travels into every report built on it."
@@ -43,9 +43,9 @@ Doctors use these findings to plan care. The database built from them feeds rese
 
 Stop using LLMs alone. An LLM can fill in the fields, but it gives no number for how likely each answer is right. So every answer carries an unknown risk.
 
-However, when coupled with a decision model, every answer gets a number. A small decision model answered every field with a percentage. An LLM handled only the answers where that percentage was too low.
+However, when coupled with a decision model, every answer starts with a number. A small decision model answered every field with a percentage. An LLM handled only the answers where that percentage was too low.
 
-Indranil Mallick, a cancer doctor, and Paromita Roy, a pathologist, tested that split on 1,113 real reports. Here is what I found in their results.
+Indranil Mallick, a cancer doctor, and Paromita Roy, a pathologist, tested that split on 1,113 real reports. Here is what their results show.
 
 ## How it worked
 
@@ -65,19 +65,19 @@ That 94% is the bar. A bar is the percentage a decision model must reach before 
 
 Tev1 took 15 seconds a report. That is about a quarter of Qwen’s time.
 
-**Together, they came close to the best LLM.** With unsure answers sent to the cloud LLM, 98.2% of fields were right. The cloud LLM alone got 98.6%.
+**Tev1 plus the cloud LLM nearly matched the cloud LLM alone.** With unsure answers sent to the cloud LLM, 98.2% of fields were right. The cloud LLM alone got 98.6%.
 
 **Most answers never needed the LLM.** Tev1 settled about 62% of answers on its own.
 
 **Tev1 and the local LLM failed in different places.** Tev1 struggled most with measurements. Qwen got other fields wrong. The authors wrote that this “favours combining them over choosing one.”
 
-But sending Tev1’s unsure answers to that local LLM barely helped. The gain came from the much stronger cloud LLM.
+Even so, pairing Tev1 with that local LLM barely helped. The gain came from the much stronger cloud LLM.
 
 ## Where it failed
 
 **Tev1 was overconfident on bone invasion.** It was about 85% sure on average. It was right only about half the time.
 
-Pooled across all fields, its confidence came within about 3 points of its accuracy. On this field, it was far off.
+Across all fields, its confidence was close to its real accuracy. On bone invasion, it was far off.
 
 **It missed half the cases with cancer at the edge.** Doctors call the edge of the removed tissue the margin. The study counts margins among the findings that matter most for care.
 
@@ -85,7 +85,7 @@ Tev1 caught 16 of 33 such cases. The cloud LLM, working alone, caught 31.
 
 **Measurements were weak.** Tev1 had to read a depth like “1.2 cm” and pick a size band in one step. It often picked the band below. The authors now say to pull the number out first and sort it with simple code.
 
-**Almost every report still reached the LLM.** Fewer than half the answers went to the LLM. But at least 89% of reports had at least one answer sent to it.
+**Almost every report still reached the LLM.** Fewer than half the answers went to the LLM. Yet nearly nine in 10 reports sent it one or more. So the split cuts cloud answers, not cloud reports.
 
 ## Under the hood
 
@@ -104,7 +104,7 @@ Tev1 caught 16 of 33 such cases. The cloud LLM, working alone, caught 31.
 
 ## What it means for you
 
-**Money.** The study did not price the setup. The decision model ran on one local computer, and the cloud LLM saw only the unsure answers.
+**Money.** The study did not price the setup. The decision model ran on one local computer. The cloud LLM saw only the unsure answers, though nearly every report sent some.
 
 **Customers.** In a hospital, the customer is the patient. A missed margin is one of the errors the study found the decision model weak on. So some fields need a stricter rule than others.
 
@@ -122,7 +122,7 @@ Tev1 caught 16 of 33 such cases. The cloud LLM, working alone, caught 31.
 
 **Why not just use the best LLM?** Alone it was slightly more accurate. But it gave no number for each answer. With the coupling, about six in 10 answers never went to the cloud.
 
-**Is a 92% decision model good enough?** Not alone. On clear yes-or-no findings it matched the best LLM. On measurements and margins it did not.
+**Is a 92% decision model good enough?** Not alone. On simple findings such as nerve invasion, it matched the best LLM. On bone invasion, measurements and margins, it did not.
 
 **Can I trust the percentages?** Not without a test. Pooled across fields they held up. On bone invasion they did not.
 
