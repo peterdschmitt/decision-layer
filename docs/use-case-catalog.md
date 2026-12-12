@@ -1369,6 +1369,76 @@ Most hosts could not be opened by the research tools this run (network policy); 
   - Qiita: czmilo (OpenAI Decisions spam filter), T_death (d3 OCR).
   - 7thcode Assistant router parts 2–3 (Jev stage not measured).
 
+### Added 2026-12-12
+
+- **Pathology reports: decision models extract 25 fields, and uncertain answers escalate to an LLM (Mallick and Roy; arXiv 2611.20129, Nov 15; backfill)**: 1,113 oral-cavity cancer pathology reports from one centre, checked against its prospectively maintained clinical database.
+  - Tev1 4B: 0.917 field accuracy, the same as Qwen3.5 9B (0.918), at 15 s vs 61 s per report. Nimble 9B: 0.862. GLM-5.3-flash: 0.986.
+  - ECE was 0.022–0.026, but errors within single fields were not flagged. Sending answers with probability below 0.94 to GLM raised accuracy to 0.982, with 38% escalated (simulated).
+  - Independent result. https://arxiv.org/abs/2611.20129
+- **Triage with 16 decision models on 10,000 real symptom-checker cases (Kopka et al.; arXiv 2611.31012, Nov 23; backfill)**: 72.1% correct at best on 233 synthetic cases; only 56.1% agreement with the existing algorithm on real cases. Emergency recognition AUROC was 0.87; at a 5% error margin it could decide about half of users.
+  - The authors say decision models should not replace triage engines. Independent result (negative for replacement). https://arxiv.org/abs/2611.31012
+- **The control-flow tax: Jev routes agent actions while Sol writes documents (Cheng, Wang, Jiang, Li; arXiv 2611.32365, Nov 24; backfill)**: in the baseline, routing was 42.5% of cost. In 480 runs over 4 software tasks, Jev routing cut cost 49.6% and time 33.2% on the first task, and cost 40.5–42.9% on the others.
+  - On 100 retail states, both picked accepted actions 100/100, with Jev 97.88% cheaper. Independent result (lab). https://arxiv.org/abs/2611.32365
+- **polish-law-lean: an LLM proposes statutory drafting defects, decision models triage, Claude verifies (Mateusz Kardas; GitHub Dec 11)**: SubQ Savant read 1,169 Polish statutes in full ($9.16 in total). SubQ Snap 1.3 ranks its proposals with the whole statute as state, and Jev triages delegations for about $0.10. Claude checks each finding; selected ones are proved in Lean.
+  - Confirmed: 52 dangling references, 101 internal defects, 30 dead EU references, 22 regulations without a legal basis, 20 regulations never issued and 91 metadata errors. Of 366 LLM indications read so far, about 14% were real.
+  - Snap vs Jev: 40/46 vs 34/46 (42/46 with the full statute); 92% vs 75% of bad pairs caught. But Snap made 36 vs 11 production flags, 28 of them noise, and Jev is 2–5× faster.
+  - Community demo on real public data, not checked by a lawyer. https://github.com/mateuszkardas/polish-law-lean
+- **NHTSA complaints: Valen-Decision-1.5-2B vs Qwen3.5-2B (DiniIrdina course project; GitHub Dec 12)**: 80 real 2025–26 complaints with hand labels, sorted into 6 component groups. Micro-F1 0.873 at 0.40 s vs 0.667 for Qwen without thinking, and 0.857 with thinking at 75.8 s.
+  - Community demo (student, small set). https://github.com/DiniIrdina/Decision-Models-vs-Ordinary-LLMs-for-Classifying-Vehicle-Safety-Complaints
+- **GitHub Actions workflow smells: Jev vs GPT-6 Luna (Gheyi et al.; arXiv 2611.31421, Nov 23; backfill)**: 1,710 manually validated pairs. Jev 1.13 micro-F1 79.69% at 0.5 and 85.43% with fold-tuned thresholds. Luna is comparable but left 247 unresolved, and label-preserving rewrites change more than 3% of decisions.
+  - Independent result. https://arxiv.org/abs/2611.31421
+- **Phishing email: Jev 1.13 vs 3 LLMs on 1,500 emails (Malik et al.; arXiv 2611.23683, Nov 18; backfill)**: Jev accuracy 79.67%, precision 71.43%, recall 97.97%, F1 82.62%. Cheapest ($0.0151 per 1,000) and best calibrated.
+  - Independent result. https://arxiv.org/abs/2611.23683
+- **Edit recommendation: a decision model gates LLM-predicted edits (Kikuta, NTT; arXiv 2611.21155, Nov 16; backfill)**: built from real WildChat logs. The trained gate raises pass@5 among shown suggestions by 12–25 points.
+  - Independent result (lab). https://arxiv.org/abs/2611.21155
+- **Beyond Plain MCP: a decision layer before code mode did not help (Abhishek Rai; arXiv 2611.19123, Nov 14; backfill)**: preregistered with a sealed split. Code mode cut tokens 70–90%; adding a decision-model tool preselector gave non-significant gains for weak agents and a small cost for the strongest.
+  - Negative result. https://arxiv.org/abs/2611.19123
+- **System One decision models for malware detection (Basciano, Farina, Monteleone; arXiv 2611.20699, Nov 16; backfill)**: a single verdict question gives AUROC 0.40–0.86 across 13 models; 32 atomic questions plus gradient-boosted trees recover the evidence (S1Mal). Tested on BODMAS and SOREL-20M.
+  - Independent result. https://arxiv.org/abs/2611.20699
+- **Microsoft "Owning the learning loop": decide, then reason (Microsoft Command Line, Dec 11)**: Microsoft-Decision-1 makes fixed-list choices and routes; MAI Code 1.1 Flash writes bids and account plans.
+  - All synthetic: more than 6× faster than prompted GPT-5.4 on routing. A fine-tuned SmolLM3-3B scored 0.944 on 2,000 hard decisions (+0.102 vs GPT-6 Astra), about 36× faster and about 190× cheaper at a proxy price.
+  - Vendor claim. https://commandline.microsoft.com/owning-the-learning-loop-continuous-improvement-down-to-the-weights/
+- **Cloudflare Clef 2 on Workers AI (Cloudflare changelog, Dec 11)**: a mixture-of-experts Qwen4 backbone with open weights, $0.24 per million input tokens, about 100 ms, 32 images per request. It beats Jev 1.14 on every listed benchmark.
+  - TypeSafe workflow evals: invoice 72.2 vs 71.1, customer service 74.5 vs 78.3 (Jev wins), security incidents 71.7 vs 60.8.
+  - Vendor claim. https://developers.cloudflare.com/changelog/post/2026-12-11-clef-2-workers-ai/
+- **Clash Royale Bench (Markov Studios, Dec 10)**: 8 decision models, 56 matches and 33,916 real-time decisions for $8.85. Liquid d1.3 Ultra leads at 1780 Elo and $0.022 per match; Jev 1.14 and Decider v1.2 are last at 1175; a human scores 1940.
+  - Elixir patience predicts Elo (r = +0.82). modaic-ai published an independent harness on Dec 12, with no results yet.
+  - Independent result (game). https://www.markovstudios.com/research/clash-royale-bench
+- **Note tagging: Jev proposes tags from a fixed list, Claude may only remove (kiririmode, Qiita Dec 12)**: replaced Claude-suggested tags, which had grown to 300 with 100 used once. Growth "settled"; no after-numbers.
+  - Community demo (personal production). https://qiita.com/kiririmode/items/63a5f8b1f375f8ee5044
+- **PE-AIO: Gemini Decision 1 plus code score the content, the LLM only writes the report (Eito Atsuta, Qiita Dec 12)**: LLM scoring had varied from 77 to 100 on the same target. With the decision model, a rerun after a generator timeout gave identical scores.
+  - Community demo (self-promotional framework). https://qiita.com/Eito-Atsuta/items/f5ec4fbc4caa8e2d2c7c
+- **Grounded: support-reply policy check, offline rules vs Jev (namanrana16; GitHub Dec 11)**: exact verdicts on 102 drafts, 68 offline vs 80 with Jev; on hard paraphrases, 2/20 vs 13/20. 0 false approvals; 382 ms vs 1.2 ms.
+  - Community demo. https://github.com/namanrana16/Grounded
+- **Obs-ReAct: a decision gate flags unexpected observations for the LLM agent (redromnon; GitHub Dec 11)**: with pplx-decider-v1.3, interaction@1 rose from 1.7% to 53.3%. The LLM sometimes ignores the flag.
+  - Community demo (research code). https://github.com/redromnon/Obs-ReAct
+- **AGIA: a Gemini Decision 1 guardrail (fmind; GitHub Dec 12)**: 403 sealed held-out samples from 4 public security datasets. F1 0.945, AUC 0.994, 3.7% FPR at 95% TPR, about $0.18 per 1,000.
+  - Community demo. https://github.com/fmind/agia
+- **Watermelon: Jev checks program status labels against their own facts (shashwatc12)**: 30 synthetic updates. 7/8 caught, 0/20 false alarms, $0.027 per 1,000.
+  - Community demo. https://github.com/shashwatc12/watermelon
+- **Jev confidence → abstention replication (rdji20; GitHub Dec 11)**: Kumaran et al. items. ECE 0.033 raw, with no rescaling needed, but correctness AUROC 0.724 vs GPT-4o's 0.90. Preregistered.
+  - Independent result. https://github.com/rdji20/jev-confidence-drives-abstention
+- **AI Reply Detector for X (amicatek)**: at a 0.7 gate, Jev 1.14 precision 1.000 / recall 0.376; Liquid d1.3-ultra 0.978 / 0.518.
+  - Community demo. https://github.com/amicatek/ai-reply-detector
+- **Twelve Angry Models: a d3-edge jury on USAspending conflict paths (addadi)**: a verdict that flips with evidence; 0–12 on names alone, 12–0 after reading the graph paths.
+  - Community demo. https://github.com/addadi/twelve-angry-models
+- **JEV shrinkage study (Nick Bernardini, MIT 9.520)**: a decision model matches a prompted model 30–90× its size when the information is in the input, with no advantage on knowledge tasks.
+  - Independent result (course research). https://github.com/NickBernardini/JEV_shrinkage
+- **Croma + Jev: Colombian public records triage template (croma-labs, GovTech Hackathon)**: 376 real records. Jev answers, readable rules decide, and uncertain cases go to a person. No accuracy reported.
+  - Community demo. https://github.com/croma-labs/croma-jev
+- **noiseJev: streaming speech-fault detection (KanuToCL)**: 80.4% of 570 faults caught vs 74.0% for AADD; 277× real time.
+  - Community demo. https://github.com/KanuToCL/noiseJev
+- **Perplexity Decider on NVIDIA NIM (Dec 12)**: hosted v1.3 vs container v1.2 (no "locate"). Launch.
+  - Vendor claim. https://dev.to/paullovelace/perplexity-decider-lands-on-nvidia-nim-free-hosted-v13-self-hosted-v12-1h5e
+- **Liquid d1.3 (lite) launch and OrcaRouter error-cost analysis (Dec 11)**: $0.02 vs $0.042 per million tokens for the ultra, with no independent score yet.
+  - Vendor claim plus explainer. https://www.orcarouter.ai/blog/d1-3-vs-d1-3-ultra
+- **safeagents-judge-bench (HF leaderboard; dev.to Dec 12)**: 661 coding-agent tool calls judged allow or block. clef-flash 0.893 balanced accuracy, clef-omni 0.877.
+  - Unverified (leaderboard summary). https://dev.to/_0e3192755d4df45b92/puede-una-ia-bloquear-las-llamadas-peligrosas-de-un-agente-de-codigo-pocket-darwin-180b-gguf-18ed
+- **Checkhound: three-way prompt-injection decision models (Daniel Petro, dev.to Dec 11)**: baseline binary detectors blocked 91.8–100% of safe actions the agent had already resisted.
+  - Community demo (author's preprint). https://dev.to/daniel_petro/checkhound-stopping-prompt-injection-without-breaking-working-ai-agents-1pog
+- **ai-review-action: an LLM proposes PR findings, SubQ Snap or Jev judges keep / uncertain / drop (jander99)**: design only.
+  - Community demo. https://github.com/jander99/ai-review-action
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
