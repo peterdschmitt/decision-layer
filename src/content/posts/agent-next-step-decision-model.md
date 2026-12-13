@@ -1,6 +1,6 @@
 ---
 title: "In a lab test, a decision model picked an agent’s next steps, cutting costs over 40%"
-dek: "Stop using LLMs alone to run AI agents. Three researchers let an LLM write and a decision model choose each next step. When cheaper LLMs made those choices instead, runs cost more or took longer."
+dek: "Stop using LLMs alone to run AI agents. Three researchers let an LLM write and a decision model choose each next step. Cheaper LLMs in the decision model’s place cost more or ran slower."
 kind: Explainer
 readMinutes: 8
 author: Peter Schmitt
@@ -14,9 +14,9 @@ stats:
   - value: "42.5%"
     label: "of the first task’s cost went to deciding next steps"
   - value: "40 of 40"
-    label: "runs where the decision model used the fewest steps"
+    label: "decision-model runs finished in the fewest possible steps"
   - value: "8x"
-    label: "the cost of Sol alone when Claude Haiku chose"
+    label: "the cost when a small LLM, Claude Haiku, chose"
 statsNote: "These numbers come from one lab study by three researchers at Talkdesk, posted Nov. 24, 2026. The team wrote the tasks. Costs use list prices, not invoices."
 snapshot:
   - label: "Why it matters"
@@ -35,7 +35,7 @@ sources:
     grade: Independent reporting
 ---
 
-Stop using LLMs alone to run AI agents. In a lab test, an agent spent 42.5% of its cost on one task just deciding what to do next. Researchers at Talkdesk, which makes software for customer-service centers, ran the test.
+Stop using LLMs alone to run AI agents. In a lab test, an agent spent 42.5% of its cost on one task just deciding what to do next. Researchers at Talkdesk ran the test. Talkdesk makes software for customer-service centers.
 
 The agent had one job. For each requested software change, it wrote three short documents. The first was a plan, the second a task list. The third compared the two.
 
@@ -45,7 +45,7 @@ The authors put it plainly: “An agent can spend almost as much deciding what t
 
 An LLM can choose an agent’s next step, but it gives no number for how likely that choice is right. So every step carries an unknown risk.
 
-However, when coupled with a decision model, the agent cost more than 40% less on every task. The LLM only wrote. A decision model is an AI that only picks from a list of options. Here it picked each next step, including when the work was done.
+However, when coupled with a decision model, the agent cost more than 40% less on every task. The LLM only wrote. A decision model, an AI that only picks from a list of options, chose each next step. It also decided when the work was done.
 
 Zhikai Cheng, Shuanghu Wang and Li Jiang tested that split on four tasks.
 
@@ -81,21 +81,21 @@ The obvious fix is a cheaper LLM for the deciding. The team tried that too.
 
 On the three later tasks, Luna cut cost by about a third. But its runs were slower on average on every one of them.
 
-**Claude Sonnet, priced the same as Sol, did worse.** The team swapped it in for Haiku on the three later tasks. Each task cost more than with Sol alone.
+**Claude Sonnet also did worse.** It costs the same as Sol. It replaced Haiku on the three later tasks. Each of those tasks cost more than Sol alone.
 
-A cheap LLM costs less per choice. But each wrong choice makes the strong LLM write another document. The authors sum it up: “cheap decisions and cheap workflows are different objectives.”
+A cheap LLM costs less per choice. But it chose worse. Haiku never chose to stop, so its runs went on until the cap. The authors sum it up: “cheap decisions and cheap workflows are different objectives.”
 
 ## A second test: customer service
 
 The team also built 100 moments from a public test set of made-up retail chats. They gave each one to Sol and to Jev. At each moment, the right move was a reply or one of the shop’s tools, such as an order lookup.
 
-Sol and Jev each picked an acceptable move every time. Jev cost 98% less than Sol. On average, its choices took about 72% less time.
+Sol and Jev each picked an acceptable move every time. Jev’s choices cost 98% less than Sol’s. On average, its choices took about 72% less time.
 
 ## Under the hood
 
 **What the decision model is, and its training.** Jev is TypeSafe’s decision model. The team used it as sold and did not retrain it.
 
-**How the team set it up.** Jev’s top option always won. The team set no bar. A bar is the percentage a decision model must reach before its choice stands.
+**How the team set it up.** Jev’s top option always won. A bar is the percentage a decision model must reach before its choice stands. The team set no bar.
 
 | Job | LLM alone | LLM coupled with a decision model |
 | --- | --- | --- |
@@ -200,4 +200,4 @@ My worked example runs this loop on made-up requests. It compares an LLM that pi
 
 Three researchers showed that an agent’s choices can cost nearly as much as its work. A decision model made those choices for far less, while the LLM kept writing. Cheaper LLMs making those choices cost more or ran slower.
 
-My worked example shows how to measure that split on your own agent. Subscribe below for access.
+In this test, 42.5% of the bill went to deciding. My worked example shows how to find that share in your own agent. Subscribe below for access.
