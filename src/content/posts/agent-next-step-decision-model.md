@@ -1,6 +1,6 @@
 ---
 title: "In a lab test, a decision model picked an agent’s next steps, cutting costs over 40%"
-dek: "Stop using LLMs alone to run AI agents. Three researchers let an LLM write and a decision model choose each next step. Cheaper LLMs in that seat made costs rise."
+dek: "Stop using LLMs alone to run AI agents. Three researchers let an LLM write and a decision model choose each next step. Cheaper LLMs making those choices cost more or ran slower."
 kind: Explainer
 readMinutes: 8
 author: Peter Schmitt
@@ -12,11 +12,11 @@ stats:
   - value: "Over 40%"
     label: "lower cost on each of four test tasks"
   - value: "42.5%"
-    label: "of the cost went to deciding what came next"
+    label: "of the first task’s cost went to deciding next steps"
   - value: "40 of 40"
     label: "runs where the decision model took the shortest path"
   - value: "8x"
-    label: "the cost when a small LLM made the choices"
+    label: "the cost when Claude Haiku made the choices"
 statsNote: "All numbers come from one lab study by three researchers at Talkdesk, posted Nov. 24, 2026. The team wrote the tasks. Costs use list prices, not invoices."
 snapshot:
   - label: "Why it matters"
@@ -35,43 +35,45 @@ sources:
     grade: Independent reporting
 ---
 
-Three researchers at Talkdesk, a company that makes software for customer-service centers, watched an AI agent spend money. The agent had one job. For each requested software change, it wrote three short documents.
+Three researchers at Talkdesk caught an AI agent spending 42.5% of its cost on deciding what to do next. Talkdesk makes software for customer-service centers.
 
-The first was a plan for the change. The second was a task list. The third checked that the two agreed.
+The agent had one job. For each requested software change, it wrote three short documents. The first was a plan, the second a task list. The third compared the two.
 
-One LLM did everything. It wrote each document. It also decided which document came next, checked that the files existed and decided when to stop.
+One LLM did everything. It wrote each document. It also chose the next document, confirmed the files existed and decided when to stop.
 
-The deciding was the expensive part. On the first task, it took 42.5% of the cost. The authors put it plainly: “An agent can spend almost as much deciding what to do as doing it.”
+The authors put it plainly: “An agent can spend almost as much deciding what to do as doing it.”
 
 Stop using LLMs alone. An LLM can choose an agent’s next step, but it gives no number for how likely that choice is right. So every step carries an unknown risk.
 
-However, when coupled with a decision model, the LLM only writes. A decision model decides what happens next, including when the work is done.
+However, when coupled with a decision model, the LLM only writes. A decision model is an AI that only picks from a list of options. Here it picks each next step, including when the work is done.
 
-Zhikai Cheng, Shuanghu Wang and Li Jiang tested that split. Here is what changed.
+Zhikai Cheng, Shuanghu Wang and Li Jiang tested that split on four tasks.
 
 ## How it worked
 
-A decision model is an AI that only makes choices. It gets a text and a list of options. It picks one and gives every option a percentage. It never writes text.
+A decision model gets a text and a list of options. It picks one and gives every option a percentage. It never writes text.
 
 **The LLM’s job.** Sol, a strong LLM from OpenAI, wrote all three documents in every version of the test. Its instructions never changed.
 
-**The decision model’s job.** After each document, Jev, a decision model from TypeSafe, read the request, the files so far and what had happened. It then picked one of four options. Write the plan, write the task list, write the check, or stop.
+**The decision model’s job.** After each document, Jev, a decision model from TypeSafe, read the request, the files so far and what had happened. It then picked one of four options. Write the plan, write the task list, write the comparison, or stop.
 
 **The rules in code.** Plain code refused to stop a run while a document was missing. It also capped each run at 80 requests.
 
-**The comparison.** Each setup was run against fresh runs where Sol did everything. The team ran 10 matched pairs for each one.
+**The test setup.** The team compared each new setup with runs where Sol did everything. They ran 10 matched pairs of runs for each setup.
 
 ## What the test showed
 
 **Cost fell by more than 40% on every task.** On the first task, the bill fell by about half. On each of the other three tasks, it fell by just over 40%.
 
-**Time fell too.** On the first task, runs finished about a third faster. On the other three, time fell by about 13%.
+Half is more than the deciding cost on the first task. Part of the reason is that its comparison runs were unusually costly. Against more typical runs, my own estimate is about 43%.
 
-**The decision model never wandered.** In all 40 of its runs, it took the shortest path. It wrote the three documents, then stopped.
+**Time fell too.** On the first task, runs took about a third less time. On the other three, time fell by about 13%.
 
-**Swapping only the yes-or-no check barely helped.** In one version, Jev took over only the question “do the files exist?” The full run then cost just 1.8% less. The money was in choosing what came next.
+**Jev took the shortest path every time.** That held in all 40 of its runs. It wrote the three documents, then stopped.
 
-## The twist: cheaper LLMs made it worse
+**Handing over only the file question barely helped.** In one version, Jev answered only “do the files exist?” The full run then cost just 1.8% less. The savings came from choosing the next step.
+
+## The twist: cheaper LLMs did not deliver
 
 The obvious fix is a cheaper LLM for the deciding. The team tried that too.
 
@@ -79,17 +81,19 @@ The obvious fix is a cheaper LLM for the deciding. The team tried that too.
 
 **Luna, a small LLM from OpenAI, saved nothing on the first task.** Its runs cost about 4% more. They also took about 54% longer.
 
-**Another LLM did no better.** On the other three tasks, Claude Sonnet in the deciding seat raised cost every time.
+On the later tasks, Luna cut cost by about a third. But every one of those runs was slower.
+
+**Claude Sonnet did no better.** It replaced Haiku on the other three tasks. Cost rose on each of them.
 
 A cheap LLM costs less per choice. But each wrong choice makes the strong LLM write another document. The authors sum it up: “cheap decisions and cheap workflows are different objectives.”
 
 ## A second test: customer service
 
-The team also gave both models 100 moments from customer-service chats. The chats came from a public test set of made-up retail customers. At each moment, the right move was a reply or one of the shop’s tools, such as an order lookup.
+The team also gave Sol and Jev 100 moments from customer-service chats. The chats came from a public test set of made-up retail customers. At each moment, the right move was a reply or one of the shop’s tools, such as an order lookup.
 
-Both picked an acceptable move every time. The decision model cost 98% less. Each choice took about 72% less time.
+Sol and Jev each picked an acceptable move every time. Jev cost 98% less than Sol. Each of its choices took about 72% less time.
 
-One reviewer on the team judged what counted as acceptable.
+One reviewer on the team judged which moves counted as acceptable. So this result rests on one person’s calls.
 
 ## Under the hood
 
@@ -110,13 +114,11 @@ One reviewer on the team judged what counted as acceptable.
 
 ## What it means for you
 
-**Money.** An agent pays for every request, including the ones that only decide. In this test, the deciding cost nearly as much as the writing. Moving it to a decision model cut more than 40% of the bill.
+**Money.** An agent pays for every request, including the ones that only decide. On the first task, the deciding took 42.5% of the bill. Moving it to a decision model cut more than 40% on every task.
 
-**Customers.** In the retail test, the decision model picked an acceptable move as often as the LLM. It also answered faster, which matters when a customer is waiting.
+**Customers.** In the retail test, Jev picked an acceptable move as often as Sol. It also answered faster.
 
-**Revenue.** In my view, a cheaper agent can take on work that did not pay before. The study did not measure that.
-
-**Risk.** With an LLM deciding, every step has an unknown risk. The small LLM kept going until the cap stopped it. With the coupling, each choice comes with a percentage you can test.
+**Risk.** With an LLM deciding, every step has an unknown risk. The small LLM kept going until the cap stopped it. With the coupling, each choice comes with a percentage you can test. This study did not test them, so that work is yours.
 
 ### Decision models in other industries
 
@@ -128,9 +130,9 @@ One reviewer on the team judged what counted as acceptable.
 
 **Were the documents as good?** Nobody graded them blind. The authors write that taking the shortest path does not prove the documents were the best possible.
 
-**Why not just use a cheaper LLM to decide?** In this test, that raised costs or slowed runs on most tasks. A cheap choice is only cheap if it is also the right one.
+**Why not just use a cheaper LLM to decide?** In this test, that raised costs or slowed runs on every task.
 
-**Is the saving real money?** It is a lab result at list prices. The first task’s comparison runs were also unusually costly, which makes that task look better than the others.
+**Is the saving real money?** It is a lab result at list prices, not invoices. The three later tasks are the fairer guide.
 
 **Does this fit my agent?** It fits when the next step is one of a fixed list. It does not fit when the agent has to invent its next step.
 
@@ -148,8 +150,8 @@ One reviewer on the team judged what counted as acceptable.
 Here is the pattern as code. The LLM writes. The decision model picks the next step from a fixed list. Code enforces the hard rules, and unsure choices go back to the LLM. That last part is my addition, not the study’s. This is my sketch, so the results are expected, not measured.
 
 ```python
-STEPS = ["write_plan", "write_tasks", "write_check", "stop"]
-NEEDED = ("plan", "tasks", "check")
+STEPS = ["write_plan", "write_tasks", "write_comparison", "stop"]
+NEEDED = ("plan", "tasks", "comparison")
 
 def run_agent(request, decide, write, llm_choose, bar=0.80, cap=80):
     files, history = {}, []
@@ -183,7 +185,7 @@ The authors say their code will be public once the paper is published.
 - **The first task’s comparison.** Jev’s matched Sol-only runs cost more than the other Sol-only runs on that task. Against those other runs, my own estimate of Jev’s saving is about 43%.
 - **Time.** On the first task, Jev cut elapsed time by 33.2%. On the later tasks, it cut time by 12.9%, 13.4% and 14.4%. Those later runs shared machines with other runs.
 - **Shortest path.** Jev finished every one of its 40 runs in the fewest possible requests.
-- **Swapping only the check.** With Jev on the yes-or-no file check alone, the first task’s cost fell 1.8%. On one later task it rose.
+- **Handing over only the file question.** With Jev answering only the yes-or-no file question, the first task’s cost fell 1.8%. On one later task it rose.
 - **Claude Haiku.** On the first task, cost rose 734% and time rose 592%. All 10 of its runs hit the 80-request cap.
 - **Luna.** On the first task, cost rose 3.7% and time 53.6%. On the later tasks, Luna cut cost by about a third but slowed every run.
 - **Claude Sonnet.** On the later tasks, cost rose 11.2%, 42.2% and 39.7%.
