@@ -110,6 +110,8 @@ Sol and Jev each picked an acceptable move every time. Jev’s choices cost 98% 
 
 **Customers.** In the retail test, Jev picked an acceptable move as often as Sol. It also answered faster.
 
+**Revenue.** In my view, a cheaper agent can take on work that did not pay before. The authors name customer-service queues as a next use. The study did not measure revenue.
+
 **Risk.** With an LLM deciding, every step has an unknown risk. Claude Haiku kept going until the cap stopped it. With the coupling, Jev gives each choice a percentage. This study did not test whether those percentages were right.
 
 ### Decision models in other industries
