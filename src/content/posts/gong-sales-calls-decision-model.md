@@ -39,7 +39,7 @@ Gong records sales calls for its customers. Then its software asks questions abo
 
 Did the customer mention a competitor? Where did the rep handle a price objection? Is a sign-off step still ahead?
 
-Today an LLM answers each of those questions as a separate job. It reads the whole call again every time. Its yes or no comes with no number for how sure it is.
+Today an LLM answers each of those questions as a separate job. It reads the whole call again every time. Its yes or no comes with no number for how sure it is. Asked for one, Gong says, it writes a number nobody measured.
 
 Stop using LLMs alone. An LLM that answers without a number leaves every answer with an unknown risk. It also rereads the call for every question.
 
@@ -51,7 +51,7 @@ Gong calls its decision model GongCue. On real questions, Gong’s LLM found the
 
 ## How it worked
 
-A decision model is an AI that only makes choices. It reads a text and a question. It returns a percentage for each possible answer. It never writes.
+A decision model is an AI that only makes choices. It reads a text and a question. It returns a percentage for each possible answer. It decides what happens next.
 
 **The decision model’s job.** Gong built its own, called GongCue. It reads a call once and then answers every question about it. For a question about a moment, it also marks the lines where that moment happens.
 
@@ -186,9 +186,9 @@ My worked example runs this on made-up call notes, with a different bar for each
 - **Finding calls.** On 248 examples, accuracy rose from 79% to 91%. Gong gives a likely gain of 5.6 to 17.7 points.
 - **Choosing a tool.** On 101 examples, accuracy rose from 88% to 97%.
 - **Spotting a moment.** On 150 examples, accuracy rose from 69% to 79%.
-- **Search.** On 16 queries, relevant results in the top 10 rose from 6.4 to 8.5. The search team’s own test used labels from GPT-5. Gong counts it as a clear win but shows no margin of error for it.
+- **Search.** On 16 queries, relevant results in the top 10 rose from 6.4 to 8.5. The search team’s own test used labels from GPT-5. Gong counts it as a clear win but shows no margin of error for it. The search test was separate from the 702 questions.
 - **Smaller results.** Risks and objections went from 82% to 90% on 39 examples. Call scores went from 54% to 59% on 117. Email tags went from 91% to 96% on 23. Meeting prep tied at 81% on 21. Gong calls these too small to be sure.
-- **Tagging.** On 1,783 production pairs of call and tag, GongCue scored 0.890 and today’s tag tools 0.769, on a scale where 1 is perfect.
+- **Tagging.** On 1,783 production pairs of call and tag, from 1,073 companies, GongCue scored 0.890 and today’s tag tools 0.769, on a scale where 1 is perfect.
 - **Speed.** With 41 questions about one call, each question took 128 milliseconds after the call was read. Reading the call again for each question took 1,373 milliseconds per question. Both ran on one graphics chip.
 - **The thinking LLM.** On a separate comparison set, a leading LLM with thinking on tagged at 0.876 and beat GongCue. It took about three seconds per answer.
 - **Hosted decision models.** Jev tagged at 0.827 against GongCue’s 0.753 to 0.781 on a slightly different set. Microsoft’s Decision-1 preview was less accurate on held-out calls.
