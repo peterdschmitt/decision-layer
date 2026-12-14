@@ -16,7 +16,7 @@ stats:
   - value: "4 of 8"
     label: "tasks where Gong says its decision model clearly won"
   - value: "0.13 sec"
-    label: "per question, once the call has been read"
+    label: "per extra question about a call it has already read"
 statsNote: "All numbers come from Gong’s own test, published Dec. 4, 2026. Other AI models, not people, made the answer key. Gong has not yet put the decision model into production."
 snapshot:
   - label: "Why it matters"
@@ -47,7 +47,7 @@ However, when coupled with a decision model, the LLM stops answering the small q
 
 Guy Netser Eyal, of Gong’s AI research team, published the test on Dec. 4.
 
-On real questions, Gong’s LLM found the right calls 79% of the time. GongCue found them 91% of the time.
+Gong calls its decision model GongCue. On real questions, Gong’s LLM found the right calls 79% of the time. GongCue found them 91% of the time.
 
 ## How it worked
 
@@ -63,11 +63,11 @@ Take a summary of customer pain points. GongCue first finds the calls that menti
 
 A strict bar suits features where a false alarm is costly. A loose bar suits features where a miss is costly.
 
-**What Gong claims about the percentages.** Gong says the percentages are honest. When GongCue says 80%, it is right about that often. An LLM’s plain yes or no gives no such number.
+**What Gong claims about the percentages.** Gong says the percentages are honest. When GongCue says it is 80% sure, it is right about that share of the time. An LLM’s plain yes or no gives no such number.
 
 ## How Gong tested it
 
-Gong did not grade its own decision model against the labels it trained on. Stronger AI models that GongCue never learned from wrote a fresh answer key.
+Gong did not grade GongCue on its own training answers. A fresh answer key came from stronger AI models. GongCue never learned from those models.
 
 Part of the test used real questions from Gong’s product. That part held 702 questions. For each one, Gong also had the answer its current LLM gave.
 
@@ -93,7 +93,7 @@ On the other four tasks, the test could not tell the two apart. They were flaggi
 
 **Rating scales.** On questions that ask for a score, it was right only about two thirds of the time. The AI models that wrote its training answers did little better.
 
-**Outside those eight, one task still favors the LLM.** On choosing how to search, Gong’s current setup is still slightly ahead.
+**One extra task still favors today’s system.** Gong’s current system picks how to search slightly better.
 
 **A thinking LLM tagged better in one comparison.** A leading LLM with its slower “thinking” mode on beat GongCue at tagging on a separate test set. But each answer took about three seconds.
 
@@ -105,7 +105,7 @@ On the other four tasks, the test could not tell the two apart. They were flaggi
 
 **How it was trained.** Gong collected the questions its products already ask. It wrote variations of each, for about 210,000 examples. Three large LLMs answered them, and GongCue learned to match their votes.
 
-**Disagreement counts.** When two of three LLMs said yes, GongCue learned that the case was unclear. That is how its percentages carry doubt.
+**Disagreement counts.** Sometimes the three LLMs split two to one. GongCue learned to treat those cases as unclear. That is how its percentages carry doubt.
 
 **Cost of a new task.** Gong trained on four small graphics chips. Adding a new kind of question takes less than a week.
 
@@ -138,7 +138,9 @@ On the other four tasks, the test could not tell the two apart. They were flaggi
 
 **Is it live?** Not yet. Gong says it is moving GongCue into production.
 
-**Do I need to train my own?** Not always. Gong trained its own because its questions are its own. An off-the-shelf decision model of the same size scored about 11 points below GongCue on average.
+**Do I need to train my own?** Not always. Gong trained its own because its questions are unusual.
+
+An off-the-shelf decision model of the same size did worse on Gong’s questions. Its accuracy was about 11 points lower on average.
 
 **Why not a hosted decision model?** Gong compared two. TypeSafe’s Jev tagged calls better, on a slightly different test. But it rereads the whole call for every question, and Gong says it costs more.
 
