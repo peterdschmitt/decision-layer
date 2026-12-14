@@ -14,7 +14,7 @@ stats:
   - value: "79%"
     label: "the same task, done by Gong’s current LLM"
   - value: "4 of 8"
-    label: "product tasks where the decision model clearly won"
+    label: "tasks where Gong says its decision model clearly won"
   - value: "0.13 sec"
     label: "per question, once the call has been read"
 statsNote: "All numbers come from Gong’s own test, published Dec. 4, 2026. Other AI models, not people, made the answer key. Gong has not yet put the decision model into production."
@@ -43,7 +43,7 @@ Today an LLM answers each of those questions as a separate job. It reads the who
 
 Stop using LLMs alone. An LLM that answers without a number leaves every answer with an unknown risk. It also rereads the call for every question.
 
-However, when coupled with a decision model, the LLM stops answering the small questions. The decision model answers each one with a percentage. The LLM writes only from the calls and lines that the decision model picks.
+However, when coupled with a decision model, the LLM stops answering the small questions. The decision model answers each one with a percentage. The decision model decides what the LLM sees, and the LLM still does the writing.
 
 Guy Netser Eyal, of Gong’s AI research team, published the test on Dec. 4.
 
@@ -55,11 +55,11 @@ A decision model is an AI that only makes choices. It reads a text and a questio
 
 **The decision model’s job.** Gong built its own, called GongCue. It reads a call once and then answers every question about it. For a question about a moment, it also marks the lines where that moment happens.
 
-**The LLM’s job.** The LLM still writes summaries, answers and plans. But it works from what GongCue picks.
+**The LLM’s job.** The LLM still writes summaries, answers and plans. In Gong’s design, it works from what GongCue picks.
 
 Take a summary of customer pain points. GongCue first finds the calls that mention one. The LLM then gets only those calls and those lines.
 
-**The bar.** A bar is the percentage a decision model must reach before its answer stands. Gong lets each feature set its own.
+**The bar.** A bar is the percentage a decision model must reach before its answer stands. Each feature can set its own.
 
 A strict bar suits features where a false alarm is costly. A loose bar suits features where a miss is costly.
 
@@ -81,9 +81,9 @@ So the comparison is direct. The same questions went to the LLM and to the decis
 
 **Spotting whether a moment happens in a call.** The LLM was right 69% of the time. GongCue was right 79% of the time.
 
-**Ranking search results.** In the top 10 results, the LLM’s setup returned about six useful ones. GongCue returned between eight and nine.
+**Ranking search results.** GongCue’s top results held about a third more useful ones than the setup Gong uses today.
 
-On the other four tasks, GongCue tied or edged ahead. They were flagging risks, scoring calls, tagging emails and preparing for meetings. Gong says those tests were too small to be sure.
+On the other four tasks, the test could not tell the two apart. They were flagging risks, scoring calls, tagging emails and preparing for meetings.
 
 **Tagging calls across customers.** Gong also scored tags on real calls from more than a thousand companies. GongCue clearly beat the tag tools in use today.
 
@@ -93,7 +93,7 @@ On the other four tasks, GongCue tied or edged ahead. They were flagging risks, 
 
 **Rating scales.** On questions that ask for a score, it was right only about two thirds of the time. The AI models that wrote its training answers did little better.
 
-**A ninth task still favors the LLM.** On choosing how to search, Gong’s current setup is still slightly ahead.
+**Outside those eight, one task still favors the LLM.** On choosing how to search, Gong’s current setup is still slightly ahead.
 
 **A thinking LLM tagged better in one comparison.** A leading LLM with its slower “thinking” mode on beat GongCue at tagging on a separate test set. But each answer took about three seconds.
 
@@ -118,9 +118,9 @@ On the other four tasks, GongCue tied or edged ahead. They were flagging risks, 
 
 ## What it means for you
 
-**Money.** Gong runs GongCue on its own chips. It estimates the cost at a small fraction of what its LLM charges. If an LLM vendor raises prices, the small questions are not affected. The LLM still writes and still handles long calls.
+**Money.** GongCue runs on Gong’s own chips. Gong estimates the cost at a small fraction of what its LLM charges. Once it is live, an LLM vendor’s price rise would not touch the small questions. The LLM still writes and still handles long calls.
 
-**Customers.** A sales manager who asks a question gets the right calls more often. GongCue also marks the lines, so the manager can jump to the moment.
+**Customers.** A sales manager who asks a question would get the right calls more often. GongCue also marks the lines, so the manager can jump to the moment.
 
 **Revenue.** In my view, cheaper answers let a product ask more questions of every call. Gong says each extra question adds little cost. It did not measure revenue.
 
@@ -140,7 +140,7 @@ On the other four tasks, GongCue tied or edged ahead. They were flagging risks, 
 
 **Do I need to train my own?** Not always. Gong trained its own because its questions are its own. An off-the-shelf decision model of the same size scored about 11 points below GongCue on average.
 
-**Why not a hosted decision model?** Gong compared one, TypeSafe’s Jev. Jev tagged calls slightly better. But it rereads the whole call for every question, and Gong says it costs more.
+**Why not a hosted decision model?** Gong compared two. TypeSafe’s Jev tagged calls better, on a slightly different test. But it rereads the whole call for every question, and Gong says it costs more.
 
 ### How to make the change in your own process
 
@@ -184,7 +184,7 @@ My worked example runs this on made-up call notes, with a different bar for each
 - **Finding calls.** On 248 examples, accuracy rose from 79% to 91%. Gong gives a likely gain of 5.6 to 17.7 points.
 - **Choosing a tool.** On 101 examples, accuracy rose from 88% to 97%.
 - **Spotting a moment.** On 150 examples, accuracy rose from 69% to 79%.
-- **Search.** On 16 queries, relevant results in the top 10 rose from 6.4 to 8.5. The search team’s own test used labels from GPT-5.
+- **Search.** On 16 queries, relevant results in the top 10 rose from 6.4 to 8.5. The search team’s own test used labels from GPT-5. Gong counts it as a clear win but shows no margin of error for it.
 - **Smaller results.** Risks and objections went from 82% to 90% on 39 examples. Call scores went from 54% to 59% on 117. Email tags went from 91% to 96% on 23. Meeting prep tied at 81% on 21. Gong calls these too small to be sure.
 - **Tagging.** On 1,783 production pairs of call and tag, GongCue scored 0.890 and today’s tag tools 0.769, on a scale where 1 is perfect.
 - **Speed.** With 41 questions about one call, each question took 128 milliseconds after the call was read. Reading the call again for each question took 1,373 milliseconds per question. Both ran on one graphics chip.
@@ -205,6 +205,6 @@ My worked example runs this on made-up call notes, with a different bar for each
 
 ## One next step
 
-Gong moved the small questions about each sales call to a decision model. On real questions, it clearly beat the LLM on four tasks. Each extra question took about a tenth of the time of rereading the call. The LLM kept the writing, from the lines the decision model picked.
+Gong tested moving the small questions about each sales call to a decision model. On real questions, it beat the LLM on half the tasks. Each answer took about an eighth of a second. In Gong’s design, the LLM keeps the writing, from the lines the decision model picks.
 
 My worked example shows how to set a bar for each feature and pass only those lines to an LLM. Subscribe below for access.
