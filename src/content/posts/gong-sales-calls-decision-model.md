@@ -16,7 +16,7 @@ stats:
   - value: "4 of 8"
     label: "tasks where Gong says its decision model clearly won"
   - value: "0.13 sec"
-    label: "per extra question about a call it has already read"
+    label: "per extra question, once the decision model reads a call"
 statsNote: "All numbers come from Gong’s own test, published Dec. 4, 2026. Other AI models, not people, made the answer key. Gong has not yet put the decision model into production."
 snapshot:
   - label: "Why it matters"
@@ -63,11 +63,11 @@ Take a summary of customer pain points. GongCue first finds the calls that menti
 
 A strict bar suits features where a false alarm is costly. A loose bar suits features where a miss is costly.
 
-**What Gong claims about the percentages.** Gong says the percentages are honest. When GongCue says it is 80% sure, it is right about that share of the time. An LLM’s plain yes or no gives no such number.
+**What Gong claims about the percentages.** Gong says the percentages are honest. When GongCue says it is 80% sure, it is right about that often. An LLM’s plain yes or no gives no such number.
 
 ## How Gong tested it
 
-Gong did not grade GongCue on its own training answers. A fresh answer key came from stronger AI models. GongCue never learned from those models.
+Three LLMs wrote the answers GongCue learned from. Different, stronger AI models wrote the test answers. No person checked the test answers.
 
 Part of the test used real questions from Gong’s product. That part held 702 questions. For each one, Gong also had the answer its current LLM gave.
 
@@ -81,7 +81,7 @@ So the comparison is direct. The same questions went to the LLM and to the decis
 
 **Spotting whether a moment happens in a call.** The LLM was right 69% of the time. GongCue was right 79% of the time.
 
-**Ranking search results.** GongCue’s top results held about a third more useful ones than the setup Gong uses today.
+**Ranking search results.** GongCue’s top search results held about a third more good matches than Gong’s current search.
 
 On the other four tasks, the test could not tell the two apart. They were flagging risks, scoring calls, tagging emails and preparing for meetings.
 
@@ -93,7 +93,7 @@ On the other four tasks, the test could not tell the two apart. They were flaggi
 
 **Rating scales.** On questions that ask for a score, it was right only about two thirds of the time. The AI models that wrote its training answers did little better.
 
-**One extra task still favors today’s system.** Gong’s current system picks how to search slightly better.
+**Today’s system still wins one more task.** It is slightly better at choosing a search method.
 
 **A thinking LLM tagged better in one comparison.** A leading LLM with its slower “thinking” mode on beat GongCue at tagging on a separate test set. But each answer took about three seconds.
 
@@ -101,7 +101,7 @@ On the other four tasks, the test could not tell the two apart. They were flaggi
 
 ## Under the hood
 
-**What the model is.** GongCue starts from Qwen, an open model from Alibaba, with 9 billion parameters. Gong left that model as it was. It trained a small add-on, about half a percent of the model’s size.
+**What GongCue is.** GongCue starts from Qwen, an open model from Alibaba, with 9 billion parameters. Gong left that model as it was. It trained a small add-on, about half a percent of the model’s size.
 
 **How it was trained.** Gong collected the questions its products already ask. It wrote variations of each, for about 210,000 examples. Three large LLMs answered them, and GongCue learned to match their votes.
 
@@ -138,11 +138,11 @@ On the other four tasks, the test could not tell the two apart. They were flaggi
 
 **Is it live?** Not yet. Gong says it is moving GongCue into production.
 
-**Do I need to train my own?** Not always. Gong trained its own because its questions are unusual.
+**Do I need to train my own?** Not always. Gong trained its own on the questions its products already ask.
 
 An off-the-shelf decision model of the same size did worse on Gong’s questions. Its accuracy was about 11 points lower on average.
 
-**Why not a hosted decision model?** Gong compared two. TypeSafe’s Jev tagged calls better, on a slightly different test. But it rereads the whole call for every question, and Gong says it costs more.
+**Why not rent a decision model from a vendor?** Gong compared two. TypeSafe’s Jev tagged calls better, on a slightly different test. But it rereads the whole call for every question, and Gong says it costs more.
 
 ### How to make the change in your own process
 
@@ -178,7 +178,7 @@ My worked example runs this on made-up call notes, with a different bar for each
 ## The fine print
 
 - **The source.** Everything comes from Gong’s blog post by Guy Netser Eyal of Gong NLP & AI Research, published Dec. 4, 2026. It cites an internal report dated Oct. 22. I read the full post.
-- **Status.** It is a company test. Gong says it is moving the model into production. It is not yet live.
+- **Status.** It is a company test. Gong says it is moving GongCue into production. It is not yet live.
 - **The models.** GongCue is built on Qwen3.5-9B, an open model, with a small trained add-on and three output parts. The comparison is with “the hosted LLM Gong uses today,” which Gong does not name.
 - **Training.** The add-on is about 0.5% of the model’s size. Training ran on four NVIDIA A10G chips. A new task takes Gong under a week.
 - **The answer key.** Claude Opus 5.5 and two runs of OpenAI’s GPT-6.1 Sol relabeled 2,616 test examples by majority vote. No person checked them.
@@ -207,6 +207,6 @@ My worked example runs this on made-up call notes, with a different bar for each
 
 ## One next step
 
-Gong tested moving the small questions about each sales call to a decision model. On real questions, it beat the LLM on half the tasks. Each answer took about an eighth of a second. In Gong’s design, the LLM keeps the writing, from the lines the decision model picks.
+Gong tested moving the small questions about each sales call to a decision model. On Gong’s tests, it clearly beat today’s setup on four tasks. Each answer took about an eighth of a second. In Gong’s design, the LLM keeps the writing, from the lines the decision model picks.
 
 My worked example shows how to set a bar for each feature and pass only those lines to an LLM. Subscribe below for access.
