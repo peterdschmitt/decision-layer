@@ -155,12 +155,13 @@ Here is the pattern as code. The decision model returns a percentage for each su
 
 ```python
 def match_supplier(receipt, suppliers, decide, reason, bar=0.80, lead=0.15):
-    chances = decide(receipt["name"], suppliers + ["no match"])  # the decision model: a percentage per option
+    options = suppliers + ["no match"]
+    chances = decide(receipt["name"], options)  # the decision model: a percentage per option
     ranked = sorted(chances.items(), key=lambda kv: kv[1], reverse=True)
     (best, top), (_, second) = ranked[0], ranked[1]
-    if top >= bar and top - second >= lead:
+    if top >= bar and round(top - second, 4) >= lead:
         return best, "straight through"
-    return reason(receipt["document"], suppliers), "reasoning LLM"  # reads the source document
+    return reason(receipt["document"], options), "reasoning LLM"  # reads the source document
 
 def gate_report(results):  # results: list of (route, was_right)
     through = [right for route, right in results if route == "straight through"]
