@@ -1,6 +1,6 @@
 ---
 title: "Everyday AI’s new decision model was more accurate, and let four times as many mistakes through"
-dek: "Stop using LLMs alone. Everyday AI matches receipts to suppliers with a decision model and a slower check, such as a reasoning LLM. Its own, more accurate decision model let more mistakes through."
+dek: "Everyday AI built its own decision model to match receipts to suppliers. It was right more often than Jev, the decision model it already used. It also let four times as many mistakes through."
 kind: Reality check
 readMinutes: 8
 author: Peter Schmitt
@@ -14,10 +14,10 @@ stats:
   - value: "89%"
     label: "first picks right, the hosted decision model Jev"
   - value: "4x"
-    label: "as many wrong matches let through by Everyday’s decision model"
+    label: "as many wrong matches let through, Everyday’s model vs Jev"
   - value: "0.4%"
     label: "wrong matches let through by Jev"
-statsNote: "All numbers come from Everyday AI’s own supplier-matching test, published Dec. 10, 2026. First picks were counted before any rules. Wrong matches were counted under its production rules. Everyday did not say how many receipts it tested."
+statsNote: "All numbers come from Everyday AI’s own supplier-matching test, published Dec. 10, 2026. First picks were counted before any rules. Wrong matches were counted under its production rules. Everyday did not say how many requests it tested, so the gap has no margin of error."
 snapshot:
   - label: "Why it matters"
     text: "A decision model’s accuracy score does not tell you how many mistakes slip straight through."
@@ -38,17 +38,19 @@ sources:
     grade: Independent reporting
 ---
 
-A receipt arrives from “Maple Paper Co.” The supplier list has “Maple Paper Company” and “Maple Packaging.” Everyday AI builds software that decides which one it is.
+Take Everyday AI’s own example, a receipt from “Maple Paper Co.” The supplier list has “Maple Paper Company” and “Maple Packaging.” Everyday builds software that decides which one it is.
 
-Everyday trained a decision model of its own for this job. It got 96% of its first picks right. It also let four times as many wrong matches straight through as the decision model it already used.
+It uses a decision model, an AI that only picks from a list. Everyday trained a decision model of its own for this job, and it got 96% of its first picks right. It also let four times as many wrong matches straight through as the decision model it already used.
 
-Tom Edwards of Everyday published the test on Dec. 10. His lesson for leaders is plain. Judge a decision model by what gets past your bar, not by how often it is right.
+Tom Edwards of Everyday published the test on Dec. 10. The lesson I take from it is plain. Judge a decision model by what gets past your bar, not by how often it is right.
 
 Stop using LLMs alone. An LLM asked to match a supplier gives an answer with no number for how sure it is. Every match carries an unknown risk.
 
-However, when coupled with a decision model, each match comes with a percentage for how sure the decision model is. A bar is the percentage a match must reach to go straight through. Matches below it go to a slower check. Everyday names a heavier reasoning LLM that reads the source document, or a person.
+However, when an LLM is coupled with a decision model, every match comes with a percentage. It says how sure the decision model is. A bar is the percentage a match must reach to go straight through.
 
-That is how Everyday runs today. Here is how a more accurate decision model let more mistakes through.
+Matches below the bar go to a slower check. Everyday says that check can be a heavier reasoning LLM that reads the source document. It can also be a person.
+
+That is the setup Everyday describes.
 
 ## How it works at Everyday
 
@@ -68,7 +70,7 @@ So the decision model decides what happens next. The slower check spends its tim
 
 Jev charges for every call. Everyday wanted to cut that bill.
 
-So it took an open decision model called Kev. It trained its own version on supplier matching, in a few hours of rented computer time.
+So it took an open decision model called Kev. It trained its own version on supplier matching. That took a couple of hours of rented computer time.
 
 Then Everyday tested three decision models on the same supplier requests. They were Jev, Kev before training and Everyday’s trained version. First, it counted how often each one’s top pick was right.
 
@@ -80,17 +82,17 @@ Kev before training scored lower still. On that count alone, switching looked ea
 
 Everyday then ran the same requests through its real production rules. This time it counted wrong matches that cleared the bar and went straight through.
 
-Jev wrongly let through 0.4% of all requests. Everyday’s decision model wrongly let through 1.6% of all requests.
+With Jev, 0.4% of all requests became wrong matches that went straight through. With Everyday’s decision model, 1.6% did.
 
 That is four times as many mistakes going straight into the books.
 
 **Why it happened.** Everyday’s decision model made fewer mistakes. But when it was wrong, it was sure of itself.
 
-By my math, about 40% of its wrong picks cleared the bar. For Jev, it was under 4%.
+By my math, Everyday’s decision model waved through about two in five of its mistakes. Jev waved through fewer than one in 25.
 
 Everyday shows how this happens with a made-up example. The bar is 80%, and both decision models favor the wrong supplier.
 
-Jev gives the wrong supplier only 55%. That is below the bar, so the case goes to the slower check, which finds the right supplier.
+Jev gives the wrong supplier only 55%. That is below the bar. The case goes to the slower check, and the slower check finds the right supplier.
 
 Everyday’s decision model gives the wrong supplier 92%. It clears the bar and goes straight through.
 
@@ -106,9 +108,9 @@ Everyday’s decision model gives the wrong supplier 92%. It clears the bar and 
 
 **Money.** A wrong supplier match means a wrong payment or a wrong record. In my view, a decision model chosen to save money can cost more than it saves if it lets more of them through.
 
-**Customers.** The companies Everyday serves see only what goes through. To them, a confident mistake looks the same as a right answer.
+**Customers.** The companies Everyday serves see only what goes through. In my view, a confident mistake looks to them just like a right answer.
 
-**Revenue.** Every match that clears the bar is work done with no one touching it. That is full automation with confidence. Everyday counts these as useful matches.
+**Workload.** Every right match that clears the bar is work done with no one touching it. Everyday counts these as useful matches. Full automation with confidence needs percentages you can trust.
 
 **Risk.** An accuracy score does not tell you what slips past the bar. Only a test behind your real bar does.
 
@@ -124,7 +126,7 @@ A timid decision model sends almost everything to the slower check, which adds t
 
 ### Decision models in other industries
 
-- **Hiring.** The recruiting company Jack & Jill had a decision model make the first score on every candidate. An LLM read only the shortlist, and screening costs fell 88%. [How Jack & Jill did it](/blog/jack-and-jill-coupled-llm-decision-model/).
+- **Hiring.** The recruiting company Jack & Jill had a decision model make the first score on every candidate. An LLM read only the shortlist. Screening costs fell 88%. [How Jack & Jill did it](/blog/jack-and-jill-coupled-llm-decision-model/).
 - **Security.** Harness had a decision model decide which software connections send data to AI. An LLM wrote explanations only where needed. [How Harness did it](/blog/harness-ai-api-inventory-decision-model/).
 - **Insurance.** A decision model could match each claim line to a policy clause. Unsure lines would go to an LLM that reads the full policy. This is my suggestion, not something Everyday tested.
 
@@ -132,7 +134,7 @@ A timid decision model sends almost everything to the slower check, which adds t
 
 **Can a more accurate decision model be the safer pick?** Only if its percentages can be trusted. Everyday’s own decision model was right more often and still let more mistakes through.
 
-**Why not just raise the bar for the new model?** A higher bar would stop more mistakes. It would also send more cases to the slower check. Everyday did not report what a higher bar would have done.
+**Why not just raise the bar for Everyday’s decision model?** A higher bar would stop more mistakes. It would also send more cases to the slower check. Everyday did not report what a higher bar would have done.
 
 **Does this mean Jev is the best decision model?** No. On an independent ranking that Everyday cites, several decision models rank above Jev. Everyday’s advice is to keep the decision model easy to swap.
 
@@ -172,14 +174,14 @@ My worked example runs two made-up decision models through the same bar. One is 
 
 - **The source.** Everything about the test comes from Everyday AI’s “Field Notes” post by Tom Edwards, published Dec. 10, 2026. It was shared on Hacker News on Dec. 14. I read the full post.
 - **Status.** Jev runs in Everyday’s production workflows. The comparison is a company test run under Everyday’s production rules.
-- **The models.** Jev 1.14 from TypeSafe. Kev-4B, an open decision model by Jared Palmer, built on Alibaba’s Qwen 3.5. Everyday trained Kev-4B on supplier matching using rented chips on Modal.
+- **The models.** Jev 1.14 from TypeSafe. Kev-4B, an open decision model by Jared Palmer, built on Alibaba’s Qwen 3.5. Everyday trained Kev-4B on supplier matching in a couple of hours on rented chips from Modal.
 - **First picks.** Jev 89%, Kev-4B before training 74%, Everyday’s trained version 96%. These count right top picks before any rules.
 - **Wrong matches let through.** Under the production rules: Jev 0.4%, Everyday’s version 1.6%, Kev-4B before training 4.2%, each as a share of all supplier requests.
 - **The rules.** Everyday’s made-up example uses an 80% bar and a minimum gap of 15 points. It does not say these are its exact production settings.
 - **The slower check.** Everyday says unsure picks go to a slower check, “such as a heavier reasoning LLM reading the source document or a human reviewer.” It does not say which one supplier matching uses, or how often.
 - **The fix it tried.** Everyday trained with Brier loss, which punishes confident mistakes. It says it still could not match Jev.
 - **What is not reported.** The number of requests tested, the cost of each setup, how often the slower check was called, and margins of error.
-- **My math.** Wrong first picks were 11% for Jev and 4% for Everyday’s decision model. Comparing them with the wrong matches let through gives the 40% and under-4% shares. This assumes both figures count the same requests, which Everyday implies but does not state.
+- **My math.** Wrong first picks were 11% for Jev and 4% for Everyday’s decision model. Dividing the wrong matches let through by those gives about 40% for Everyday’s decision model and about 3.6% for Jev. This assumes both figures count the same requests, which Everyday implies but does not state.
 - **The ranking.** Everyday cites the Artificial Analysis Decision Index v2.1, which compares 28 decision models on accuracy, honesty of percentages and price. Several models rank above Jev 1.14 there. That ranking is not Everyday’s data.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts. The insurance idea is mine.
 - **Independence.** Decision Layer, this blog, is not affiliated with Everyday AI, TypeSafe, Alibaba, Modal, Artificial Analysis, Jack & Jill or Harness.
