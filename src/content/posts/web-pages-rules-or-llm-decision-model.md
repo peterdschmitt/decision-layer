@@ -17,14 +17,14 @@ stats:
     label: "of pages the LLM had to read"
   - value: "59%"
     label: "lower cost than the LLM reading every page"
-statsNote: "All numbers come from one independent test on 8,000 web pages with a public answer key, published Nov. 10, 2026. Fixed rules alone scored 61. It is a research test, not a company in production."
+statsNote: "All numbers come from one independent test on 8,000 web pages with a public answer key, published Nov. 10, 2026. Fixed rules alone scored 61."
 snapshot:
   - label: "Why it matters"
-    text: "Many teams now have an LLM read every web page they collect data from. It is slow, costly and sometimes makes values up."
+    text: "Many teams now have an LLM read every web page they collect data from. It costs money on every page and sometimes makes values up."
   - label: "What changed"
     text: "Cheap fixed rules read every page first. A decision model decided which results to keep and which pages to send to the LLM."
   - label: "Why an LLM alone falls short"
-    text: "The LLM alone scored 56, against 71 coupled. On pages the rules handled well, it rewrote right values or invented new ones."
+    text: "The LLM alone did no better than cheap rules, and well below the coupled setup. On pages the rules handled well, it sometimes rewrote right values or invented new ones."
   - label: "What to do"
     text: "Let cheap tools do the easy pages. Let a decision model decide which pages need an LLM."
   - label: "What we haven’t checked"
@@ -33,28 +33,25 @@ sources:
   - title: "Shah, Mishra and Shah: Scraping with Jev, hybrid web extraction with structured decisions (arXiv, Nov. 10, 2026)"
     url: https://arxiv.org/abs/2612.23053
     grade: Independent reporting
-  - title: "jevscrape code (public GitHub repository by the authors)"
-    url: https://github.com/Helephants/jevscrape
-    grade: Independent reporting
 ---
 
 A used-car site lists thousands of cars. A company that tracks car prices needs the make, the model and the price from every page.
 
-Many companies now hand each page to an LLM and ask it to pull out those details. The LLM reads the whole page every time. Sometimes it returns a value that is not on the page at all.
+A common way to do this today is to hand each page to an LLM and ask it for those details. The LLM reads the whole page every time. Sometimes it returns a value that is not on the page at all.
 
-Three independent researchers tested a different way. They posted their results online on Nov. 10.
+Three independent researchers tested a different way this fall. Their setup scored 71 out of 100. The LLM reading every page scored 56.
 
 Stop using LLMs alone. An LLM that reads every page costs money on every page. Each value it returns carries an unknown risk.
 
 However, when coupled with a decision model, the LLM reads only the pages that need it. Cheap fixed rules read every page first. The decision model decides which results to keep and which pages go to the LLM.
 
-In their test, the coupled setup got more right than the LLM alone. It also cost 59% less than having the LLM read every page.
+In their test, the coupled setup also cost 59% less than having the LLM read every page.
 
 ## How it worked
 
 The researchers are Harshee Jignesh Shah, Vaibhav Mishra and Jiya Jignesh Shah. They used a public set of web pages with a known right answer for every detail.
 
-**The rules’ job.** For each website, they wrote a small set of fixed rules from five sample pages. A rule says, in effect, “the price is always in this spot on this site.”
+**The rules’ job.** For each website, a program built a small set of fixed rules from five sample pages with the answers marked. A rule says, in effect, “the price is always in this spot on this site.”
 
 Rules are nearly free to run. They cannot make up a value, but they break when a page looks different.
 
@@ -72,7 +69,7 @@ Jev looked at what the rules pulled from each page. It gave each result one of t
 
 ## How they tested it
 
-The test used 8,000 pages the rules had never seen. They came from 80 websites in eight categories, including used cars, books, cameras and job ads.
+The test used 8,000 pages the rules had never seen. They came from 80 websites, including used-car, book, camera and job sites.
 
 The researchers ran three setups on the same pages. Rules alone. The LLM alone on every page. And the rules, the decision model and the LLM together.
 
@@ -82,7 +79,7 @@ Each setup got a score out of 100. The score drops for every detail it missed an
 
 **The coupled setup won.** It scored 71. The rules alone scored 61.
 
-**The LLM alone scored 56.** Its gap to the rules alone could be chance.
+**The LLM alone scored 56.** That was no better than the rules alone.
 
 The coupled setup beat each of the other two. The researchers’ statistical check says both of those wins are real, not chance.
 
@@ -120,17 +117,11 @@ So each tool was right for some pages and wrong for others. The decision model�
 
 ### The hard questions
 
-**Was the test fair to the LLM?** Not fully. The rules got five sample pages per site. The LLM got none, and it was a small, cheap model.
+**Would a stronger LLM close the gap?** Maybe. The rules got five sample pages per site. The LLM got none, and it was a small, cheap model.
 
-The researchers say testing a larger LLM with examples is future work.
+The researchers expect a larger LLM given examples would score higher. They still expect the coupled setup to win, by less.
 
-**Is anyone running this?** Not that I know of. It is a research test. The authors released their code, but the public version leaves out the LLM step.
-
-**Is the decision model always right?** No. It rated about one page in three as degraded, and many of those were only partly wrong. It also sometimes gave no rating, and those pages went back to the rules.
-
-**Was it fast?** Not always. The rules take a few thousandths of a second.
-
-The decision model sometimes took many seconds to answer. That happened when its provider limited how fast requests went through.
+**Is the decision model always right?** No. Pages it rated healthy scored higher than pages it rated degraded, in every category. But some degraded pages went to the LLM when the rules had already got details right.
 
 ### How to make the change in your own process
 
@@ -159,22 +150,23 @@ def llm_share(results):
     return sum(1 for _, path in results if path == "llm") / len(results)
 ```
 
-My worked example runs this on made-up product pages, with a rule that breaks when a site changes its layout. It shows which pages reach the LLM and what that does to the bill. [Subscribe for access](/subscribe/). The authors’ own code is public at [github.com/Helephants/jevscrape](https://github.com/Helephants/jevscrape), labelled as their work, without the LLM step.
+My worked example runs this on made-up product pages, with a rule that breaks when a site changes its layout. It shows which pages reach the LLM and what that does to the bill. [Subscribe for access](/subscribe/). The authors’ own code is public at [github.com/Helephants/jevscrape](https://github.com/Helephants/jevscrape), labelled as their work. Its readme describes the rules and the decision model.
 
 ## The fine print
 
 - **The source.** The paper “Scraping with Jev” by Harshee Jignesh Shah, Vaibhav Mishra and Jiya Jignesh Shah, independent researchers, posted to arXiv on Nov. 10, 2026, and listed Dec. 16. I read the full paper.
 - **Status.** A research test on a public set of pages called SWDE. Not a company in production.
 - **The models.** Jev from TypeSafe as the decision model. OpenAI’s gpt-4o-mini, version 2024-07-18, as the LLM, with no examples. Both were billed through the same gateway.
-- **The data.** 8,000 held-out pages, 100 from each of 80 sites in eight categories: cars, books, cameras, jobs, movies, basketball players, restaurants and universities. The rules learned from five pages per site.
+- **The data.** 8,000 held-out pages, 100 from each of 80 sites in eight categories: cars, books, cameras, jobs, movies, basketball players, restaurants and universities. A program built the rules from five pages per site with the answers marked.
 - **The score.** The paper’s measure is F1, from 0 to 1. I show it out of 100. Coupled 0.710, rules alone 0.608, LLM alone 0.556.
 - **The statistics.** A bootstrap over sites and pages put the coupled setup’s gain over the rules at 3.9 to 16.9 points, and over the LLM at 10.6 to 20.3 points. The gap between rules alone and the LLM alone was not significant.
 - **The split.** 4,833 pages rated healthy and 153 with no rating kept the rules’ answer. 2,699 degraded and 315 broken pages went to the LLM.
 - **By rating.** Healthy: rules 0.818, LLM 0.565. Degraded: rules 0.274, LLM 0.510. Broken: rules 0.111, LLM 0.689. No rating: rules 0.887, LLM 0.826.
 - **Cost.** At posted gateway prices, the coupled setup cost 59% less than the LLM on every page. Put the other way, the LLM on every page cost about 2.44 times as much. The decision model was about a tenth of the coupled setup’s bill. Labeling and rule-building costs are not included.
 - **Made-up values.** The paper counts values not found on the page: 3.7% for the LLM alone, 2.4% for the coupled setup. The rules’ 2.9% is the counter’s own error, since rules cannot invent values.
-- **Limits.** One run, a small LLM with no examples, some content that only appears after a page runs code, and slowdowns from the decision model’s provider.
-- **The code.** The authors’ repository says “No LLM in the loop.” The LLM step is in the paper’s test.
+- **Limits.** One run, a small LLM with no examples, and some content that only appears after a page runs code.
+- **Speed.** The rules take a few thousandths of a second. The decision model sometimes took many seconds, when its provider limited how fast requests went through.
+- **The code.** The authors’ repository readme says “No LLM in the loop.” The LLM step is in the paper’s test. I did not check whether the repository includes it elsewhere.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts. The accounts payable idea is mine.
 - **Independence.** Decision Layer, this blog, is not affiliated with the researchers, TypeSafe, OpenAI, Jack & Jill or Harness.
 
