@@ -17,7 +17,7 @@ stats:
     label: "of pages the LLM had to read"
   - value: "59%"
     label: "lower cost than the LLM reading every page"
-statsNote: "All numbers come from one independent test on 8,000 web pages with a public answer key, published Nov. 10, 2026. Fixed rules alone scored 61."
+statsNote: "All numbers come from one research test on 8,000 web pages. The right answers for those pages are public. Cheap fixed rules on their own scored 61."
 snapshot:
   - label: "Why it matters"
     text: "Many teams now have an LLM read every web page they collect data from. It costs money on every page and sometimes makes values up."
@@ -35,13 +35,9 @@ sources:
     grade: Independent reporting
 ---
 
-A used-car site lists thousands of cars. A company that tracks car prices needs the make, the model and the price from every page.
+Stop using LLMs alone. A common way to pull prices or listings from websites today is to hand each page to an LLM. The LLM reads the whole page every time, and it costs money on every page. Each value it returns carries an unknown risk, because it might be made up.
 
-A common way to do this today is to hand each page to an LLM and ask it for those details. The LLM reads the whole page every time. Sometimes it returns a value that is not on the page at all.
-
-Three independent researchers tested a different way this fall. Their setup scored 71 out of 100. The LLM reading every page scored 56.
-
-Stop using LLMs alone. An LLM that reads every page costs money on every page. Each value it returns carries an unknown risk.
+Three independent researchers tested a different way this fall. The LLM reading every page scored 56 out of 100. Their setup scored 71.
 
 However, when coupled with a decision model, the LLM reads only the pages that need it. Cheap fixed rules read every page first. The decision model decides which results to keep and which pages go to the LLM.
 
@@ -55,7 +51,7 @@ The researchers are Harshee Jignesh Shah, Vaibhav Mishra and Jiya Jignesh Shah. 
 
 Rules are nearly free to run. They cannot make up a value, but they break when a page looks different.
 
-**The decision model’s job.** A decision model is an AI that only makes choices from a fixed list. Here the model was Jev, from TypeSafe.
+**The decision model’s job.** A decision model is an AI that only makes choices from a fixed list. Here the decision model was Jev, from TypeSafe.
 
 Jev looked at what the rules pulled from each page. It gave each result one of three ratings: healthy, degraded or broken. That rating decided what happened next.
 
@@ -85,7 +81,7 @@ The coupled setup beat each of the other two. The researchers’ statistical che
 
 **The LLM read fewer than four pages in ten.** The decision model sent 38% of pages to the LLM. The rules kept the rest.
 
-**Cost fell.** The coupled setup cost 59% less than the LLM reading every page. The decision model added only a small share of the coupled setup’s bill.
+**Cost fell.** The coupled setup cost 59% less than the LLM reading every page. The decision model added only a small share of the coupled setup’s bill. The figure leaves out the work of marking the five sample pages per site.
 
 ## Why the LLM alone did worse
 
@@ -93,11 +89,11 @@ On pages the decision model rated healthy, the rules scored 82. The LLM, reading
 
 The LLM did not just miss details. It rewrote right values or returned ones that were not on the page, like a menu label or “N/A.”
 
-On broken pages, the picture flipped. The rules scored 11 there.
+On pages rated degraded, the biggest group sent to the LLM, the picture flipped. The rules scored 27 there. The LLM scored 51.
 
-The LLM scored 69 on those broken pages.
+On pages rated broken, the rules scored only 11. The LLM scored 69.
 
-So each tool was right for some pages and wrong for others. The decision model’s job was to tell them apart. For each rating, the tool it chose scored higher on average.
+So each tool was right for some pages and wrong for others. The decision model’s job was to tell them apart. In each group, it picked the tool that did better on average.
 
 ## What it means for you
 
@@ -107,7 +103,7 @@ So each tool was right for some pages and wrong for others. The decision model�
 
 **Revenue.** In my view, a cheaper process lets a company cover more websites for the same budget. The researchers did not measure revenue.
 
-**Risk.** The rules cannot invent a value. Keeping the LLM away from pages the rules handle well cut the values not found on the page.
+**Risk.** The rules cannot invent a value. When the LLM stayed off the easy pages, the paper’s count of values not found on the page fell by about a third. That count is imperfect, so treat it as a direction.
 
 ### Decision models in other industries
 
@@ -121,7 +117,7 @@ So each tool was right for some pages and wrong for others. The decision model�
 
 The researchers expect a larger LLM given examples would score higher. They still expect the coupled setup to win, by less.
 
-**Is the decision model always right?** No. Pages it rated healthy scored higher than pages it rated degraded, in every category. But some degraded pages went to the LLM when the rules had already got details right.
+**Is the decision model always right?** No. Its ratings held up across all eight kinds of site: pages rated healthy always scored higher than pages rated degraded. But it sent some pages to the LLM that the rules had already got partly right.
 
 ### How to make the change in your own process
 
@@ -134,7 +130,7 @@ The researchers expect a larger LLM given examples would score higher. They stil
 
 ## For your developer
 
-Here is the pattern as code. Fixed rules read the page. The decision model rates the result. Healthy results are kept, and the rest go to the LLM. This is my sketch, not the researchers’ code, so the results are expected, not measured.
+Here is the pattern as code. Fixed rules read the page. The decision model rates the result. Healthy results are kept, and the rest go to the LLM. This is my sketch, not the researchers’ code, so what it would save is expected, not measured.
 
 ```python
 KEEP = {"healthy", "unknown"}   # the researchers kept rule results when no rating came back
@@ -161,9 +157,10 @@ My worked example runs this on made-up product pages, with a rule that breaks wh
 - **The score.** The paper’s measure is F1, from 0 to 1. I show it out of 100. Coupled 0.710, rules alone 0.608, LLM alone 0.556.
 - **The statistics.** A bootstrap over sites and pages put the coupled setup’s gain over the rules at 3.9 to 16.9 points, and over the LLM at 10.6 to 20.3 points. The gap between rules alone and the LLM alone was not significant.
 - **The split.** 4,833 pages rated healthy and 153 with no rating kept the rules’ answer. 2,699 degraded and 315 broken pages went to the LLM.
+- **By site type.** Pages rated healthy scored higher than pages rated degraded in all eight site types (the paper’s Table 5).
 - **By rating.** Healthy: rules 0.818, LLM 0.565. Degraded: rules 0.274, LLM 0.510. Broken: rules 0.111, LLM 0.689. No rating: rules 0.887, LLM 0.826.
-- **Cost.** At posted gateway prices, the coupled setup cost 59% less than the LLM on every page. Put the other way, the LLM on every page cost about 2.44 times as much. The decision model was about a tenth of the coupled setup’s bill. Labeling and rule-building costs are not included.
-- **Made-up values.** The paper counts values not found on the page: 3.7% for the LLM alone, 2.4% for the coupled setup. The rules’ 2.9% is the counter’s own error, since rules cannot invent values.
+- **Cost.** At posted gateway prices, the coupled setup cost 59% less than the LLM on every page. Put the other way, the LLM on every page cost about 2.44 times as much. The decision model was about a tenth of the coupled setup’s bill. Labelling and rule-building costs are not included.
+- **Made-up values.** The paper counts values not found on the page: 3.7% for the LLM alone, 2.4% for the coupled setup. Rules cannot invent values, so the rules’ 2.9% shows how often the counting itself went wrong.
 - **Limits.** One run, a small LLM with no examples, and some content that only appears after a page runs code.
 - **Speed.** The rules take a few thousandths of a second. The decision model sometimes took many seconds, when its provider limited how fast requests went through.
 - **The code.** The authors’ repository readme says “No LLM in the loop.” The LLM step is in the paper’s test. I did not check whether the repository includes it elsewhere.
