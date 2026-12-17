@@ -1,5 +1,5 @@
 ---
-title: "How an ad agency stopped letting its LLM make every cut"
+title: "An ad agency’s LLM made every cut. In tests, a decision model made 81% of them"
 dek: "Stop using LLMs alone. One agency operator let a decision model choose which video takes to keep. The LLM now reads only the takes the decision model is unsure about."
 kind: How-to
 readMinutes: 9
@@ -10,13 +10,13 @@ lastChecked: 2026-12-17
 modelVersion: TypeSafe’s Jev decision model with Anthropic’s Claude Opus, as run by Drew Dowd at a performance-creative agency
 stats:
   - value: "81%"
-    label: "of recording parts the decision model settled on its own"
+    label: "of recording parts the decision model decided with no LLM"
   - value: "97%"
     label: "of those settled parts it put in the right group"
   - value: "54%"
-    label: "right on when to cut away. The LLM kept it."
+    label: "right on when to switch footage. The LLM kept that."
   - value: "3"
-    label: "jobs failed the test and were never handed over"
+    label: "jobs failed the test. The decision model never got them."
 statsNote: "All numbers come from one agency operator’s own tests on past ads, with the right answers marked by hand. They were published Dec. 16, 2026."
 snapshot:
   - label: "Why it matters"
@@ -41,9 +41,9 @@ At the agency, that someone was an LLM. Anthropic’s Claude Opus read each full
 
 Stop using LLMs alone. An LLM that reads every word of every recording costs money on every ad. Each call it makes carries an unknown risk, and nobody knows which of its answers to trust.
 
-However, when coupled with a decision model, the LLM reads only what is in doubt. A decision model now decides what happens next to each part of a recording: keep it, cut it, or send it to Opus. Opus reads only the parts the decision model is unsure about.
+However, when coupled with a decision model, the LLM reads only what is in doubt. Now a decision model, TypeSafe’s Jev, decides what happens next to each part of a recording. Jev keeps the part, cuts it or sends it to Opus. Opus reads only the parts Jev is unsure about.
 
-Dowd published the setup and the test results this week. On past ads, the decision model settled 81% of the calls on its own, with no LLM. It put 97% of those in the right group.
+Dowd published the setup and the test results this week. On past ads, Jev settled 81% of the calls on its own, with no LLM. It put 97% of those in the right group.
 
 ## How it works
 
@@ -66,7 +66,7 @@ The groups are keeper, redone later, false start and aside. An aside is a remark
 
 ## How Dowd tested it
 
-Dowd’s rule is to test each decision on past work before handing it over. Dowd’s build notes put it this way: “no task is used until it’s tested on past work.”
+Dowd’s rule is to test each decision on past work before handing it over. Dowd’s build notes put it this way: “no task is used until it’s tested on past work.” The rule has gaps. Some smaller tasks in use were never tested, and fall back to the old way when unsure.
 
 For takes, the test used 12 past ads. They held 219 parts, each with the right group marked by hand.
 
@@ -74,7 +74,7 @@ Forced to decide every part, Jev put 89% of them in the right group.
 
 Jev was sure enough to settle 81% of the parts alone. It put 97% of those in the right group.
 
-On the parts Jev settled, the final keep-or-cut call was right 99% of the time. It cut one good take. It kept one bad one.
+The final call matters more than the group. On the parts Jev decided alone, keep or cut was right 99% of the time. It cut one good take. It kept one bad one.
 
 Dowd published the stored answers from that test. Anyone can rerun the numbers without paying for Jev.
 
@@ -82,19 +82,19 @@ Dowd published the stored answers from that test. Anyone can rerun the numbers w
 
 Not every test passed, and Dowd published the failures too.
 
-Timing a cut away from the speaker to other footage was right only 54% of the time. Choosing which clip to cut to was right 41% of the time. Both jobs stayed with Opus.
+One test asked when to switch from the speaker to other footage. Jev got that right only 54% of the time. Choosing which clip to cut to was right 41% of the time. Both jobs stayed with Opus.
 
 A test outside video also failed. It sorted sales calls into qualified leads. When a caller never mentioned a budget, Jev took that to mean no budget. Dowd did not use it.
 
 ## What it means for you
 
-**Money.** A one-month audit looked at Dowd’s Claude usage. Dowd’s main chat with Opus was 76% of it. Dowd did not say how much of that came from choosing takes.
+**Money.** Dowd published no cost totals. A one-month audit looked at Dowd’s Claude usage. Dowd’s main chat with Opus made up 76% of that usage. Dowd did not say how much of that came from choosing takes.
 
 **Customers.** A bad take in a finished ad is something the client sees. At a stricter 95% bar, Jev settled about half the parts. It got every one right.
 
 **Revenue.** In my view, a cheaper first cut lets an agency take on more ads with the same team. Dowd did not measure revenue.
 
-**Risk.** The take decision has a tested bar. Below it, the LLM decides. That puts a number on the risk instead of leaving it unknown.
+**Risk.** The take decision has a tested bar. Below it, the LLM decides. That puts a number on the risk for the parts Jev decides, instead of leaving it unknown.
 
 ### Decision models in other industries
 
@@ -108,7 +108,7 @@ A test outside video also failed. It sorted sales calls into qualified leads. Wh
 
 **Did any change backfire?** Yes, once. For four days, a strict rule pushed routine file and video work off Opus to cheaper models. Edits slowed from minutes to hours, so Dowd dropped the rule.
 
-**Is 97% good enough?** For the first cut, Dowd adopted it. Jev went into the agency’s daily work on Nov. 6.
+**Is 97% good enough?** Dowd judged it good enough for the first cut. On the parts Jev settled, keep or cut was wrong twice. Jev went into the agency’s daily work on Nov. 6.
 
 ### How to make the change in your own process
 
@@ -166,6 +166,6 @@ My worked example runs this on made-up transcripts with the answers marked. It a
 
 ## One next step
 
-An agency operator let a decision model make the first call on every part of a video recording. The LLM reads only the unsure ones. Three jobs failed the test, so Dowd never handed them over. Look for the small calls your LLM makes again and again, and test them the same way.
+Dowd took the first cut away from Opus and gave it to Jev. Opus reads only the parts Jev is unsure about. Three jobs failed the test, so Dowd never handed them over. Look for the small calls your LLM makes again and again, and test them the same way.
 
 My worked example shows how to test a decision on past work, set the bar and send the rest to an LLM. Subscribe below for access.
