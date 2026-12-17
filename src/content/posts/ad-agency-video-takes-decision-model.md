@@ -1,5 +1,5 @@
 ---
-title: "An ad agency’s decision model now makes 81% of the keep-or-cut calls on its videos"
+title: "In a test on past ads, an agency’s decision model made 81% of the keep-or-cut calls"
 dek: "Stop using LLMs alone. One agency operator let a decision model choose which video takes to keep. The LLM now reads only the takes the decision model is unsure about."
 kind: How-to
 readMinutes: 9
@@ -12,12 +12,12 @@ stats:
   - value: "81%"
     label: "of recording parts the decision model settled on its own"
   - value: "97%"
-    label: "of those settled takes it got exactly right"
+    label: "of those settled parts it put in the right group"
   - value: "54%"
     label: "score on cutaway shots, so the LLM kept that job"
   - value: "3"
     label: "jobs that failed the test and stayed off it"
-statsNote: "All numbers come from one agency operator’s own tests on past ads, with the right answers marked by hand. They were published Dec. 16, 2026. The agency is not named."
+statsNote: "All numbers come from one agency operator’s own tests on past ads, with the right answers marked by hand. They were published Dec. 16, 2026."
 snapshot:
   - label: "Why it matters"
     text: "A video ad takes many small calls, like which take of a line to keep. An LLM reading every one costs money on every ad."
@@ -41,7 +41,7 @@ At the agency, that someone was an LLM. Anthropic’s Claude Opus read each full
 
 Stop using LLMs alone. An LLM that reads every word of every recording costs money on every ad. Each call it makes carries an unknown risk, and nobody knows which of its answers to trust.
 
-However, when coupled with a decision model, the LLM reads only what is in doubt. A decision model now makes the first call on every part of a recording. Opus reads only the parts the decision model is unsure about.
+However, when coupled with a decision model, the LLM reads only what is in doubt. A decision model now decides what happens next to every part of a recording. Opus reads only the parts the decision model is unsure about.
 
 Dowd published the setup and the test results this week. On past ads, the decision model settled 81% of the calls on its own, with no LLM. It put 97% of those in the right group.
 
@@ -66,7 +66,7 @@ The groups are keeper, redone later, false start and aside. An aside is a remark
 
 ## How Dowd tested it
 
-Dowd did not trust any decision until it passed a test on past work. In Dowd’s build notes, the rule reads: “no task is used until it’s tested on past work.”
+Dowd’s rule is to test each decision on past work before handing it over. In Dowd’s build notes, it reads: “no task is used until it’s tested on past work.”
 
 For takes, the test used 12 past ads. They held 219 parts, each with the right group marked by hand.
 
@@ -88,13 +88,13 @@ Sorting sales calls into qualified leads also failed. When a caller never mentio
 
 ## What it means for you
 
-**Money.** A month-long audit found that Dowd’s main chat with Opus made up 76% of Dowd’s Claude usage. Moving small, repeated work off Opus targets that bill. Dowd did not publish what it saved.
+**Money.** A month-long audit found that Dowd’s main chat with Opus made up 76% of Dowd’s Claude usage. Moving small, repeated work off Opus targets that bill.
 
 **Customers.** A bad take in a finished ad is something the client sees. Among the parts Jev settled in the test, it kept one bad take and cut one good one.
 
 **Revenue.** In my view, a cheaper first cut lets an agency take on more ads with the same team. Dowd did not measure revenue.
 
-**Risk.** Each decision has a tested bar. Below it, the LLM decides. That puts a number on the risk instead of leaving it unknown.
+**Risk.** The take decision has a tested bar. Below it, the LLM decides. That puts a number on the risk instead of leaving it unknown.
 
 ### Decision models in other industries
 
@@ -104,16 +104,16 @@ Sorting sales calls into qualified leads also failed. When a caller never mentio
 
 ### The hard questions
 
-**How strong is the evidence?** It is one person’s report on systems they built. The agency and its clients are not named, and one person marked the right answers. But the stored test answers are public, so the main numbers can be rerun.
+**Why did the sales-call job fail?** The choices were worded badly for calls where nobody mentioned money. Dowd’s notes say it needs a set of calls with the right answers marked, and reworded choices.
 
-**Did it slow anything down?** Not the decision model. For four days, a separate rule forced routine work off Opus and onto cheaper models, and edits slowed from minutes to hours. Dowd dropped the rule.
+**Did it slow anything down?** Yes, for a while. For four days, a hard rule forced routine file and video commands off Opus and onto a cheaper model. Edits slowed from minutes to hours, so Dowd dropped the rule and kept the tools.
 
 **Is 97% good enough?** For a first cut, Dowd decided it was. Every finished ad still passes eight automatic checks, such as sound level and lip sync.
 
 ### How to make the change in your own process
 
 1. **List the small decisions your LLM makes again and again,** such as keep or cut, which group, or yes or no.
-2. **Gather past work with the right answers marked.** Dowd’s tests each used a few hundred items.
+2. **Gather past work with the right answers marked.** Dowd’s take test used about two hundred.
 3. **Run the decision model on it.** See how often it is right at each level of certainty.
 4. **Set a bar** where it is right often enough for that job.
 5. **Send everything below the bar to the LLM.**
@@ -125,13 +125,13 @@ Sorting sales calls into qualified leads also failed. When a caller never mentio
 Here is the pattern as code. The decision model sorts each part of a transcript. Parts below the bar go to the LLM. This is my sketch, not Dowd’s code, so what it would save is expected, not measured.
 
 ```python
-GROUPS = ["keeper", "said_again_later", "false_start", "aside"]
+GROUPS = ["keeper", "redone_later", "false_start", "aside"]
 BAR = 0.70   # act on the decision model's call alone only at this certainty
 
 def plan_takes(parts, decide, llm_decide):
     keep, cut, unsure = [], [], []
     for part in parts:
-        group, sure = decide(part, GROUPS)        # the decision model
+        group, sure = decide(part, parts, GROUPS) # the decision model sees the whole transcript
         if sure < BAR:
             unsure.append(part)
         elif group == "keeper":
@@ -153,7 +153,7 @@ My worked example runs this on made-up transcripts with the answers marked. It a
 - **The take test.** 219 parts from 12 past ads, run Oct. 21, 2026. With no bar, 89% in the right group. At the 70% bar, 177 parts settled, which is 81%, and 97% of those were right. At a 95% bar, 51% settled and all were right.
 - **Keep or cut.** At the 70% bar, one good take was cut and one bad take was kept. The task file puts keep-or-cut at 99% for the settled parts.
 - **Before and after.** A separate measure: Dowd’s notes say Jev’s take plan matched Opus’s own cuts on 97% of words. It used the same 12 ads, not a fresh set, and no error rate for Opus alone was published.
-- **Other tests.** Landing-page type, 97% on 30 pages. Search keyword intent, 98% on the 60% it was sure of, out of 283 keywords, with the bar tuned on the same set. Client notes sent to the right fixer, 92% when sure, advice only. Ad opening type, 62%, used only as a second opinion.
+- **Other tests.** Landing-page industry, 97% on 30 pages. Search keyword intent, 98% on the 60% it was sure of, out of 283 keywords, with the bar tuned on the same set. Client notes sent to the right fixer, 92% when sure, advice only. Ad opening type, 62%, used only as a second opinion.
 - **Refused.** Cutaway timing 54%. Clip choice 41%. Qualified sales calls, about 15 of 85 wrong.
 - **Claims.** Jev also flags script sentences that claim something about income, health or price. A person decides each flag.
 - **Claim test.** 207 sentences from 73 past ads. The flag caught 87 of 92 lines that needed checking. The misses were softer, implied claims.
@@ -161,7 +161,7 @@ My worked example runs this on made-up transcripts with the answers marked. It a
 - **Speed.** The forced rule ran from Nov. 6 to Nov. 10, 2026, and sent routine commands to cheaper models. Dowd’s build log says it slowed edits from about 20 minutes to hours. The split is now guidance.
 - **Checks.** The eight automatic checks on each finished ad, such as black frames, loudness and lip sync, are listed in Dowd’s main readme.
 - **Rerun.** The take test’s stored answers are in the repository, with a replay command that makes no model call.
-- **Limits.** One person marked the answers for most tests. The bar holds for that model version only. Jev leans toward the first option listed, so Dowd tests with the options shuffled.
+- **Limits.** It is one person’s report on their own systems. For keyword intent and ad opening type, one person marked the answers. Two runs of Claude Sonnet marked the landing-page checks. Some smaller tasks in use were never tested and fall back to the old way when unsure. The bar holds for that model version only. Jev leans toward the first option listed, so Dowd tests with the options shuffled.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts. The legal idea is mine.
 - **Independence.** Decision Layer, this blog, is not affiliated with Dowd, the agency, TypeSafe, Anthropic, Jack & Jill or Harness.
 
