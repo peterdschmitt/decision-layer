@@ -14,7 +14,7 @@ stats:
   - value: "97%"
     label: "of those settled parts it put in the right group"
   - value: "54%"
-    label: "right on when to cut away, so the LLM kept it"
+    label: "right on when to cut away. The LLM kept it."
   - value: "3"
     label: "jobs failed the test and were never handed over"
 statsNote: "All numbers come from one agency operator’s own tests on past ads, with the right answers marked by hand. They were published Dec. 16, 2026."
