@@ -14,7 +14,7 @@ stats:
   - value: "98.8%"
     label: "less spent on the first stage alone"
   - value: "About 3x"
-    label: "as much spent on the smaller later LLM stages"
+    label: "as much spent on the two later LLM stages"
   - value: "991"
     label: "remarks marked by moderators, used to test it first"
 statsNote: "Costs come from CyberAgent’s own cloud bills, as shares of the old bill. The test used remarks its moderators had already marked. CyberAgent published the bills and the test this month."
@@ -38,7 +38,9 @@ sources:
     grade: Company report
 ---
 
-CyberAgent runs Pigg Party, a Japanese social app where people meet as avatars. Many of its users talk in voice chat rooms.
+CyberAgent took the first call on its voice chat away from an LLM. It gave that call to a decision model. Its AI screening bill fell 85%.
+
+The app is Pigg Party, a Japanese social app where people meet as avatars. Many of its users talk in voice chat rooms.
 
 Some of what they say breaks the rules. One user asks another for a contact on a calling app. Another invites someone to meet in person. CyberAgent has to find those remarks in hundreds of thousands of hours of speech a month.
 
@@ -48,11 +50,11 @@ The first LLM, OpenAI’s gpt-5-mini, did more than it needed to. For every rema
 
 Yet the first stage had one job. It decided whether a remark went on to the next stage. The later LLMs wrote their own reasons anyway.
 
-Stop using LLMs alone. An LLM asked to choose still writes, and you pay for every word. Each written verdict also carries an unknown risk. The LLM gives no sign of which verdicts to trust.
+Stop using LLMs alone. An LLM asked to choose still writes, and you pay for every word. In my view, each written verdict also carries an unknown risk. The LLM gives no sign of which verdicts to trust.
 
 However, when coupled with a decision model, the LLMs write only where it counts. CyberAgent replaced the first LLM with Microsoft-Decision-1, a decision model from Microsoft. It now decides what happens next to each remark. The LLMs in the later stages still write the reasons.
 
-In production, the AI screening bill fell 85%. CyberAgent’s engineers described the change this month on the company’s developer blog.
+CyberAgent’s engineers described the change this month on the company’s developer blog.
 
 ## How it works
 
@@ -83,7 +85,7 @@ It caught real violations about as often as the old LLM did. It also sent 8% few
 
 On that result, the team put it into production.
 
-At the same volume, the first stage now costs about 1.8% of what it did. Its typical answer comes back in about a third of a second.
+Microsoft-Decision-1 also answers fast. Its typical answer comes back in about a third of a second.
 
 ## The twist
 
@@ -93,7 +95,9 @@ On CyberAgent’s cloud bills, the first stage’s cost fell 98.8%. But the seco
 
 The third stage cost almost four times as much. Together, the later stages had been under 5% of the old bill.
 
-Now they come to about 14% of it. The total still fell 85%, so CyberAgent kept the decision model.
+Now they come to about 14% of it.
+
+The total still fell 85%. So CyberAgent kept the decision model.
 
 CyberAgent did not explain the rise. My reading is that spending moved from the step that only sorts to the steps that read and explain. That is where an LLM earns its cost. It is my guess, not something CyberAgent measured.
 
@@ -105,7 +109,7 @@ CyberAgent did not explain the rise. My reading is that spending moved from the 
 
 **Customers.** On a social app, a missed contact swap can put a user at risk. CyberAgent tested for misses before it switched. In my view, that is the right order.
 
-**Risk.** A fixed answer can be counted against what people already marked. CyberAgent ran both models on the same marked remarks and counted the misses before going live. Microsoft also advises testing how sure the model is on real cases.
+**Risk.** A fixed answer can be counted against what people already marked. CyberAgent ran both models on the same marked remarks and counted the misses before going live. Microsoft also advises testing on real cases how sure Microsoft-Decision-1 is.
 
 **Coverage.** CyberAgent’s earlier post says it screens samples of each recording, not every second, to hold down cost. In my view, a cheaper first stage leaves room to screen more of it.
 
@@ -117,13 +121,13 @@ CyberAgent did not explain the rise. My reading is that spending moved from the 
 
 ### The hard questions
 
-**Why not just ask the LLM for a shorter answer?** CyberAgent did not say whether it tried. The written output was 87% of the first stage’s cost, so the team chose a model that does not write at all. Its prompt is also shorter, about a ninth as much text per remark.
+**Why not just ask the LLM for a shorter answer?** CyberAgent did not say whether it tried. The written output was 87% of the first stage’s cost, so the team chose a decision model, which does not write at all. The text sent to it is also about a ninth of what it was.
 
 **Did the decision model miss more violations?** In the test, it caught about as many as the old LLM. The exact rates are not public.
 
 **Is it safe to rely on a preview?** Microsoft-Decision-1 is in public preview. CyberAgent set the old LLM to take over when it fails. It also told readers to check the preview terms.
 
-**Why do people still make the final call?** CyberAgent’s earlier post tested its last LLM stage on past cases. That stage kept about 84% of the real violations. So a person decides every remark the AI flags.
+**Why do people still make the final call?** CyberAgent’s earlier post tested its last LLM stage on past cases. That stage caught about 84% of the real violations. So a person decides every remark the AI flags.
 
 ### How to make the change in your own process
 
@@ -163,14 +167,15 @@ My worked example runs this on made-up remarks with the answers marked. It count
 
 - **The sources.** Two posts on the CyberAgent Developers Blog, both in Japanese. The first, by Lee Yunsu, Hotaka Matsuoka, okashuhei and Takara Hamaguchi, is dated Dec. 4, 2026, as day two of the company’s Advent Calendar. The second, by the same team, describes the system and is dated Aug. 27, 2026. Translations are mine.
 - **Who.** CyberAgent’s AI operations office and the Pigg Party team. Pigg Party is an avatar social app that opened in 2015. More than 10 million people have signed up, by CyberAgent’s count.
+- **Advice.** CyberAgent cites Microsoft’s advice to test on real data and to check how sure the model is.
 - **Status.** In production. CyberAgent says it is keeping the decision model.
 - **The models.** Microsoft-Decision-1, in public preview on Microsoft Foundry. CyberAgent chose it because the job is text only, the cost is low and it runs in the company’s existing Microsoft Azure setup. OpenAI’s gpt-5-mini was the old first stage. The posts do not name the models in the later stages.
 - **The questions.** CyberAgent gives the two questions as an example of what the first stage asks. The app’s rules also ban insults, which the example does not cover.
-- **The test.** 991 remarks the moderators had marked as fine or a violation, run with production settings. The catch rate was “about the same” as gpt-5-mini. The decision model sent 8% fewer remarks to the second stage.
+- **The test.** 991 remarks the moderators had marked as fine or a violation, run with production settings. The catch rate was “about the same” as gpt-5-mini. CyberAgent did not say how many of the 991 were violations. The decision model sent 8% fewer remarks to the second stage.
 - **Per remark.** Before, the first stage was about 96% of the AI judging cost, and 87% of that was the written output. Text sent in fell to about 11% of before. Cost fell to about 1.8% of before. Typical time fell from about 8.3 seconds to about 0.3 seconds. The decision model writes no text. These per-remark figures are for the same volume. The live bills show a slightly bigger drop for the first stage.
-- **The bills.** As shares of the old total: first stage 95.5% before and 1.2% after. Second stage 4.2% before and 12.8% after. Third stage 0.3% before and 1.2% after. Total 15.2% of before, which is 85% less. The bills cover the AI judging stages only. Turning speech into text and the moderators’ time are not in them.
+- **The bills.** As shares of the old total: first stage 95.5% before and 1.2% after. Second stage 4.2% before and 12.8% after. Third stage 0.3% before and 1.2% after. Total 15.2% of before, which is 85% less. The 98.8% first-stage drop is CyberAgent’s own figure, from bills before rounding. The bills cover the AI judging stages only. Turning speech into text and the moderators’ time are not in them.
 - **Scale.** The earlier post puts the speech at hundreds of thousands of hours a month. Trimming silence, sampling and speeding up the audio cut up to about 90% of it before it is turned into text.
-- **The earlier change.** Moving from one LLM to three stages cut LLM cost about 72%, by that post’s account. It cut the remarks people had to review by about 72.5%. The last stage kept 83.78% of real violations in a held-back test. Those figures come from different periods, not one controlled test.
+- **The earlier change.** Moving from one LLM to three stages cut LLM cost about 72%, by that post’s account. It cut the remarks people had to review by about 72.5%. The last stage caught 83.78% of real violations in a held-back test. Those figures come from different periods, not one controlled test.
 - **What’s missing.** The exact catch rate, the number of remarks, amounts in yen, why the later costs rose and which models run the later stages.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts. The support idea is mine.
 - **Independence.** Decision Layer, this blog, is not affiliated with CyberAgent, Microsoft, OpenAI, Jack & Jill or Harness.
