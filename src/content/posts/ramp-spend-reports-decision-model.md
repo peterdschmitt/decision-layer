@@ -12,9 +12,9 @@ stats:
   - value: "6x"
     label: "faster report setup when the decision model handles it"
   - value: "9.7 points"
-    label: "less accurate than LLMs on the hardest test task"
+    label: "lower accuracy than LLMs, on the hardest test task only"
   - value: "4 of 4"
-    label: "test tasks where Jev was fastest and cheapest"
+    label: "test tasks where Ramp’s decision model was fastest"
 statsNote: "All Ramp figures come from Ramp’s engineering blog. The speed figure is from Ramp’s live system. The accuracy figures come from Ramp’s own test."
 snapshot:
   - label: "Why it matters"
@@ -47,7 +47,7 @@ Its query came with no sign of how sure it was. That is an unknown risk.
 
 However, when coupled with a decision model, the LLM writes only what the decision model can’t handle. A decision model is an AI that picks answers from a fixed list.
 
-Ramp now has TypeSafe’s Jev answer a chain of small questions. Plain code turns the answers into the query. The LLM takes the requests that fall outside what Jev covers.
+Ramp uses Jev, a decision model from a company called TypeSafe. Jev answers a chain of small questions. Plain code turns the answers into the query. The LLM takes the requests that fall outside what Jev covers.
 
 When Jev handles a request, the query is ready in about 3 seconds. Ramp described the change this week on its engineering blog.
 
@@ -65,7 +65,7 @@ Take the finance manager’s request. The decision model picks the spending data
 
 **Putting it together.** Code assembles the accepted choices into a query. No model writes it. Because every choice comes from a fixed list, Ramp can rule out fields that don’t fit together.
 
-**What happens next.** The decision model decides what happens next. It answers one last yes-or-no question: does this query match what the user asked? If yes, the query runs, and if no, the request goes to the LLM.
+**The last step.** The decision model decides what happens next. It answers one last yes-or-no question: does this query match what the user asked? If yes, the query runs, and if no, the request goes to the LLM.
 
 | Job | LLM alone | LLM coupled with a decision model |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ On every task but the hardest, the best decision model came within 4 points of t
 
 There, the decision models averaged 83.1% right. The LLMs averaged 92.8%.
 
-Ramp’s live system has two safeguards. A near tie goes to the user. And the decision model must say yes before any query runs. Ramp has not published how well that works live.
+Ramp’s live system has two safeguards. A near tie goes to the user. And no query built from its choices runs without its final yes. Ramp has not published how well that works live.
 
 ## What it means for you
 
@@ -94,7 +94,7 @@ Ramp’s live system has two safeguards. A near tie goes to the user. And the de
 
 **Customers.** When the decision model handles a request, a finance manager waits a few seconds for the report to be set up, not 18.
 
-**Risk.** The LLM could write a query that broke the rules. The decision model can only pick from the options Ramp allows. A query runs only after a final yes from the decision model.
+**Risk.** The LLM could write a query that broke the rules. The decision model can only pick from the options Ramp allows. A query built from its choices runs only after its own final yes. A no sends the request to the LLM.
 
 **Revenue.** In my view, a report that comes back in seconds is one people ask for more often. Ramp did not measure that.
 
@@ -108,7 +108,7 @@ Ramp’s live system has two safeguards. A near tie goes to the user. And the de
 
 **Isn’t the decision model less accurate?** On the hardest task, yes, by about 10 points on average. On the other three, the best decision model was close to the best LLM. Ramp asks the user on near ties, and the decision model decides whether each query runs.
 
-**Why not have the LLM pick from lists too?** Ramp tried that. In its test, on the same multiple-choice questions, Jev was about 8 times faster than LLMs writing their answers.
+**Why not let the LLM answer the same small questions?** Ramp tested that. On the same multiple-choice questions, Jev was about 8 times faster than LLMs writing their answers.
 
 **What happens to requests Jev can’t handle?** They go to the old LLM process.
 
@@ -138,7 +138,7 @@ def build_report(request, steps, decide, ask_user, llm_build, run):
     plan = {}
     for step in steps:                         # dataset, fields, dates, measure, layout
         ranked = decide(request, step.question, step.options(plan))  # best first
-        (best, sure), (second, next_sure) = ranked[0], ranked[1]
+        (best, sure), (second, next_sure) = ranked[0], (ranked + [(None, 0.0)])[1]
         if next_sure >= LIKELY and sure - next_sure < TIE:
             best = ask_user(step.question, [best, second])
         elif sure < BAR:
