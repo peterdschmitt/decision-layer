@@ -1637,6 +1637,26 @@ Most hosts could not be opened by the research tools this run (network policy); 
 - **Product news (Dec 15-17)**: Salesforce Koa Decisions (Preview) #1 on AA Decision Index v2.1 (81) https://artificialanalysis.ai/articles/salesforce-koa-decisions-preview ; Aurora Mobile Modellix Decisions, six decision models behind one API https://aithority.com/news/aurora-mobiles-modellix-ai-brings-decision-models-to-ai-workflows/
   - Vendor claims.
 
+### Added 2026-12-19
+
+## Added Dec 19, 2026 (research r1219)
+
+- **Ramp AI reporting: Jev 1.14 decisions build the query, code assembles it, LLM is the fallback (Kiran Thawardas, Ramp Builders blog, Dec 17, 2026)**: AskRamp / Ramp MCP questions are split into bounded decisions (dataset of 34, fields, measure, period, format, sort, limit) plus a final yes/no "does the query match the request?" check; near-ties go back to the user. Median query build ~18 s (LLM) → ~3 s. Benchmark, 52 requests × 20 trials with answer key: Jev fastest and cheapest on all four tasks (0.09–0.13 s vs 0.59–1.16 s; e.g. $0.32 vs $1.08–1.99 per 1,000 dataset selections); decision models 83.1% vs LLMs 92.8% on Report Configuration (−9.7 points), within 4 points elsewhere. Earlier 157-request test (89 de-identified user queries): Jev 1.13 97.4% at 161 ms.
+  - No production volume, live accuracy or fallback rate. Published case (production). Finance operations / spend reporting. https://builders.ramp.com/post/decision-models-for-reporting
+- **Databricks Decisions API (ai_decide) GA, with in-house production uses (Databricks blog, Dec 17, 2026)**: 70 ms median; own 1,200-question benchmark, "28× faster, 10× cheaper" than Gemini 3.8 Flash, Haiku 5.5, GPT-6 Luna. In-house: Unity Gateway router sends routine coding prompts to lighter LLMs (selection 7× faster, task cost up to −50%); Customer Lake offer matching 10× faster than Opus 4.6 / Sonnet 5.5; Document AI routes pages to light parsers or vision models (latency −2×).
+  - No accuracy figures for in-house uses; no named customers. Vendor claim. https://www.databricks.com/blog/databricks-decisions-api-now-generally-available-28x-faster-and-10x-cheaper-frontier-llms
+- **Andre Sara, visual QA of 989 AI-upscaled houses (dev.to, Dec 18, 2026)**: Gemini Decision 2.0 $0.39, 5 min, caught all 19 verified defects (29 FAIL, 77 inconclusive); Gemini 3.1 Pro ~$16, 119 FAIL with many false alarms; Neon High $16.89; Decision 1.0 missed 17 of 19. Disputed 143 settled by a blind 6 Sonnet 5.5 + 6 Gemini 4 Neon swarm.
+  - Answer key is LLM consensus, one person's project. Community demo (with negative result for Decision 1.0). https://dev.to/andresara/how-an-accidental-model-hallucination-led-to-a-41x-cheaper-visual-qa-pipeline-1ncg
+- **Lukas Grigis, model update shifts a tuned threshold (GitHub, measured Dec 17, 2026)**: 200 closed Spring Boot issues (50 bugs), Spring AI `DecisionModel`, 3 runs each. At 0.9: Jev 1.14 labels 15 (12 right), Jev 1.16 labels 40 (26 right), wrong labels 3 → 14; AUC 0.82 → 0.86; d1-omni:600m 0 of 3 right. Fix: thresholds tied to model version.
+  - Independent result. Issue triage. https://github.com/lukas-grigis/spring-ai-decision-thresholds
+- **ryosuke_ohori (ulusage Inc.), Jev picks Claude Code model and skill (Qiita, Dec 19, 2026)**: 20 live Japanese requests; with a gate question only 1/10 model picks auto-applied (3/10 matched expectations), skills 10/10 incl. correct "none"; 164–173 ms median; on 120 earlier synthetic inquiries "top probability ≥0.7" passes 90 vs "confidence ≥0.7" 80.
+  - Tiny self-made test set. Community demo. https://qiita.com/ryosuke_ohori/items/e014a36a627553748e95
+- **Metarank (Show HN, Dec 18, 2026)**: LLMs score product features from expert reviews; two Jev calls per search choose category and weights. No numbers; negatives fail. Community demo. Retail. https://metarank.co/
+- **dbrowser (Ravikisha, GitHub, Dec 19, 2026)**: decision model picks each browser click, LLM fallback; 5-step task $0.0004. No success rate. Community demo. https://github.com/Ravikisha/dbrowser
+- **petittomato, OpenCode Go quota (Zenn, Dec 19, 2026)**: Jev's lower price offset by smaller quota; DeepSeek V4.1 Flash as judge equal or better accuracy at 7–10× latency. Community demo. https://zenn.dev/petittomato/articles/ai-model-cost-performance-9
+- **isanakamishiro2, Databricks ai_decide v2.0 on 8 Japanese reviews (Qiita, Dec 19, 2026)**: choice + yes/no + score in one call; works with Japanese instructions. Community demo, thin. https://qiita.com/isanakamishiro2/items/18286a9aaa71b035ca7a
+- **openCoreEMR hermes-snap-judge (GitHub, Dec 18, 2026)**: SubQ Snap or Jev answers Hermes Agent's APPROVE/DENY/ESCALATE on shell commands; approve below 0.7 becomes ESCALATE; errors fail toward the person. No numbers. Community demo. https://github.com/openCoreEMR/hermes-snap-judge
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
