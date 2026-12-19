@@ -13,9 +13,9 @@ stats:
     label: "faster report setup when the decision model handles it"
   - value: "9.7 points"
     label: "less accurate than LLMs on the hardest test task"
-  - value: "52"
-    label: "requests in Ramp’s test, each with a right answer"
-statsNote: "All figures come from Ramp’s engineering blog. The speed figure is from Ramp’s live system. The accuracy figures come from Ramp’s own test."
+  - value: "4 of 4"
+    label: "test tasks where Jev was fastest and cheapest"
+statsNote: "All Ramp figures come from Ramp’s engineering blog. The speed figure is from Ramp’s live system. The accuracy figures come from Ramp’s own test."
 snapshot:
   - label: "Why it matters"
     text: "Ramp’s customers ask for spending reports in plain words. Each request has to become a precise query before any numbers come back."
@@ -33,6 +33,8 @@ sources:
     grade: Company report
 ---
 
+Ramp stopped letting an LLM alone write the queries behind its spending reports.
+
 Ramp sells corporate cards and software to manage company spending. Its customers can ask for a report in plain words. A finance manager might ask for “total card spend for the Engineering department” from March to May.
 
 Before any numbers come back, that sentence has to become a precise query. The query names the data, the fields, the dates and the filters.
@@ -47,7 +49,7 @@ However, when coupled with a decision model, the LLM writes only what the decisi
 
 Ramp now has TypeSafe’s Jev answer a chain of small questions. Plain code turns the answers into the query. The LLM takes the requests that fall outside what Jev covers.
 
-When Jev handles a request, the query is ready in about 3 seconds. Ramp’s engineers described the change this week on the company’s engineering blog.
+When Jev handles a request, the query is ready in about 3 seconds. Ramp described the change this week on its engineering blog.
 
 ## How it works
 
@@ -69,7 +71,7 @@ Take the finance manager’s request. The decision model picks the spending data
 | --- | --- | --- |
 | Pick the data, fields, dates and totals | The LLM, in one long pass | The decision model, one small choice at a time |
 | Write the query | The LLM | Plain code |
-| Decide whether the query runs | Ramp’s checks, then the LLM tries again | The decision model’s yes-or-no answer |
+| Decide whether the query runs | Validation code, then the LLM tries again | The decision model’s yes-or-no answer |
 | Requests outside what the decision model covers | The LLM | The LLM |
 
 ## How Ramp tested it
@@ -78,19 +80,19 @@ Ramp set up a test of 52 reporting requests with the right answers marked. It ra
 
 The test had four tasks. One picked the dataset. Another picked the report’s layout. Two worked out the dates.
 
-Jev was the fastest and the cheapest on all four tasks. Every decision model cost less per request than every LLM.
+Jev was the fastest and the cheapest on all four tasks.
 
 On every task but the hardest, the best decision model came within 4 points of the best LLM. The hardest task was the layout, which needs several answers at once.
 
 There, the decision models averaged 83.1% right. The LLMs averaged 92.8%.
 
-Ramp tries to close that gap two ways. A near tie goes to the user. And the decision model must say yes before any query runs. Ramp has not published how well that works live.
+Ramp’s live system has two safeguards. A near tie goes to the user. And the decision model must say yes before any query runs. Ramp has not published how well that works live.
 
 ## What it means for you
 
 **Money.** In Ramp’s test, every decision model cost less per request than every LLM.
 
-**Customers.** When the decision model handles a request, a finance manager waits a few seconds for the report to be set up, not close to 20.
+**Customers.** When the decision model handles a request, a finance manager waits a few seconds for the report to be set up, not 18.
 
 **Risk.** The LLM could write a query that broke the rules. The decision model can only pick from the options Ramp allows. A query runs only after a final yes from the decision model.
 
@@ -100,7 +102,7 @@ Ramp tries to close that gap two ways. A near tie goes to the user. And the deci
 
 - **Hiring.** The recruiting company Jack & Jill had a decision model make the first score on every candidate. An LLM read only the shortlist. Screening costs fell 88%. [How Jack & Jill did it](/blog/jack-and-jill-coupled-llm-decision-model/).
 - **Security.** Harness had a decision model decide which software connections send data to AI. An LLM wrote explanations only where needed. [How Harness did it](/blog/harness-ai-api-inventory-decision-model/).
-- **Logistics.** A manager could ask which warehouse shipped late last week. A decision model would pick the warehouse, the dates and the measure, and code would build the report. This is my suggestion, not something Ramp tested.
+- **Logistics.** A manager could ask for late shipments by warehouse last week. A decision model would pick the shipping data, the dates and the measure. Code would build the report. This is my suggestion, not something Ramp tested.
 
 ### The hard questions
 
@@ -112,7 +114,7 @@ Ramp tries to close that gap two ways. A near tie goes to the user. And the deci
 
 **What does it cost to build?** More engineering at the start. Ramp keeps a large tree of questions and tunes the bar for each one.
 
-**Are there limits?** Each question can offer at most 255 options. That is tight for dates like “the last 95 days.” So Ramp lists only the day counts people actually use.
+**Are there limits?** Each question can offer at most 255 options. That is tight for dates, since a user can ask for any number of days. So Ramp lists the day counts people actually use.
 
 ### How to make the change in your own process
 
@@ -129,14 +131,15 @@ Here is the pattern as code. The decision model answers each small question in t
 
 ```python
 BAR = 0.90   # act on a choice only at this certainty
-TIE = 0.05   # two choices this close: ask the user
+TIE = 0.05   # two likely choices this close: ask the user
+LIKELY = 0.30 # ...and both at least this likely
 
 def build_report(request, steps, decide, ask_user, llm_build, run):
     plan = {}
     for step in steps:                         # dataset, fields, dates, measure, layout
         ranked = decide(request, step.question, step.options(plan))  # best first
         (best, sure), (second, next_sure) = ranked[0], ranked[1]
-        if sure >= BAR and sure - next_sure < TIE:
+        if next_sure >= LIKELY and sure - next_sure < TIE:
             best = ask_user(step.question, [best, second])
         elif sure < BAR:
             return llm_build(request)          # outside what the decision model covers
@@ -152,6 +155,7 @@ My worked example runs this on made-up reporting requests with the answers marke
 
 - **The source.** “Saving Time and Money with Decision Models,” by Kiran Thawardas, on Ramp’s engineering blog, Ramp Builders, Dec. 17, 2026. I read the full post, including its test tables and method notes.
 - **Who.** Ramp’s AI-powered reporting. Users ask through AskRamp or through Ramp’s connector inside Claude and ChatGPT.
+- **Before.** The LLM’s query went through validation code. If it failed, the LLM tried again.
 - **Status.** In production. Ramp says it still sends requests outside the decision model’s reach to the LLM process, so it can ship without breaking what works.
 - **Speed.** Median time to build a query was about 18 seconds with the LLM. It is about 3 seconds when the decision model handles the request. Ramp calls that 6 times faster. On the same multiple-choice questions in a test, Jev 1.14 was about 8 times faster than LLMs writing structured answers.
 - **The models.** TypeSafe’s Jev 1.14 as the decision model. The test also ran Gemini Decision 1 and GPT-6 Luna through decisions services, and GPT-6 Luna, Claude Haiku 5.5 and Gemini 3.1 Flash-Lite writing structured answers. Ramp does not name the LLM in its live process.
@@ -162,6 +166,7 @@ My worked example runs this on made-up reporting requests with the answers marke
 - **Cost.** In the test, every decision model cost less per request than every LLM. Jev’s cost was estimated from TypeSafe’s published price as of Dec. 9, 2026.
 - **An earlier test.** Picking the dataset for 157 requests, 89 of them real user questions with names removed. Jev 1.13 was right 97.4% of the time at a median of 0.16 seconds. The best LLM scored 97.7% but took several seconds.
 - **Dates.** A question can offer at most 255 options. Ramp offers the numbers 1 to 240 plus common larger counts, which it says cover 99.99% of its users’ custom date ranges.
+- **Not measured.** Ramp’s test compared decision models and LLMs on their own. It did not measure the accuracy of the full live system.
 - **What’s missing.** How many requests run live, what share the decision model handles, how often the last yes-or-no answer sends one to the LLM, live accuracy, and money saved.
 - **Other industries.** Jack & Jill and Harness figures come from their own reports, covered in my earlier posts. The logistics idea is mine.
 - **Independence.** Decision Layer, this blog, is not affiliated with Ramp, TypeSafe, Jack & Jill or Harness.
