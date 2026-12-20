@@ -22,7 +22,7 @@ snapshot:
   - label: "What changed"
     text: "A decision model made the choices that come from a fixed list. The LLM kept writing reports and running tools."
   - label: "Why an LLM alone falls short"
-    text: "An LLM gives no number for how sure it is. Adding more LLMs adds cost without adding that number."
+    text: "An LLM gives no reliable number for how sure it is. Adding more LLMs adds cost without adding one."
   - label: "What to do"
     text: "List every choice your LLM makes. Give the fixed-list ones to a decision model, and keep the writing with the LLM."
   - label: "What we haven’t checked"
@@ -46,9 +46,11 @@ The LLM gave no reliable number for how sure it was. So no one could tell when i
 
 Some of the systems tried to cover that risk with more LLMs. They asked several LLMs and had another one sum up. They added one more LLM to send weak work back.
 
-However, when coupled with a decision model, the LLM writes text and runs tools. The decision model makes the choices. A decision model is an AI that picks answers from a fixed list. For each option, it gives a percentage for how sure it is.
+However, when coupled with a decision model, most systems needed less LLM work, not more. The LLM writes text and runs tools. The decision model makes the fixed-list choices.
 
-The team built its own decision model, called MANTA, in a larger and a smaller version. It posted the results on Dec. 14 as a research report.
+A decision model is an AI that picks answers from a fixed list. For each option, it gives a percentage for how sure it is.
+
+The team built its own decision model, called MANTA. It comes in a larger and a smaller version.
 
 ## The workflow with five stages
 
@@ -74,13 +76,13 @@ The panel met only when MANTA was less than 70% sure. I call that cutoff the bar
 
 The test had 200 questions. The LLM panel alone got 58.5% right.
 
-Coupled with the larger MANTA, it got 87% right.
+With the larger MANTA answering first, the system got 87% right.
 
 On average, each answer took about 5 seconds.
 
 Before, the panel took about 30 seconds per question.
 
-The decision model decides what happens next: answer now, or call the panel.
+MANTA decides what happens next: answer now, or call the panel.
 
 ## How the ten systems compared
 
@@ -131,7 +133,7 @@ In three systems, MANTA on its own beat the original LLM setup. But it had train
 
 **What if the decision model is sure and wrong?** On data unlike its training, its percentages were less reliable. Set the bar on your own cases, and check it again when your cases change.
 
-**Were the original systems at their best?** Not always. In at least three systems, the team’s starting scores were well below what the original builders reported.
+**Were the original systems at their best?** Not always. In at least three systems, the team’s starting scores were well below what the original builders reported. With MANTA, one of them only climbed back to its builders’ published score.
 
 ### How to make the change in your own process
 
@@ -181,7 +183,7 @@ My worked example runs this on made-up cases with the answers marked. It counts 
 - **The LLM in MedChain.** A small open model, Qwen2.5-VL-7B, run locally.
 - **The debate panel.** Meissa, on 200 exam questions from the MedQA set. MANTA answered first, and the panel ran only below 70% certainty. Accuracy rose from 0.585 to 0.870 with the larger MANTA. Time per question fell from 29.7 to 5.1 seconds. Computing fell to 0.27 of the original.
 - **Cost units.** The report measures cost in each system’s own unit: API dollars, LLM calls or computing. For systems on paid LLMs, the dollar figures leave out MANTA’s own computers. For ClinicalAgents, the larger MANTA used 1.39 times the original computing. For TxAgent, it used 1.76 times.
-- **MANTA alone.** It beat the whole system on three test sets. Two of those sets, REFUGE and PubMedQA, were MANTA training sources, with test items held out.
+- **MANTA alone.** It beat the whole system on three test sets: ChestAgentBench, REFUGE and PubMedQA. Two of those sets, REFUGE and PubMedQA, were MANTA training sources, with test items held out.
 - **Starting scores.** The team’s MedRAX starting score was 0.435, against 0.63 published with an earlier GPT-4o. MedAgent-Pro started at 0.581, against 90% published, after the team replaced a step that relied on the answers. ClinicalAgents started at 0.418, against 0.51 published.
 - **Cost in the table.** MedRAX ran at 0.57 of its original GPT-4o cost. MARC ran at 0.54 of its original Gemini cost.
 - **Other rows.** MedAgent-Pro rose from 0.581 to 0.744 balanced accuracy with no GPT-4o calls. SPARK was a replay of past decisions: agreement with a reasoning LLM’s ratings rose from 0.72 to 0.89. ClinicalAgents rose from 0.418 to 0.510.
