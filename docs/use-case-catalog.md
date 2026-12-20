@@ -1657,6 +1657,29 @@ Most hosts could not be opened by the research tools this run (network policy); 
 - **isanakamishiro2, Databricks ai_decide v2.0 on 8 Japanese reviews (Qiita, Dec 19, 2026)**: choice + yes/no + score in one call; works with Japanese instructions. Community demo, thin. https://qiita.com/isanakamishiro2/items/18286a9aaa71b035ca7a
 - **openCoreEMR hermes-snap-judge (GitHub, Dec 18, 2026)**: SubQ Snap or Jev answers Hermes Agent's APPROVE/DENY/ESCALATE on shell commands; approve below 0.7 becomes ESCALATE; errors fail toward the person. No numbers. Community demo. https://github.com/openCoreEMR/hermes-snap-judge
 
+### Added 2026-12-20
+
+## Added Dec 20, 2026 (research r1220)
+
+- **Jev v. The Court: Jev 1.16 predicts 905 real US and Indian Supreme Court cases with the rulings hidden (awesamarth, GitHub + jaaj.awesamarth.dev, Dec 20, 2026)**: Jev reads the facts, then the oral-argument transcript chunk by chunk, and answers who wins plus each justice's vote. 11,339 calls for $2.23 in total. US (664 cases): 83.7% vs 66.9% for always picking the petitioner, AUC 0.90. Recent terms 2024–26 (n=119): 79.0% vs 67.2%. India (221): 67.4% vs 67.0% for always picking the appellant, so no better. Memory probe with the case name only, recent US cases: Jev 45%, Claude Opus 5.5 93%, GPT-6.2 97%, so the LLMs remember the outcomes. 20 live OT2026 predictions are hash-sealed.
+  - Independent result (plus a negative result for India). Single author, one day old. Legal. https://github.com/awesamarth/jaaj
+- **copilot-sdk-lab: a decision model gates which tools a local 8B LLM sales agent may use (claude4688, GitHub, Dec 20, 2026)**: Fictional coffee-machine shop on the GitHub Copilot SDK. The decision model judges intent, rule-rewrite attempts and mood, and that sets which tools the LLM may call. A pre-send check looks for invented products or prices. Self-play, 42 conversations: 6/6 discount scams refused, 6/6 no product pushed on an off-catalogue request, 5/6 sales to a budget student, 0 invented prices. Checking amounts with the decision model was "about the same as guessing", so that moved to code.
+  - Community demo (core code not public, decision model unnamed). Retail sales. https://github.com/claude4688/copilot-sdk-lab
+- **Programming the Loop experiment VIS: Jev vs vision LLMs vs a pixel diff on 54 storefront screenshots (meabs, Nov 3, 2026; HN Dec 19)**: Pre-registered. Checklist questions answered by Jev 1.14 gave 0/24 false alarms vs 16/24 for a 0.5% pixel diff (Holm p=0.0003). Jev caught 19/22 defects vs 22/22 for gemini-4-argon, missing a wrong cart total and blank pictures. 0.4 s vs 4.8 s and ~$0.00017 vs $0.0036 per screenshot. Asking "is anything wrong?" flagged 22/24 harmless changes.
+  - Independent result (small n, author-designed defects). Software QA. https://programmingtheloop.com/experiments/visual-checks/
+- **Christian Anderson: Tev1 vs Jev on a 6 GB GPU (dev.to, Dec 20, 2026)**: 80 questions (72 JevBench plus 8 own routing and claim checks). Jev 1.13 79/80 at 0.27 s; Tev1 4B 76/80 at 0.25 s, with all JevBench misses on "did the answer do what was asked"; Tev1 0.8B 54/80 at 0.03 s. Lifetime Jev spend: 2,183 calls for $0.26.
+  - Community demo. https://dev.to/iam-tech/tev1-vs-jev-on-a-6-gb-gpu-is-the-free-local-decision-model-good-enough-4339
+- **OAra-Instinct 1.7B / 0.6B decision sidecar for local agents (OAra Labs, Hugging Face, Show HN Dec 19, 2026)**: One encoder pass handles tool surfacing, skill surfacing, an allow/block/escalate guard and 9B/27B routing. With a local 9B agent on 36 tasks: 26 → 30 solved, prompt tokens −16%, median turn latency 3.2 → 2.0 s. Guard: 0/898 false positives but 71.3% hijack recall (InjecAgent).
+  - Vendor claim. https://huggingface.co/OAraLabs/OAra-Instinct-1.7B
+- **Darren Lester (GDE): Gemini Decision 1 → 2 in a three-tier code-review rubric and a PR skill router (dev.to, Dec 19, 2026)**: The decision model passes or fails diff assertions, and uncertain ones go to an LLM critic. Decision 2 halved false escalations on one real commit (2 of 8 assertions), took 705 ms (~15% faster), and was less confident on checks it can't verify. In the PR router it dropped an irrelevant skill (0.837 → 0.362), 670 → 245 ms.
+  - Community demo. https://dev.to/gde/gemini-decision-2-in-practice-upgrading-real-benchmarks-gotchas-41mb
+- **isanakamishiro2: Databricks ai_decide on product damage photos (Qiita, Dec 20, 2026)**: 9 labelled illustrations as a first screen for returns. 7/9 right: chips, cracks and a crushed box caught, all 4 undamaged photos right, a scuff and a stain missed. ~0.5 s per image.
+  - Community demo. Retail returns. https://qiita.com/isanakamishiro2/items/a49d4e8452264d3093b1
+- **chataclaw: jev-pii-checker CLI (dev.to + Zenn, Dec 20, 2026)**: Regex finds candidates and Jev judges context and sensitivity. On 40 held-out documents: 100% precision and recall on entity types and 38/40 sensitivity calls, measured after fixes; the first blind run had 85% F1 on names and 87.5% on sensitivity.
+  - Community demo. Privacy / compliance. https://dev.to/chataclaw/judge-how-sensitive-personal-information-is-from-its-context-jev-pii-checker-a-cli-that-asks-jev-5ggi
+- **takurot: ProofLens, Decisions API plus Lean 4 to find where code contradicts a written deploy rule (Qiita, Dec 20, 2026; 2nd place, Build with OpenAI Tokyo)**: The Decisions API classifies 8 cases as allow, deny or not covered from the requirement text, and Lean 4 checks the implementation. 2 mismatches before the fix, 8/8 after.
+  - Community demo (hackathon). https://qiita.com/takurot/items/41dcb2852541463b448e
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
