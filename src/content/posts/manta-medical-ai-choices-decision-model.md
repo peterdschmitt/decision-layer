@@ -14,7 +14,7 @@ stats:
   - value: "9 of 10"
     label: "medical AI systems that scored higher"
   - value: "39%"
-    label: "fewer LLM calls from deciding only if work moves on"
+    label: "fewer LLM calls when MANTA decided if work moved on"
 statsNote: "All figures come from one research report posted Dec. 14, 2026. The team that built the decision model ran the tests, on public medical test sets, not on patients."
 snapshot:
   - label: "Why it matters"
@@ -38,7 +38,7 @@ sources:
 
 Max Van Puyvelde and colleagues at Stanford and Ghent University took medical AI systems that other groups had built. They let a decision model make the choices that come from a fixed list. Nine of the ten systems scored higher.
 
-In one system, LLM calls fell by three-quarters. Its score went up.
+In one system, MedChain, LLM calls fell by three-quarters. Its score went up too.
 
 Stop using LLMs alone. In these systems, an LLM made every choice in words. It picked which tool to use, when to stop and which answer to give.
 
@@ -70,9 +70,11 @@ One handoff did much of the work. When MANTA only decided whether work moved on,
 
 Another system had a panel of LLMs debate each question from a medical licensing exam. The team let MANTA answer first.
 
-The panel met only when MANTA was less than 70% sure. That level of certainty is the bar.
+The panel met only when MANTA was less than 70% sure. I call that cutoff the bar.
 
-The test had 200 questions. With the larger MANTA, accuracy rose 28.5 points.
+The test had 200 questions. The LLM panel alone got 58.5% right.
+
+Coupled with the larger MANTA, it got 87% right.
 
 On average, each answer took about 5 seconds.
 
@@ -82,9 +84,9 @@ The decision model decides what happens next: answer now, or call the panel.
 
 ## How the ten systems compared
 
-| System | What it does | With the decision model |
+| System | What it does | With MANTA |
 | --- | --- | --- |
-| MedRAX | Answers chest X-ray questions with six image tools | Higher score, at about half the LLM cost |
+| MedRAX | Answers chest X-ray questions with six image tools | Higher score, at 57% of the LLM cost |
 | MedChain | Moves a case through five stages, from department to treatment | Higher score, a quarter of the LLM calls |
 | Meissa | A panel of LLMs debates exam questions | Much higher score, the panel meets less often |
 | AgentClinic | Simulates a doctor interviewing a patient | Higher score, lower LLM cost |
@@ -99,13 +101,13 @@ The one miss was the intensive-care search. Those records were far longer than M
 
 ## What it means for you
 
-**Money.** Fewer LLM calls mean smaller LLM bills. But in two systems, the larger MANTA used more computing in total than the original setup.
+**Money.** Fewer LLM calls mean less spent on LLMs. But in two systems, the larger MANTA used more computing in total than the original setup.
 
-**Speed.** In the debate panel, each answer came back about 6 times faster. Most questions never reached the panel.
+**Speed.** In the debate panel, each answer came back about 6 times faster.
 
 **Risk.** Each choice now comes with a percentage. In the debate panel, a choice below the bar went back to the LLMs. A panel of LLMs gives no such number.
 
-**Quality.** This surprised me. MedChain made a quarter of the LLM calls and scored higher. On every fixed-list choice, MANTA did better than the panel of LLMs.
+**Quality.** This surprised me. MedChain made a quarter of the LLM calls and scored higher. On each of MedChain’s fixed-list stages, MANTA scored higher than the panel of LLMs.
 
 **Customers.** For a patient or a customer, the gain is a faster answer that scored better in testing. In this study, no patient saw any of it.
 
@@ -182,6 +184,9 @@ My worked example runs this on made-up cases with the answers marked. It counts 
 - **MANTA alone.** It beat the whole system on three test sets. Two of those sets, REFUGE and PubMedQA, were MANTA training sources, with test items held out.
 - **Starting scores.** The team’s MedRAX starting score was 0.435, against 0.63 published with an earlier GPT-4o. MedAgent-Pro started at 0.581, against 90% published, after the team replaced a step that relied on the answers. ClinicalAgents started at 0.418, against 0.51 published.
 - **Cost in the table.** MedRAX ran at 0.57 of its original GPT-4o cost. MARC ran at 0.54 of its original Gemini cost.
+- **Other rows.** MedAgent-Pro rose from 0.581 to 0.744 balanced accuracy with no GPT-4o calls. SPARK was a replay of past decisions: agreement with a reasoning LLM’s ratings rose from 0.72 to 0.89. ClinicalAgents rose from 0.418 to 0.510.
+- **The miss.** ClinSeekAgent’s intensive-care records run far past the 4,096 tokens of text MANTA reads at once.
+- **Why keep agents.** The authors say agents stay valuable “where information must first be gathered,” as in AgentClinic’s patient dialogue.
 - **AgentClinic.** The score rose from 0.158 to 0.450 at 0.75 of the original LLM cost. Some setups ran on fewer than all 120 cases because the team hit its LLM spending limit.
 - **Reliability of percentages.** On data from its training sources, MANTA’s percentages matched its hit rate closely. On 18 outside data sets, they matched less well.
 - **Who ran the tests.** The ten systems were built by other groups. The team that built MANTA ran every test, so I grade the report as the builders’ own account.
