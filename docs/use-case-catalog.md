@@ -1680,6 +1680,31 @@ Most hosts could not be opened by the research tools this run (network policy); 
 - **takurot: ProofLens, Decisions API plus Lean 4 to find where code contradicts a written deploy rule (Qiita, Dec 20, 2026; 2nd place, Build with OpenAI Tokyo)**: The Decisions API classifies 8 cases as allow, deny or not covered from the requirement text, and Lean 4 checks the implementation. 2 mismatches before the fix, 8/8 after.
   - Community demo (hackathon). https://qiita.com/takurot/items/41dcb2852541463b448e
 
+### Added 2026-12-21
+
+- **NTT East: rules → Strands Decider → Claude Haiku 4.5 for routing call-center conversations to a human desk (Shichijo Yuhi, NTT East, AI Builders Day 2026 talk, Dec 19, 2026)**: 42 conversations, four setups. LLM only: 97.6%, 996 ms, $0.0323. Rules → LLM: 97.6%, 691 ms. Rules → Strands Decider v2 E2B → LLM: 95.2%, 257 ms, LLM called on 8/42, $0.44–0.88 because of the GPU. Rules only: 66.7%, 41 ms. Hosting test on an NVIDIA L4: Lambda Managed Instances returned 77/100 HTTP 429s, SageMaker 0. The speaker's conclusion: at low volume a cheap LLM can be cheaper than a self-hosted decision model.
+  - Published case (company test), n=42. Customer service / telecom. https://speakerdeck.com/shichijoyuhi/20261219-ai-builders-day-2026-decision-upload (summary: https://qiita.com/revsystem/items/affcca6225d495ecfc89)
+- **ops-judge: rules → decision model (Kev-4B/Jev) → LLM → human for CI failure triage, scored on GitHub's own rerun history (KJLavender, GitHub, created Nov 1, updated Dec 21, 2026)**: 287 real failed jobs from 14 OSS repos. Always rerun 80.5%; LLM raw 63.1%, calibrated 82.9% (81.9% on unseen repos); Kev-4B calibrated 80.3%. Default policy: 71 automatic reruns (90% worked), 199 sent to a person; with `--rerun-above 0.7`: 249 reruns (86% worked), 21 sent to a person. Estimated saving about 3–9% of engineer time. Alerts lab: 8 pages, 0 false, 0 missed out of 14 alerts.
+  - Independent result, close to negative. DevOps. https://github.com/KJLavender/ops-judge
+- **El Agente Gráfico v3: Jev matches 99.6% of an LLM router's decisions in a chemistry-agent runtime (Aspuru-Guzik group, arXiv 2602.17902v3, Dec 18, 2026)**: Typed-graph runtime with an LLM-routed graph: 71–81% lower LLM API cost and 29–53% shorter runs than multi-agent. On recorded routing inputs, Jev matched 99.6% of the LLM router's decisions, with lower median latency and fees.
+  - Independent result (academic; abstract only, agreement rather than correctness). Science / labs. https://arxiv.org/abs/2602.17902
+- **Linjoy: vector gate + Gemini Decision 2 for multilingual concept deduplication (fadonmez, GitHub, Dec 20, 2026)**: 2,300 LLM-written pairs across 23 languages. False merges: vector 865, Gemini 3.1 Flash Lite 58, decision-only and hybrid 0. Tuned hybrid: 97.55% F1 with 0 false merges, $0.235 for the whole run.
+  - Published case (company test), synthetic data. EdTech. https://github.com/fadonmez/multilingual-concept-dedup-benchmark
+- **EstateBench: EstateDrawer's 439M local model vs 13 LLMs and decision APIs on 226 estate documents (EstateDrawer, Dec 19, 2026)**: 0 false positives for every model. Jev 1.16: F1 98.45%, 199 ms, $0.16 per 10k files. Gemini Decision 2: 99.49%, $0.51. Gemini Decision 1: 96.30%. Both decision APIs reach 100% after one threshold change. GPT-6.2 Sol 100% at $10.24 per 10k; Claude Fable 5.2 98.96% at $73.63. Vendor model: 100%, 49 ms, $0.
+  - Vendor claim (own product, files built for the test). Legal / estate. https://estatedrawer.com/blog/estatebench/
+- **jev-handoff: Jev decides when a store chatbot should hand a chat to a manager (notix3333, GitHub, Dec 20, 2026)**: 1,000 synthetic dialogues, 40 test. At the 50% threshold: 87.5% accuracy, 95% recall, 4 false handoffs (all after a change of intent).
+  - Community demo. Retail customer service. https://github.com/notix3333/jev-handoff
+- **JevSched: a pretrained System One model as a job-shop scheduler (Zhang et al., arXiv 2612.30503, Dec 18, 2026)**: The Sys-1 model scores candidate operations and machines inside a search over schedules. Claims the lowest average gap to state-of-the-art solutions among heuristic, learned and LLM-based methods, tested with 8 Sys-1 models.
+  - Independent result (academic benchmarks; abstract only). Manufacturing. https://arxiv.org/abs/2612.30503
+- **tanaikech: Gemini Decisions API vs generative Gemini at Othello and chess (GitHub Dec 19–20, dev.to Dec 21, 2026)**: 60-game round-robin, 3,819 moves, $24.02. Gemini Decision 2 beat Decision 1 8–0 and lost 0–8 to Gemini 3.8 Flash (normal run).
+  - Community demo. https://github.com/tanaikech/gemini-decisions-board-arena
+- **Zero-LLM cross-lingual MCP dispatch over Indian statutes (VaidhyaMegha, arXiv 2612.29724, Dec 17, 2026)**: Embedding/graph "decision model" modes route queries in 22 Indian languages to tools in 1.5 ms, with 96.43–100% dispatch. Live-DB accuracy 67.76% vs 21.50% for a 7.6B Cypher model.
+  - Vendor claim (authors' company; own classifier heads, not a typed-decision product). Legal / public sector. https://arxiv.org/abs/2612.29724
+- **GENDA: a customer-site support chatbot moved from RAG + LLM to Jev choosing pre-written answers (2lu3, GENDA tech blog on Zenn, Dec 21, 2026)**: Yes/no checks for feedback, thanks or wants-a-human, then a Choice among canned answers; answers only above measured thresholds, otherwise hands over to a person. Switched for predictability and to avoid prompt re-tuning. No numbers; in development.
+  - Published case (company, in development), thin. Entertainment / customer service. https://zenn.dev/genda_jp/articles/2fc7aecf75c607
+- **Thinking, Fast and Faster: early exit for Kev decision models (NYU, GitHub, Dec 21, 2026)**: 1.18× / 1.59× / 1.69× faster on Kev 0.8B / 4B / 9B, with the same answer on at least 99.2% of unseen-task examples.
+  - Independent result (method). https://github.com/msradam/tff-paper
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
