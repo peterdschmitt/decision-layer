@@ -35,19 +35,19 @@ sources:
 
 A customer tells an automated help desk: “My package arrived, but my credit card shows a double charge. Please fix it.” The system has to hand the customer to a person. Which desk should it pick?
 
-Shichijo Yuhi is an engineer at NTT East, a Japanese telecom company. Shichijo tested that question four ways. The results went up at an AWS user conference in Japan on Dec. 19.
+Shichijo Yuhi is an engineer at NTT East, a Japanese telecom company. Shichijo tested that question four ways. Shichijo presented the results at an AWS user-group conference in Japan on Dec. 19.
 
 The right answer for that customer is billing. The choices were billing, delivery, tech support and a general front desk.
 
-Stop using LLMs alone. In this test, the LLM alone was right on all but one of 42 conversations.
-
-But it gave no reliable number for how sure it was. No one could tell in advance which pick would be wrong. That is an unknown risk.
-
-However, when coupled with a decision model, the LLM chose a desk for only 8 conversations. With rules alone in front of it, the LLM chose 30.
-
-Handoffs came about 4 times faster than with the LLM alone.
-
 A decision model is an AI that picks answers from a fixed list. For each option, it gives a percentage for how sure it is.
+
+Stop using LLMs alone. In this test, the LLM alone picked the right desk for all but one of 42 conversations. It was also the slowest AI setup, and it was asked about every one.
+
+The LLM gave no reliable number for how sure it was. No one could tell in advance which pick would be wrong. That is an unknown risk.
+
+However, when coupled with a decision model, the LLM had far less to do. With simple rules in front of it, the LLM still chose for 30 conversations. Adding a decision model after the rules cut that to 8.
+
+The system picked a desk about 4 times faster than the LLM alone.
 
 Then came the bill. At this small volume, the setup with the decision model cost far more than the LLM alone.
 
@@ -88,7 +88,9 @@ In my view, the lesson is volume. A rented server costs about the same per hour 
 
 **A switch in the middle.** Shichijo puts the choice behind one small program. Rules, a decision model or an LLM can sit behind it, and a team can swap them without touching the rest of the process.
 
-**Old and new side by side.** In one design, each request goes to both the current method and the new one. The current answer is used, both are recorded, and staff confirm the right desk where they disagree.
+**Old and new side by side.** In one design, each request goes to both the current method and the new one.
+
+The current answer is used. Both answers are recorded. Staff confirm the right desk where they disagree.
 
 **A slow switch-over.** For live use, a second design sends one case in ten to the new version.
 
@@ -100,7 +102,7 @@ In my view, the lesson is volume. A rented server costs about the same per hour 
 
 **Risk.** The decision model’s setup made one more mistake than the LLM alone. Rules alone picked the wrong desk for a third of the conversations.
 
-**Revenue.** In my view, a customer who reaches the right person on the first try is more likely to stay. The test did not measure that.
+**Revenue.** The test did not measure revenue. Count how often a wrong desk forces a second handoff in your own records.
 
 ### Decision models in other industries
 
@@ -155,12 +157,13 @@ My worked example runs this on made-up conversations with the right desk marked.
 
 - **The source.** Slides by Shichijo Yuhi of NTT East for a talk at AI Builders Day 2026, an AWS user-group conference in Japan, on Dec. 19, 2026. The slides were posted to Speaker Deck on Dec. 18. The talk title translates as “Designing agents that don’t let the LLM decide everything.” I read all 23 slides in Japanese. An attendee’s notes on Qiita, Dec. 21, match them.
 - **Status.** A test and a design example. The slides do not say the setup is live at NTT East, and they do not report live results.
+- **The example customer.** The double-charge message is the example on Shichijo’s slide, translated from Japanese.
 - **The test.** 42 conversations, one run. The slides do not say whether they were real or written for the test. One mistake more or less could be chance.
 - **The models.** Strands Decider v2, in its smallest size, as the decision model. Claude Haiku 4.5 as the LLM. Rules written in code.
 - **Accuracy.** LLM only, 41 of 42. Rules then LLM, 41 of 42. Rules, decision model, then LLM, 40 of 42. Rules only, 28 of 42.
 - **LLM calls.** 42, 30, 8 and 0 of 42. The cut from 42 to 8 is the 81%.
 - **Speed.** Average wait 996 milliseconds for the LLM only, 691 for rules then LLM, 257 with the decision model and 41 for rules only. 996 against 257 is the “4x.”
-- **Cost.** Estimated at AWS’s public Tokyo prices for the same 42 conversations. The decision-model setup cost 13.7 to 27.1 times the LLM-only setup, almost all of it the graphics-chip server. Rules alone cost almost nothing. The slides give a range but don’t say why.
+- **Cost.** Estimated at AWS’s public Tokyo prices for the same 42 conversations. The decision-model setup cost 13.7 to 27.1 times the LLM-only setup, almost all of it the graphics-chip server. Rules then LLM cost the least of the three AI setups. Rules alone cost almost nothing. The slides give a range but don’t say why.
 - **Handoff to the LLM.** The slides say the LLM is called when no rule matched and the decision model’s answer fell outside its criteria. They do not give the bar. The 0.85 in my code is my own.
 - **Hosting.** On one test server type, 77 of 100 requests sent in a row failed without a queue in front. Starting from zero servers took about 3 to 10 minutes, depending on the AWS service.
 - **Amazon.** The slides also cite Amazon’s published move of its internal ticket labels from an LLM to Strands Decider. That is Amazon’s claim, not NTT East’s test.
@@ -169,6 +172,6 @@ My worked example runs this on made-up conversations with the right desk marked.
 
 ## One next step
 
-An NTT East engineer put a decision model between rules and an LLM. Handoffs got about 4 times faster, and LLM calls fell sharply. At small volume, the server cost more than the LLM it replaced. Before you switch, price it at your real volume.
+An NTT East engineer put a decision model between rules and an LLM. Handoffs got about 4 times faster, and LLM calls fell sharply. At small volume, the server cost more than the LLM calls it saved. Before you switch, price it at your real volume.
 
 My worked example shows how to build the chain and find your break-even point. Subscribe below for access.
