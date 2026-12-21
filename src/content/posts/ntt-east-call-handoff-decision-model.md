@@ -12,7 +12,7 @@ stats:
   - value: "4x"
     label: "faster handoffs with the decision model in the chain"
   - value: "81%"
-    label: "fewer LLM calls on the same test conversations"
+    label: "fewer LLM calls than the LLM alone"
   - value: "About 14x"
     label: "the LLM-only cost or more, at tiny volume"
 statsNote: "All figures come from one engineer’s conference slides, Dec. 19, 2026. The test used 42 conversations and ran once. It is a design example, not a live system."
@@ -35,19 +35,19 @@ sources:
 
 A customer tells an automated help desk: “My package arrived, but my credit card shows a double charge. Please fix it.” The system has to hand the customer to a person. Which desk should it pick?
 
-Shichijo Yuhi is an engineer at NTT East, a Japanese telecom company. Shichijo tested that question four ways. Shichijo presented the results at an AWS user-group conference in Japan on Dec. 19.
+The choices were billing, delivery, tech support and a general front desk. The right answer is billing.
 
-The right answer for that customer is billing. The choices were billing, delivery, tech support and a general front desk.
+Shichijo Yuhi is an engineer at NTT East, a Japanese telecom company. Shichijo tested that question four ways. Shichijo presented the results at an AWS user-group conference in Japan on Dec. 19.
 
 A decision model is an AI that picks answers from a fixed list. For each option, it gives a percentage for how sure it is.
 
-Stop using LLMs alone. In this test, the LLM alone picked the right desk for all but one of 42 conversations. It was also the slowest AI setup, and it was asked about every one.
+Stop using LLMs alone. In this test, the LLM alone picked the right desk for all but one of 42 conversations. It was also the slowest AI setup. It was asked about every conversation.
 
-The LLM gave no reliable number for how sure it was. No one could tell in advance which pick would be wrong. That is an unknown risk.
+In my view, that is the problem. A decision model gives a percentage for every desk. The LLM gave only a pick. Without that number, each LLM pick is an unknown risk.
 
 However, when coupled with a decision model, the LLM had far less to do. With simple rules in front of it, the LLM still chose for 30 conversations. Adding a decision model after the rules cut that to 8.
 
-The system picked a desk about 4 times faster than the LLM alone.
+With rules and the decision model in front, a desk was picked about 4 times faster than by the LLM alone.
 
 Then came the bill. At this small volume, the setup with the decision model cost far more than the LLM alone.
 
@@ -118,7 +118,9 @@ The current answer is used. Both answers are recorded. Staff confirm the right d
 
 **When does the decision model pay for itself?** The slides don’t say. In my view, it pays once your volume spreads the server’s cost thin enough. Work it out with your own prices and your own volume.
 
-**Why did the decision model’s setup still call the LLM?** Some conversations didn’t fit. Those went to the LLM, as the design intends.
+**Rules then LLM was as accurate and the cheapest. Why add a decision model?** Speed and fewer LLM calls.
+
+Behind the rules, the decision model cut the LLM’s share by about three-quarters. It also cut the wait by more than half. Whether that pays for a server depends on your volume.
 
 ### How to make the change in your own process
 
