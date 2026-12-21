@@ -1,5 +1,5 @@
 ---
-title: "In an NTT East test, a decision model made call handoffs 4x faster but cost more"
+title: "An NTT East engineer found a decision model made customer handoffs 4x faster but cost more"
 dek: "Stop using LLMs alone, but count your volume first. An NTT East engineer cut LLM calls sharply with a decision model. At small volume, the rented server cost more than the LLM."
 kind: Reality check
 readMinutes: 8
@@ -13,8 +13,8 @@ stats:
     label: "faster handoffs with the decision model in the chain"
   - value: "81%"
     label: "fewer LLM calls on the same test conversations"
-  - value: "14x or more"
-    label: "the LLM-only cost, at this very small volume"
+  - value: "About 14x"
+    label: "the LLM-only cost or more, at tiny volume"
 statsNote: "All figures come from one engineer’s conference slides, Dec. 19, 2026. The test used 42 conversations and ran once. It is a design example, not a live system."
 snapshot:
   - label: "Why it matters"
@@ -31,20 +31,21 @@ sources:
   - title: "Shichijo Yuhi (NTT East): Designing agents that don’t let the LLM decide everything, AI Builders Day 2026 slides (Speaker Deck, in Japanese)"
     url: https://speakerdeck.com/shichijoyuhi/20261219-ai-builders-day-2026-decision-upload
     grade: Company report
-  - title: "revsystem: AI Builders Day 2026 attendee notes (Qiita, Dec. 21, 2026, in Japanese)"
-    url: https://qiita.com/revsystem/items/affcca6225d495ecfc89
-    grade: Independent reporting
 ---
 
-A customer writes to an automated help desk: “My package arrived, but my credit card shows a double charge. Please fix it.” The system has to hand the customer to a person. Which desk should it pick?
+A customer tells an automated help desk: “My package arrived, but my credit card shows a double charge. Please fix it.” The system has to hand the customer to a person. Which desk should it pick?
 
-Shichijo Yuhi, an engineer at NTT East, the Japanese telecom company, tested that question four ways. Shichijo showed the results at an AWS user conference in Japan on Saturday.
+Shichijo Yuhi is an engineer at NTT East, a Japanese telecom company. Shichijo tested that question four ways. The results went up at an AWS user conference in Japan on Dec. 19.
 
 The right answer for that customer is billing. The choices were billing, delivery, tech support and a general front desk.
 
-Stop using LLMs alone. When an LLM picks the desk, it gives no reliable number for how sure it is. Every handoff carries an unknown risk.
+Stop using LLMs alone. In this test, the LLM alone was right on all but one of 42 conversations.
 
-However, when coupled with a decision model, the LLM chose a desk for only 8 of 42 test conversations. Handoffs came about 4 times faster.
+But it gave no reliable number for how sure it was. No one could tell in advance which pick would be wrong. That is an unknown risk.
+
+However, when coupled with a decision model, the LLM chose a desk for only 8 conversations. With rules alone in front of it, the LLM chose 30.
+
+Handoffs came about 4 times faster than with the LLM alone.
 
 A decision model is an AI that picks answers from a fixed list. For each option, it gives a percentage for how sure it is.
 
@@ -52,9 +53,9 @@ Then came the bill. At this small volume, the setup with the decision model cost
 
 ## The four setups
 
-Shichijo ran the same 42 conversations through four setups. The first sent every conversation to an LLM, Claude Haiku. It picked the right desk 41 times.
+Shichijo ran the same 42 conversations through each setup. The first sent every conversation to an LLM, Claude Haiku. It picked the right desk 41 times.
 
-The second tried fixed rules first. A rule might send a call on a dedicated phone line straight to its desk. Rules settled some conversations, and the LLM took the rest. It also got 41 right.
+The second tried fixed rules first. Rules settled 12 conversations, and the LLM took the rest. This setup also got 41 right.
 
 The third added a decision model between the rules and the LLM. It used Strands Decider, an open decision model from AWS. The LLM chose only when the decision model could not settle it. This setup got 40 right.
 
@@ -71,7 +72,7 @@ The fourth used rules alone, with no AI. It got only 28 right.
 
 The decision model does not run on a pay-per-use service here. It needs a graphics-chip server. Shichijo priced that server at AWS’s public hourly rates.
 
-For these test conversations, the setup with the decision model cost at least 14 times as much as the LLM alone. Almost all of that was the server. Rules in front of the LLM cost the least of the three AI setups.
+For these test conversations, the setup with the decision model cost about 14 times as much as the LLM alone, or more. Almost all of that was the server. Rules in front of the LLM cost the least of the three AI setups.
 
 Shichijo said it plainly on a slide. For problems a cheap LLM can handle, leaving them to the LLM may cost less.
 
@@ -87,15 +88,17 @@ In my view, the lesson is volume. A rented server costs about the same per hour 
 
 **A switch in the middle.** Shichijo puts the choice behind one small program. Rules, a decision model or an LLM can sit behind it, and a team can swap them without touching the rest of the process.
 
-**Old and new side by side.** In Shichijo’s design for live use, the current method handles most cases. The new one handles a tenth. Where the two disagree, staff confirm the right desk.
+**Old and new side by side.** In one design, each request goes to both the current method and the new one. The current answer is used, both are recorded, and staff confirm the right desk where they disagree.
+
+**A slow switch-over.** For live use, a second design sends one case in ten to the new version.
 
 ## What it means for you
 
-**Money.** A decision model on your own rented server pays off only at volume. At 42 conversations, the LLM was far cheaper.
+**Money.** In my view, a decision model on your own rented server pays off only at high volume. At 42 conversations, the LLM was far cheaper.
 
-**Customers.** The time to pick a desk fell from about a second to a quarter of a second. Rules alone had already cut it to under a second.
+**Customers.** The time to pick a desk fell to about a quarter of a second. Rules in front of the LLM had already cut it to under a second.
 
-**Risk.** The decision model’s setup sent one more customer of 42 to the wrong desk. Rules alone sent a third of them to the wrong desk.
+**Risk.** The decision model’s setup made one more mistake than the LLM alone. Rules alone picked the wrong desk for a third of the conversations.
 
 **Revenue.** In my view, a customer who reaches the right person on the first try is more likely to stay. The test did not measure that.
 
@@ -107,13 +110,11 @@ In my view, the lesson is volume. A rented server costs about the same per hour 
 
 ### The hard questions
 
-**Is 42 conversations enough?** No. One more mistake in 42 could be chance. Test on thousands of your own conversations.
+**Why not keep the LLM alone? It was the most accurate here.** By one conversation, in a small test. It was also the slowest AI setup, and it gave no reliable number for how sure it was.
 
-**Where did the 42 come from?** The slides don’t say. They also don’t give the bar the decision model had to clear.
+**Is this test big enough to decide on?** No. Test on thousands of your own conversations.
 
-**Is NTT East using this live?** The slides show a design for live use. They don’t report live results.
-
-**When does the decision model pay for itself?** When your volume spreads the server’s cost thin enough. Work it out with your own prices and your own volume.
+**When does the decision model pay for itself?** The slides don’t say. In my view, it pays once your volume spreads the server’s cost thin enough. Work it out with your own prices and your own volume.
 
 **Why did the decision model’s setup still call the LLM?** Some conversations didn’t fit. Those went to the LLM, as the design intends.
 
@@ -154,12 +155,12 @@ My worked example runs this on made-up conversations with the right desk marked.
 
 - **The source.** Slides by Shichijo Yuhi of NTT East for a talk at AI Builders Day 2026, an AWS user-group conference in Japan, on Dec. 19, 2026. The slides were posted to Speaker Deck on Dec. 18. The talk title translates as “Designing agents that don’t let the LLM decide everything.” I read all 23 slides in Japanese. An attendee’s notes on Qiita, Dec. 21, match them.
 - **Status.** A test and a design example. The slides do not say the setup is live at NTT East, and they do not report live results.
-- **The test.** 42 conversations, one run. The slides do not say whether they were real or written for the test.
+- **The test.** 42 conversations, one run. The slides do not say whether they were real or written for the test. One mistake more or less could be chance.
 - **The models.** Strands Decider v2, in its smallest size, as the decision model. Claude Haiku 4.5 as the LLM. Rules written in code.
 - **Accuracy.** LLM only, 41 of 42. Rules then LLM, 41 of 42. Rules, decision model, then LLM, 40 of 42. Rules only, 28 of 42.
 - **LLM calls.** 42, 30, 8 and 0 of 42. The cut from 42 to 8 is the 81%.
 - **Speed.** Average wait 996 milliseconds for the LLM only, 691 for rules then LLM, 257 with the decision model and 41 for rules only. 996 against 257 is the “4x.”
-- **Cost.** Estimated at AWS’s public Tokyo prices for the same 42 conversations. The decision-model setup cost 14 to 27 times the LLM-only setup, almost all of it the graphics-chip server. Rules alone cost almost nothing. The slides give a range because of the server options.
+- **Cost.** Estimated at AWS’s public Tokyo prices for the same 42 conversations. The decision-model setup cost 13.7 to 27.1 times the LLM-only setup, almost all of it the graphics-chip server. Rules alone cost almost nothing. The slides give a range but don’t say why.
 - **Handoff to the LLM.** The slides say the LLM is called when no rule matched and the decision model’s answer fell outside its criteria. They do not give the bar. The 0.85 in my code is my own.
 - **Hosting.** On one test server type, 77 of 100 requests sent in a row failed without a queue in front. Starting from zero servers took about 3 to 10 minutes, depending on the AWS service.
 - **Amazon.** The slides also cite Amazon’s published move of its internal ticket labels from an LLM to Strands Decider. That is Amazon’s claim, not NTT East’s test.
