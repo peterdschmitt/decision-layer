@@ -69,9 +69,9 @@ The fourth used rules alone, with no AI. It got only 28 right.
 
 ## The bill
 
-The decision model does not run on a pay-per-use service here. It runs on a graphics-chip server that NTT East’s engineer rents from AWS by the hour.
+The decision model does not run on a pay-per-use service here. It needs a graphics-chip server. Shichijo priced that server at AWS’s public hourly rates.
 
-For these test conversations, the LLM-only setup was the cheapest of the three that used AI. The setup with the decision model cost at least 14 times as much. Almost all of that was the server.
+For these test conversations, the setup with the decision model cost at least 14 times as much as the LLM alone. Almost all of that was the server. Rules in front of the LLM cost the least of the three AI setups.
 
 Shichijo said it plainly on a slide. For problems a cheap LLM can handle, leaving them to the LLM may cost less.
 
@@ -91,9 +91,9 @@ In my view, the lesson is volume. A rented server costs about the same per hour 
 
 ## What it means for you
 
-**Money.** A decision model on your own rented server pays off only at volume. At 42 conversations, the LLM was far cheaper. Some decision models are sold by the call instead, which changes the math.
+**Money.** A decision model on your own rented server pays off only at volume. At 42 conversations, the LLM was far cheaper.
 
-**Customers.** The wait for a handoff fell from about a second to a quarter of a second. On a live call, that is the difference between a pause and none.
+**Customers.** The time to pick a desk fell from about a second to a quarter of a second. Rules alone had already cut it to under a second.
 
 **Risk.** The decision model’s setup sent one more customer of 42 to the wrong desk. Rules alone sent a third of them to the wrong desk.
 
