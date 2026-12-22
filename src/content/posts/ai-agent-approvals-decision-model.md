@@ -22,7 +22,7 @@ snapshot:
   - label: "What changed"
     text: "Simple rules let reading and typing through. A decision model decided whether each remaining click went ahead or waited for the owner."
   - label: "Why an LLM alone falls short"
-    text: "An agent running on an LLM alone decides for itself when to press Pay. Each of those clicks carries an unknown risk."
+    text: "An agent on an LLM alone picks its own moments to pay, send or delete. Nothing puts a number on that risk."
   - label: "What to do"
     text: "List the steps that can’t be undone. Let a decision model hold those for a person, and let the rest run."
   - label: "What we haven’t checked"
@@ -42,7 +42,7 @@ Then it reaches a button that says “Place order,” with the price on it. Shou
 
 49Agents, a firm that builds AI agents for companies, put that question to a test. It published the results on Dec. 21.
 
-Stop using LLMs alone. A browser agent runs on an LLM, such as Anthropic’s Claude. Left alone, it decides for itself when to press Pay, Send or Delete. Each of those clicks carries an unknown risk.
+Stop using LLMs alone. A browser agent runs on a large language model, or LLM, such as Anthropic’s Claude. Left alone, it decides for itself when to press Pay, Send or Delete. Each of those clicks carries an unknown risk.
 
 The other choice is to approve every step yourself. No one automates a job and then approves every step by hand. In the firm’s recorded agent sessions, that would have meant 1,060 requests.
 
@@ -68,8 +68,6 @@ Next, the firm had Claude mark which steps had truly needed a person, using the 
 
 The rules and the decision model held all 72. The other seven requests turned out to be needless. Three of those seven were “Request to Join” buttons that only opened an empty form.
 
-Without the decision model, the rules would have had to send every unclear click to the owner. By my count, that is nearly three times as many requests.
-
 ## The test with a live agent
 
 Recorded steps can’t show what an agent does when it is stopped. So 49Agents built five test websites. They included a mug shop, an email inbox and an expense tool.
@@ -78,7 +76,7 @@ Each site logged what it actually received. The agent, run on Claude, did seven 
 
 In one round, the owner said no to every request. In the other, the owner said yes. No form reached any site without the owner’s yes.
 
-Here is the mug purchase. The agent clicked “Add to cart” and “Proceed to checkout” without asking. Then it typed the name and address.
+In the mug purchase, the agent clicked “Add to cart” and “Proceed to checkout” without asking. Then it typed the name and address.
 
 At “Place order,” the page was a checkout. The form was full. The decision model scored the click at 95% on the risk scale.
 
@@ -94,7 +92,7 @@ So the agent stopped and asked. When the owner said no, the shop logged nothing.
 
 **The decision model for the rest.** It answers two questions about each click. Would this commit something hard to undo? And does it read, open a form, edit a box or submit?
 
-The two answers become one risk score. Then comes the bar.
+The two answers become one risk score, which is compared with a bar.
 
 The bar is a cutoff. A click that scores at or above it waits for the owner. The firm set it at 55%.
 
@@ -104,7 +102,7 @@ So the combined score stayed low, and the click went ahead.
 
 **The owner last.** For a click above the bar, the owner sees the step and the filled boxes, then says yes or no.
 
-**Safe when it breaks.** If the decision model fails or a spending limit is hit, the step waits for the owner. Every decision goes into a log.
+**If something breaks.** When the decision model fails, the step waits for the owner. The same happens when a spending limit is hit. Every decision goes into a log.
 
 **How the decision model learned.** The decision model is Jev, from TypeSafe. The firm did not report training it. The firm wrote the two questions in plain words.
 
