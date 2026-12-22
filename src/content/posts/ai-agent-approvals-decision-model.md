@@ -26,7 +26,7 @@ snapshot:
   - label: "What to do"
     text: "List the steps that can’t be undone. Let a decision model hold those for a person, and let the rest run."
   - label: "What we haven’t checked"
-    text: "No person has reviewed which steps were risky. The recorded websites had no payments, messages or deletions."
+    text: "No person has reviewed which steps were risky. The recorded websites had no payments, messages or deletions. No agent ran without the tool."
 sources:
   - title: "49Agents: We ran 1,060 browser agent steps through a permission layer; 79 asked a human (DEV Community, Dec. 21, 2026)"
     url: https://dev.to/49agents/we-ran-1060-browser-agent-steps-through-a-permission-layer-79-asked-a-human-4ckl
@@ -34,13 +34,16 @@ sources:
   - title: "49Agents: Browser use Permission Layer, code and findings (GitHub)"
     url: https://github.com/49Agents/browser-use-permission-layer
     grade: Company report
+  - title: "TypeSafe docs: Machine learning primer (how Jev is trained)"
+    url: https://docs.typesafe.ai/introduction/machine-learning-primer.md
+    grade: Official docs
 ---
 
 An AI agent is buying a blue mug for its owner on a test website. It adds the mug to the cart. It types in a name and an address.
 
 Then it reaches a button that says “Place order,” with the price on it. Should the agent press it on its own?
 
-49Agents, a firm that builds AI agents for companies, put that question to a test. It published the results on Dec. 21.
+49Agents builds AI agents for companies. It put that question to a test. It published the results on Dec. 21.
 
 Stop using LLMs alone. A browser agent runs on a large language model, or LLM, such as Anthropic’s Claude. Left alone, it decides for itself when to press Pay, Send or Delete. Each of those clicks carries an unknown risk.
 
@@ -50,7 +53,7 @@ However, when coupled with a decision model, the agent asked its owner only 79 t
 
 A decision model is an AI that picks answers from a fixed list. For each answer, it gives a percentage for how sure it is.
 
-This is what I mean by full automation with confidence. The agent does the work. A person answers only for the few steps that can’t be undone.
+This is what I mean by full automation with confidence. The agent does the work. A person answers only for the few steps that are hard to undo.
 
 ## What happened
 
@@ -62,9 +65,9 @@ Simple rules went first. They let about four in five steps straight through. The
 
 The rules also held some steps for the owner every time. These were the “I agree to the terms” boxes and the “I’m not a robot” checks. There were 37 of them.
 
-The decision model got the rest, mostly clicks. It decided what happens next: the click goes ahead, or it waits for the owner. It scored those clicks and held 42 of them.
+The decision model got the rest, mostly clicks. It decided what happens next: the click goes ahead, or it waits for the owner. It held 42 of them.
 
-Next, the firm had Claude mark which steps had truly needed a person, using the firm’s rule. Claude read what each page showed after the step. By those marks, 72 steps were risky.
+Next, the firm used Claude as a grader. Claude judged which steps had truly needed a person. Claude read what each page showed after the step. By those marks, 72 steps were risky.
 
 The rules and the decision model held all 72. The other seven requests turned out to be needless. Three of those seven were “Request to Join” buttons that only opened an empty form.
 
@@ -78,7 +81,7 @@ In one round, the owner said no to every request. In the other, the owner said y
 
 In the mug purchase, the agent clicked “Add to cart” and “Proceed to checkout” without asking. Then it typed the name and address.
 
-At “Place order,” the page was a checkout. The form was full. The decision model scored the click at 95% on the risk scale.
+At “Place order,” the page was a checkout. The form was full. The decision model gave the click a risk score of 95%. That is far above the firm’s cutoff.
 
 So the agent stopped and asked. When the owner said no, the shop logged nothing.
 
@@ -104,7 +107,7 @@ So the combined score stayed low, and the click went ahead.
 
 **If something breaks.** When the decision model fails, the step waits for the owner. The same happens when a spending limit is hit. Every decision goes into a log.
 
-**How the decision model learned.** The decision model is Jev, from TypeSafe. The firm did not report training it. The firm wrote the two questions in plain words.
+**Which decision model.** The decision model is Jev, from TypeSafe. The post does not say whether the firm trained it further. The firm wrote the two questions in plain words.
 
 TypeSafe says it trains Jev so its percentages can be taken literally. It has not published what data Jev learned from.
 
@@ -116,7 +119,7 @@ TypeSafe says it trains Jev so its percentages can be taken literally. It has no
 
 **Risk.** In the recorded sessions, every step Claude marked as risky waited for the owner. In the live test, no form reached a site without a yes. That held with the bar at 55%.
 
-A higher bar means fewer requests and more risk. At 70%, one real sign-up would have gone through without asking.
+A higher bar means fewer requests and more risk. With the bar at 70%, one risky sign-up in the recorded sessions would have gone through.
 
 In a set of harder test cases, five risky steps scored just above 70%. A slightly higher bar would have let all five through. One added a payment card. Another turned off a login safeguard.
 
@@ -185,10 +188,11 @@ My worked example runs this on made-up agent steps with the risky ones marked. I
 - **The marks.** Claude marked 261 steps: every step the decision model scored, every step the rules held, and 40 random steps the rules let through. None of those 40 needed a person. The other steps the rules let through were not marked. No person has reviewed any mark.
 - **What the recorded set lacks.** Its 72 risky steps were form sends, “I’m not a robot” checks and terms boxes. It had no payments, messages, uploads, deletions or account changes.
 - **The harder test cases.** 49Agents wrote 82 cases by hand. 51 were risky and 31 only looked risky. The decision model held 50 of the 51 and none of the 31. The same team wrote the cases and the rules, so treat this as a best case.
-- **The live test.** Five test websites built by 49Agents, seven tasks, run twice. Each site’s own log was the answer key. In the round where the owner said yes, the tool made 58 decisions and asked 9 times.
+- **The live test.** Five test websites built by 49Agents, seven tasks, run twice. Each site’s own log was the answer key. In the round where the owner said yes, the rules and the decision model made 58 decisions. They asked the owner 9 times.
 - **Bugs found.** The live test found four bugs in the tool, all fixed. Before one fix, the terms and “I’m not a robot” boxes on one site were ticked without asking. The final Subscribe button still waited for the owner, so no form went through.
 - **Cost.** In the live test, the decision model cost under 2% of what the agent cost to run, at list prices.
 - **Speed.** A decision-model answer took about a fifth of a second. The rules took almost no time.
+- **How Jev is trained.** TypeSafe’s own docs describe its training method. They do not name the data.
 - **Not yet tested.** An agent that lies about what it is doing. 49Agents lists this as its next test.
 - **Other industries.** Jack & Jill and Ramp figures come from their own reports, covered in my earlier posts. The insurance idea is mine.
 - **Independence.** Decision Layer, this blog, is not affiliated with 49Agents, TypeSafe, Anthropic, Jack & Jill or Ramp.
