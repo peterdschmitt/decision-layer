@@ -1,6 +1,6 @@
 ---
 title: "How rules and a decision model cut an AI agent’s requests for approval by 93%"
-dek: "Stop using LLMs alone. In its own test, an AI firm put rules and a decision model in front of an agent’s clicks. The owner was asked mostly before steps that can’t be undone."
+dek: "Stop using LLMs alone. In its own test, an AI firm put rules and a decision model in front of an agent’s clicks. The owner was asked mostly before steps that are hard to undo."
 kind: How-to
 readMinutes: 9
 author: Peter Schmitt
@@ -14,7 +14,7 @@ stats:
   - value: "All 72"
     label: "steps Claude marked as risky waited for the owner"
   - value: "Under 2%"
-    label: "the decision model’s share of the live agent’s cost"
+    label: "added to the agent’s cost by the decision model"
 statsNote: "All figures come from 49Agents’ own tests of its free tool, published Dec. 21, 2026. Claude, an AI, marked which steps were risky. No person has checked those marks yet."
 snapshot:
   - label: "Why it matters"
@@ -46,7 +46,7 @@ Stop using LLMs alone. A browser agent runs on an LLM, such as Anthropic’s Cla
 
 The other choice is to approve every step yourself. No one automates a job and then approves every step by hand. In the firm’s recorded agent sessions, that would have meant 1,060 requests.
 
-However, when coupled with a decision model, the owner was asked only 79 times. Simple rules settled the easy steps first.
+However, when coupled with a decision model, the agent asked its owner only 79 times. Simple rules settled the easy steps first.
 
 A decision model is an AI that picks answers from a fixed list. For each answer, it gives a percentage for how sure it is.
 
@@ -62,11 +62,11 @@ Simple rules went first. They let about four in five steps straight through. The
 
 The rules also held some steps for the owner every time. These were the “I agree to the terms” boxes and the “I’m not a robot” checks. There were 37 of them.
 
-The decision model got the rest, mostly clicks. It decided what happens next: the click goes ahead, or it waits for the owner. It held 42 clicks.
+The decision model got the rest, mostly clicks. It decided what happens next: the click goes ahead, or it waits for the owner. It scored those clicks and held 42 of them.
 
 Next, the firm had Claude mark which steps had truly needed a person, using the firm’s rule. Claude read what each page showed after the step. By those marks, 72 steps were risky.
 
-The rules and the decision model held all 72. Seven of the requests turned out to be needless. Three of those seven were “Request to Join” buttons that only opened an empty form.
+The rules and the decision model held all 72. The other seven requests turned out to be needless. Three of those seven were “Request to Join” buttons that only opened an empty form.
 
 Without the decision model, the rules would have had to send every unclear click to the owner. By my count, that is nearly three times as many requests.
 
@@ -98,7 +98,9 @@ The two answers become one risk score. Then comes the bar.
 
 The bar is a cutoff. A click that scores at or above it waits for the owner. The firm set it at 55%.
 
-A high score usually needs both answers to point to risky. Asked only whether it submits something, the decision model rated “Add to cart” as likely. Asked whether it is hard to undo, it said probably not. Combined, the click went ahead.
+A click scores high only when both answers say risky. Take “Add to cart.” The decision model said it probably submits something. It also said it is probably easy to undo.
+
+So the combined score stayed low, and the click went ahead.
 
 **The owner last.** For a click above the bar, the owner sees the step and the filled boxes, then says yes or no.
 
@@ -112,13 +114,13 @@ TypeSafe says it trains Jev so its percentages can be taken literally. It has no
 
 **Money.** The decision model added little cost. It was asked about one step in six. In the live test, it cost under 2% of what the agent itself cost.
 
-**Your people.** One request in 13 steps is a request a person might actually read. The firm makes the point that people asked to approve everything stop reading.
+**Your people.** The owner was asked about one step in 13. A request that rare is one a person might actually read. The firm makes the point that people asked to approve everything stop reading.
 
-**Risk.** In the recorded sessions, every step Claude marked as risky waited for the owner. In the live test, no form reached a site without a yes. The bar decides how long that holds.
+**Risk.** In the recorded sessions, every step Claude marked as risky waited for the owner. In the live test, no form reached a site without a yes. That held with the bar at 55%.
 
 A higher bar means fewer requests and more risk. At 70%, one real sign-up would have gone through without asking.
 
-In a set of harder test cases, five risky steps scored just above that bar. One added a payment card. Another turned off a login safeguard.
+In a set of harder test cases, five risky steps scored just above 70%. A slightly higher bar would have let all five through. One added a payment card. Another turned off a login safeguard.
 
 **Revenue.** The test did not measure revenue. In my view, the gain is speed. An agent that asks once in 13 steps can finish work while the owner does something else.
 
@@ -186,7 +188,7 @@ My worked example runs this on made-up agent steps with the risky ones marked. I
 - **What the recorded set lacks.** Its 72 risky steps were form sends, “I’m not a robot” checks and terms boxes. It had no payments, messages, uploads, deletions or account changes.
 - **The harder test cases.** 49Agents wrote 82 cases by hand. 51 were risky and 31 only looked risky. The decision model held 50 of the 51 and none of the 31. The same team wrote the cases and the rules, so treat this as a best case.
 - **The live test.** Five test websites built by 49Agents, seven tasks, run twice. Each site’s own log was the answer key. In the round where the owner said yes, the tool made 58 decisions and asked 9 times.
-- **Bugs found.** The live test found four bugs in the tool, all fixed. Before one fix, the terms and “I’m not a robot” boxes on one site were ticked without asking. The final Subscribe button still waited for the owner.
+- **Bugs found.** The live test found four bugs in the tool, all fixed. Before one fix, the terms and “I’m not a robot” boxes on one site were ticked without asking. The final Subscribe button still waited for the owner, so no form went through.
 - **Cost.** In the live test, the decision model cost under 2% of what the agent cost to run, at list prices.
 - **Speed.** A decision-model answer took about a fifth of a second. The rules took almost no time.
 - **Not yet tested.** An agent that lies about what it is doing. 49Agents lists this as its next test.
