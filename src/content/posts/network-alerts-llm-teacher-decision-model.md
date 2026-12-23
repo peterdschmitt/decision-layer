@@ -124,7 +124,7 @@ But a big LLM only answers when someone asks. And Claude, which Akitoshi tried f
 
 **Why not let the LLM teach it?** Because its answers moved. A decision model trained on them learns the movement too.
 
-**What should teach it, then?** What actually happened. Akitoshi’s list of next steps includes checking services directly, such as whether a device really got an address.
+**What should teach it, then?** What actually happened. Akitoshi’s own list of open problems says the same. Teach from real events, not from the LLM’s judgment.
 
 ### How to make the change in your own process
 
