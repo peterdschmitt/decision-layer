@@ -1,6 +1,6 @@
 ---
-title: "In IBM’s test, a decision model decided where help desk questions go twice as fast"
-dek: "Stop using LLMs alone. IBM’s internal help AI waits on Claude to decide where every question goes. In a test, a decision model made the same choice 85% of the time, much faster."
+title: "IBM’s help AI, coupled with a decision model, made its first choice twice as fast"
+dek: "Stop using LLMs alone. IBM’s help assistant asks Claude where each question should go, and people wait. In a test, a decision model made the same choice 85% of the time, much faster."
 kind: Comparison
 readMinutes: 8
 author: Peter Schmitt
@@ -10,19 +10,19 @@ lastChecked: 2026-12-25
 modelVersion: IBM’s Granite Switch 4.1 8B with decision add-ons trained on AskIBM chats, tested against Anthropic’s Claude Sonnet 5, as reported by IBM Research
 stats:
   - value: "85%"
-    label: "of real turns matched Claude’s answer-or-hand-off choice"
+    label: "of real messages got Claude’s answer-or-hand-off call"
   - value: "Over 2x"
     label: "faster than Claude at picking each message’s path"
   - value: "87%"
-    label: "of simple requests spotted after training on IBM’s chats"
-statsNote: "From IBM Research’s note of Dec. 17, 2026. A lab test on real chats, not yet switched over. “Same call” means agreeing with Claude, not proven right."
+    label: "of simple requests, like opening a ticket, spotted after training"
+statsNote: "From IBM Research’s note of Dec. 17, 2026. A lab test on real chats, not yet switched over. The 85% measures agreement with Claude, not which one was right."
 snapshot:
   - label: "Why it matters"
     text: "Many AI assistants ask a large LLM to make one routine choice on every message. That choice sets how long people wait."
   - label: "What changed"
     text: "IBM tested a small decision model on one chip for that choice. The LLM agents still write the answers."
   - label: "Why an LLM alone falls short"
-    text: "Claude’s call takes 8.5 seconds and is the biggest fixed cost in every chat. It gives no number for how sure it is."
+    text: "Claude’s choice takes 8.5 seconds. IBM calls it the highest fixed cost in every chat. Claude also gives no score for how sure it is."
   - label: "What to do"
     text: "Find the choice your assistant makes on every message. Test a decision model on it against your current LLM, on real messages."
   - label: "What we haven’t checked"
@@ -33,25 +33,29 @@ sources:
     grade: Company report
 ---
 
-Picture an IBM employee who opens AskIBM and types that their laptop won’t connect to the office network. Before anything else happens, the assistant has to make a choice.
+Stop using LLMs alone. At IBM, a typical message to its help assistant, AskIBM, waits 8.5 seconds while Claude decides where it should go.
 
-It can open an IT ticket right away. It can answer from IBM’s internal search. Or it can hand the question to one or more specialist agents.
+AskIBM handles about 20,000 chats a day. On every turn, Anthropic’s Claude Sonnet 5 picks a path first.
 
-Today, Anthropic’s Claude Sonnet 5 makes that choice on every turn. It takes 8.5 seconds at the median. IBM calls it “the highest fixed cost in every chat.”
+It can open an IT ticket right away. It can answer from IBM’s internal search. Or it can hand the question to specialist agents.
 
-AskIBM handles about 20,000 chats a day. So IBM’s team asked whether something smaller could make the same choice faster.
+IBM calls that wait “the highest fixed cost in every chat.”
 
-Stop using LLMs alone. A decision model is an AI that picks one answer from a fixed list. It also says how sure it is.
+So IBM tested a decision model for that one choice. A decision model is an AI that picks one answer from a fixed list. It also says how sure it is.
 
-IBM tested one for that first choice. The LLM agents would still write the answers.
+IBM’s decision model is Granite Switch, a small IBM model. The team trained add-ons for it on AskIBM chats. The LLM agents would still write the answers.
 
-However, when coupled with a decision model, the assistant made that first choice in less than half the time in a lab test. On whether to answer or hand off, the decision model agreed with Claude on 85% of real turns.
+With an LLM alone, every person waits on that slow first choice.
+
+However, when coupled with a decision model, the assistant made that first choice in less than half the time in a lab test.
+
+On whether to answer or hand off, the decision model agreed with Claude on 85% of real turns.
 
 ## What IBM built
 
 AskIBM is open to more than 250,000 IBM employees. It helps them find internal information, request services and get through company processes.
 
-The team built three small add-ons on top of Granite Switch, IBM’s own model. All three run together on one computer chip.
+The team gave Granite Switch three small add-ons. All three run together on one computer chip.
 
 **The quick-action add-on** spots requests that need no further thought, like opening an IT ticket or looking up a manager.
 
@@ -59,29 +63,27 @@ The team built three small add-ons on top of Granite Switch, IBM’s own model. 
 
 **The screening add-on** checks each message for attempts to trick the assistant into ignoring its instructions.
 
-The first two were trained on AskIBM’s own chats. They read the conversation once and share the work, instead of each reading it again.
-
-The decision model makes the first choice. The LLM agents still do the answering.
+The quick-action and path add-ons were trained on AskIBM’s own chats. Those two read each conversation once and share that reading.
 
 ## How the two compared
 
-**The same choice.** IBM held back 1,000 real AskIBM turns that the decision model had never seen. On those turns, it made the same choice as Claude 85% of the time.
+**The same choice.** IBM held back 1,000 real AskIBM turns that the decision model had never seen. On those turns, the path add-on made the same choice as Claude 85% of the time.
 
-**Speed.** In a lab test, all three add-ons together took 3.65 seconds on a typical message. Claude’s choice alone takes 8.5 seconds. IBM says that is more than twice as fast.
+**Speed.** In a lab test, the decision model took 3.65 seconds on a typical message. That time includes all three add-ons. Claude’s choice alone takes 8.5 seconds. IBM says that is more than twice as fast.
 
-**Quick actions.** An earlier version of IBM’s decision add-on spotted the right quick action 69% of the time without training. After training on AskIBM chats, it got 87% right.
+**Quick actions.** Before training on AskIBM chats, IBM’s base decision add-on spotted the right quick action 69% of the time. After training on AskIBM chats, the quick-action add-on got 87% right.
 
 IBM says that matches the separate tool AskIBM uses for quick actions today.
 
 ## A second test
 
-IBM also tested Claude asking the decision model for help. An agent built on Claude Opus could check with Granite Switch during a conversation.
+IBM also tested Claude asking the decision model for help. This test used a different Claude model, Claude Opus. The Claude agent could check with the decision model mid-conversation.
 
-One question it could ask: is this request too vague to answer? IBM tested this on a public set of 507 conversations full of unclear or unanswerable questions.
+One question it could ask: is this request too vague to answer? IBM tested this on a public set of 507 conversations. Some had unclear or unanswerable questions.
 
 The set had 78 vague conversations. On its own, the Claude agent asked a clarifying question in 31 of them.
 
-With Granite Switch’s help, the Claude agent asked in 67 of them.
+With the decision model’s help, the Claude agent asked in 67 of them. IBM counts that as a gain, since a vague question needs one.
 
 ## How it works
 
@@ -97,9 +99,9 @@ With Granite Switch’s help, the Claude agent asked in 67 of them.
 
 **Money.** IBM gives no cost figures. It calls Claude’s first choice the highest fixed cost in every chat. The decision model runs on one chip.
 
-**Your people.** At 20,000 chats a day, a few seconds saved on every turn adds up for every employee waiting on an answer.
+**Your people.** Every second cut from that first choice is cut from every chat. IBM gives no total for time saved.
 
-**Risk.** An LLM alone gives no number for how sure it is on each call. That is an unknown risk. A decision model gives a percentage every time, so a team can see which calls are close.
+**Risk.** Claude, used alone, gives no score for how sure it is on each call. That is an unknown risk. A decision model gives a percentage every time, so a team can see which calls are close.
 
 **Revenue.** Not measured. This is an internal tool.
 
@@ -115,7 +117,7 @@ With Granite Switch’s help, the Claude agent asked in 67 of them.
 
 **Is this live?** No. IBM’s note says Claude still makes the call today. This was a test on real chats.
 
-**Isn’t IBM grading its own model?** Yes. The note comes from IBM Research, about IBM’s own model. I have seen no outside check.
+**Isn’t IBM grading its own decision model?** Yes. The note comes from IBM Research, about IBM’s own model. I have seen no outside check.
 
 **What about the quick actions AskIBM already has?** IBM uses a separate tool for those today. After training, the decision model matched it. IBM does not say whether AskIBM will retire that tool.
 
@@ -125,7 +127,7 @@ With Granite Switch’s help, the Claude agent asked in 67 of them.
 2. **Collect real messages** with the choice your current LLM made on each.
 3. **Train a decision model** on some of them, and hold the rest back.
 4. **Compare on the held-back messages.** Count how often the two agree, and how long each takes.
-5. **Read the disagreements** to see which model was right.
+5. **Read the disagreements** to see whether the LLM or the decision model was right.
 6. **Set a bar,** and send the close calls to the LLM until you trust the decision model.
 
 ## For your developer
@@ -134,17 +136,20 @@ Here is the pattern as code. The decision model makes the first choice. Close ca
 
 ```python
 PATHS = ["quick action", "answer from search", "hand to specialists"]
-BAR = 0.80   # how sure the decision model must be
+BAR = 0.80   # 80 percent: how sure the decision model must be
 
 def first_call(chat, decide, llm_router):
-    scores = decide(chat, PATHS)              # a percentage for each path
+    scores = decide(chat, PATHS)              # how sure it is of each path
     path = max(scores, key=scores.get)
     if scores[path] >= BAR:
         return path, "decision model"
     return llm_router(chat, PATHS), "llm"     # close call: the LLM decides
 
-def agreement(held_back, decide, llm_choice):
-    same = sum(max(s := decide(c, PATHS), key=s.get) == llm_choice[c] for c in held_back)
+def agreement(held_back, llm_choices, decide):
+    same = 0
+    for chat, llm_choice in zip(held_back, llm_choices):
+        scores = decide(chat, PATHS)
+        same += max(scores, key=scores.get) == llm_choice
     return same / len(held_back)
 ```
 
@@ -166,6 +171,6 @@ My worked example runs this on made-up help desk messages. It measures agreement
 
 ## One next step
 
-Stop using LLMs alone. Find the choice your assistant makes on every message, and test a decision model on it against your LLM, on real messages.
+Stop using LLMs alone. If your people waited on every message, would you leave that one choice to an LLM alone? Find it, and test a decision model on it against your LLM, on real messages.
 
 We show you how. My worked example measures agreement and speed on your own messages. Subscribe below for access.
