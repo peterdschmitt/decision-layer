@@ -1,6 +1,6 @@
 ---
 title: "How a decision model got 93% of an AI news briefing’s rewrites backed by sources"
-dek: "Stop using LLMs alone. In one daily AI news briefing, an LLM writes and a decision model decides what runs. In a blind review, nearly every rewrite it asked for was backed by sources."
+dek: "Stop using LLMs alone. In one daily AI news briefing, an LLM writes and a decision model decides what runs. People found nearly every rewrite the decision model asked for backed by sources."
 kind: Worked example
 readMinutes: 8
 author: Peter Schmitt
@@ -18,15 +18,15 @@ stats:
 statsNote: "From the developer’s own published study and live records. The blind review covered 14 rewrites, a small sample. Every rewrite also changed what the story claimed."
 snapshot:
   - label: "Why it matters"
-    text: "An AI that writes for readers can state claims its sources do not support. Nobody knows which ones."
+    text: "An AI that writes for readers can state claims its sources do not support. No one gets a number on how often."
   - label: "What changed"
     text: "Two decision models decide what happens to each story: publish it, send it back for one rewrite, or keep the original."
   - label: "Why an LLM alone falls short"
     text: "An LLM alone gives no number for whether a claim is supported. That is an unknown risk."
   - label: "What to do"
-    text: "Break the question into narrow checks a decision model can answer. Let it decide what goes out, and have people read the rewrites."
+    text: "Break the question into narrow checks a decision model can answer. Let it decide what goes out. Test it on a sample before you switch it on."
   - label: "What we haven’t checked"
-    text: "How many problems the decision models miss. The developer says the test was too small to tell."
+    text: "How many problems the decision models miss. The blind test used Jev alone. The two-model setup has not been tested."
 sources:
   - title: "elanthus/news-briefing: Jev-stage evaluation v1 results (GitHub, study run Oct. 16-19, 2026)"
     url: https://github.com/elanthus/news-briefing/blob/main/docs/results/jev-stage-v1.md
@@ -41,25 +41,27 @@ sources:
 
 Stop using LLMs alone. A solo developer who goes by elanthus shows what to do instead, every morning.
 
-They publish a free daily news briefing written by AI. It covers U.S. and world news, AI and developer tools.
+The developer publishes a free daily news briefing written by AI. It covers U.S. and world news, AI and developer tools.
 
 An LLM picks the stories from a fixed set of news feeds and writes them up. Most days it is Tencent’s HY3. Some days it is Anthropic’s Claude Haiku 5.5.
 
-An LLM alone would publish whatever it wrote. Nobody would know which claims its sources really support. That is an unknown risk.
+An LLM alone would publish whatever it wrote. No one would get a number on whether its sources back each claim. That is an unknown risk.
 
-However, when coupled with a decision model, the briefing decides what runs before anything goes out.
+However, when coupled with a decision model, the LLM no longer decides what runs. Two decision models do.
 
 A decision model is an AI that picks one answer from a fixed list. It also says how sure it is. Here, it decides what happens next to each story: publish it, send it back for one rewrite, or keep the original.
 
 In a blind review by people, 93% of the rewrites were backed by their sources. For the same stories before the rewrite, it was 57%.
 
-But every rewrite also changed what the story claimed. The review covered only 14 stories. And in that test, Jev worked alone, before Decider was added.
+But every rewrite also changed the story’s claims. Most added a new claim. The review covered only 14 stories.
+
+That test used only Jev. The daily briefing now adds Decider, so the 93% comes from the simpler setup.
 
 ## How the briefing works
 
-Each morning, code collects stories from the feeds. It saves each source’s headline and opening lines. Those saved lines are all Jev and Decider ever see.
+Each morning, code collects stories from the feeds. It saves each source’s headline and opening lines. Those saved lines are all the decision models ever see.
 
-The LLM writes the briefing. Then TypeSafe’s Jev, a decision model, reads it against the saved lines.
+The LLM writes the briefing. Then a decision model called Jev, made by TypeSafe, reads it against the saved lines.
 
 Jev answers narrow questions about each story. Is this claim supported by its source? Does this source belong with this story? Are two stories really the same story?
 
@@ -71,13 +73,15 @@ A problem then goes to a second decision model, Perplexity’s Decider. It sees 
 
 When both agree, the LLM gets one chance to rewrite that story. It cannot touch the others. The developer’s code drops a source only when both decision models say it does not fit.
 
-The rewrite goes back to Jev. The rewrite runs only if no check reaches the bar. If one does, the original stays.
+The rewrite goes back to Jev. Jev then checks the rewrite. If Jev finds no problem in the rewrite, the rewrite is published. If Jev still finds one, the original is published instead.
 
 ## How the developer tested it
 
 The developer fixed the rules on Oct. 16, before running the test. Then they ran 28 real days of news through the system.
 
-Of those days, 17 had complete checks. On 9 of them, the original briefing went out unchanged. On the rest, at least one story was rewritten.
+Only 17 of those days had complete checks. On 8 of them, at least one story was rewritten.
+
+That gave people 14 rewrites to review.
 
 Two people then read the rewritten stories next to the originals. A third person settled their disagreements. None of them knew which version was the rewrite.
 
@@ -109,9 +113,9 @@ The developer locked each model’s version. So a model changes only when the de
 
 **Money.** The decision models and rewrites cost little. By my arithmetic, they come to about $18 a year at this pace.
 
-**Customers.** Readers more often get claims their sources support. But a rewritten story may say something new. The developer’s records do not show anyone reading it before it runs.
+**Customers.** In the test, rewritten stories were more often backed by their sources. But a rewritten story may say something new. The developer’s records do not show anyone reading it before it runs.
 
-**Risk.** An LLM alone gives no number on any claim. That is an unknown risk. Here every check gets a percentage, and only problems both decision models agree on change anything.
+**Risk.** An LLM alone gives no number on any claim. That is an unknown risk. Here Jev gives every check a percentage. Only problems that Jev and Decider both find change anything.
 
 **Revenue.** Not measured. The briefing is free.
 
@@ -125,11 +129,15 @@ The developer locked each model’s version. So a model changes only when the de
 
 **Are 14 stories enough?** No. They show a pattern, not a rate. The developer says the test cannot show how many problems Jev misses.
 
-**If every rewrite changed the claims, did it fail?** Not by itself. A rewrite is meant to drop or fix claims the sources do not support. But most rewrites added a claim, and someone should read those.
+**If every rewrite changed the claims, did it fail?** Not by itself. A rewrite is meant to fix what the sources do not support. But most added a claim, and only Jev rechecks it before it runs.
 
-**Do the models read the whole article?** No. They see only each source’s headline and opening lines. A claim can match those lines and still be wrong.
+**Were the flagged stories really wrong?** Not always. The reviewers found 57% of the flagged originals already backed by their sources. In the test, every problem the decision model confirmed was about which sources fit a story, not about a claim.
 
-**Who checked this?** The developer, reporting their own results. I have seen no outside check. They did publish the rules, the counts and the costs.
+**Do Jev and Decider read the whole article?** No. They see only each source’s headline and opening lines. A claim can match those lines and still be wrong.
+
+**Who checked this?** The developer, reporting their own results. Their two reviewers often disagreed on whether a story was backed by its sources. I have seen no outside check.
+
+The developer did publish the rules, the counts and the costs.
 
 ### How to make the change in your own process
 
@@ -174,7 +182,7 @@ The developer’s code is public on GitHub: [elanthus/news-briefing on GitHub](h
 - **Same claims.** In all 14 pairs, the rewrite and the original made different claims. 11 rewrites added a claim.
 - **Study and daily use differ.** In the study, Jev confirmed its own problems. The daily briefing now sends them to Decider.
 - **Daily use.** Published on 72 of 73 days, Oct. 14 to Dec. 25. Checks and rewrites cost $3.64 over that time. Writing cost a further $1.45 that the site recorded. The yearly figure is my arithmetic.
-- **Not reported.** How many problems the decision models miss. The developer says the sample is too small.
+- **Not reported.** How many problems the decision models miss. The developer says the sample is too small. Also not stated: the date Decider took over the recheck.
 - **Other industries.** Cancer reports, Ramp and Unblocked figures come from earlier posts.
 - **Independence.** Decision Layer, this blog, is not affiliated with the developer, TypeSafe or Perplexity.
 
