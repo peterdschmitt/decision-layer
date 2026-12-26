@@ -1855,6 +1855,33 @@ Most hosts could not be opened by the research tools this run (network policy); 
   - Neo4j: decision-model graph traversal (510 calls)
   - Community demos. https://qiita.com/kskwtnk/items/293a01b2831d050660ba, https://zenn.dev/kashinari/articles/9c7afd44975fa5, https://qiita.com/ys-yoshida/items/0d22aa3f7af9a82ffcfb, https://dev.to/yhs0719yhs/heliumdive-a-windows-pc-agent-that-clicks-in-015s-first-and-asks-the-ai-last-44j1, https://dev.to/900_bytes/i-scanned-60-comfyui-custom-nodes-locally-here-is-what-actually-runs-when-you-install-them-586i, https://medium.com/neo4j/graph-traversal-with-decisions-1d8a4fa54850
 
+### Added 2026-12-26
+
+- **news-briefing: an LLM writes, Jev checks claims against frozen excerpts, Perplexity Decider confirms, an LLM repairs (elanthus, GitHub; study Oct 16–19, live to Dec 25, 2026)**: a public daily AI news briefing (HY3, Claude Haiku 5.5 or DeepSeek V4 Flash write). Jev scores six check kinds (threshold 0.80; 0.60 for citations) and Decider v1.2 must confirm in isolation. One bounded repair follows, and a slot publishes only if follow-up checks pass. Frozen 28-day study: 25 flags in 15,713 checks, 19 confirmed; 13 of 16 repairs applied; $2.10 total. Blind human adjudication: supported claims 8/14 originals vs 13/14 repaired, but meaning preserved 0/14 pairs. Raw reviewer agreement on support was 28/45. Live: 72 of 73 dates ready (Oct 14 – Dec 25); review spend $3.64.
+  - Community demo (one-person production service, frozen protocol, human-adjudicated; small n). Media / content publishing. https://github.com/elanthus/news-briefing/blob/main/docs/results/jev-stage-v1.md
+- **ED triage second look: Winnow-E4B and Liquid d1-3B fail a pre-registered test on 586 real Korean ED patients (Nick Chen, GitHub plus iThelp article, Dec 26, 2026)**: rank nurse-rated KTAS 4–5 patients so 117 get rechecked; experts say 78 were urgent. Winnow AUROC 0.63 (passes gate 1); it finds 21 vs 16 by chance (+5, CI −3 to +13), so it fails gate 2. d1 AUROC 0.50 fails gate 1. Pain score found 30.8; untuned Gemma 4 found 26. Post hoc: 71 of 117 slots went to trauma. With the nurse's level in the input, Winnow copied it 586/586, and a "random number" field moved it +70.6 points. Option order alone moved it a median of 31 points. Public PLOS ONE data with an expert answer key; protocol frozen with a timestamp; drafted with Claude Code.
+  - Independent result / negative result. Healthcare (emergency triage). https://github.com/nickchen1998/ktas-decision-models
+- **Salesforce Agentforce: Koa Decisions replaced the GPT topic classifier, about 1.5 s to under 50 ms (Salesforce Engineering, Sitaram Asur et al., Dec 7, 2026)**: Koa Decisions is a Gemma-based single-control-token classifier (up to 500 tokens, randomized label mappings for zero-shot categories). It picks the topic before the generative LLM takes over. Also tested for voice semantic endpointing ("significant improvements" vs GPT, no figure). 10–20 more internal uses identified (classification, policy and safety checks). No production accuracy published; the paper benchmark is 85.5% intent routing, up to 7.5× faster than frontier LLMs.
+  - Published case (production), self-reported, latency only. CRM / customer service agents. https://engineering.salesforce.com/engineering-ai-decision-models-how-salesforce-slashed-agentforce-routing-latency-by-more-than-30x/
+- **Decision models as eval judges on 98 production traces from an apartment-leasing AI agent (Hamel Husain and Antaripa Saha, hamel.dev, Oct 20, 2026)**: the decision model returns P(failure) for each agent trace, against a human key of 61 failures and 37 passes. With 80% precision and recall floors, OpenAI Decisions (GPT-6 Luna) reached F1 0.87 at 3.72¢ per 100 evals and Perplexity Decider F1 0.79 at 0.82¢. Liquid d1 and Clef Flash fell short; one Clef group predicted 8% where 60% failed. Jev and d1-ultra were well calibrated (Brier 0.187 and 0.173). Default 0.50 thresholds underperform.
+  - Independent result (real production traces, small n). Real estate / leasing customer support. https://hamel.dev/blog/posts/decision-model-evals/
+- **Qoder (Alibaba): an in-house decision model gates agent actions and selects memory and knowledge (Alibaba Cloud blog, Dec 25, 2026)**: "already in practical use" for action-safety blocking (+21.75% quality, +45.63% speed, −96.9% cost vs unnamed models), memory relevance (+6.9 ranking, +7.09 recall vs GPT-6 Luna Decisions and Gemini Decision 1) and knowledge relevance (+7.65, +6.83). Qoder Decision Lite 1 is #1 on the JevBench Composite (82.1). No datasets or volumes.
+  - Vendor claim, thin evidence. Developer tools / coding agents. https://www.alibabacloud.com/blog/qoders-in-house-decision-model-tops-the-jevbench-composite-leaderboard_603934
+- **HN "Jev 1.16" thread: practitioner uses (Dec 25, 2026, 172 points)**:
+  - routing financial termsheets, factsheets and KIDs
+  - classifying 600,000 keywords for under $2 at an e-commerce SaaS
+  - transaction categorisation (dumplingmoney)
+  - "quality of our accounting system went up massively while cost went down"
+  - Azure-only teams picking GPT-6 Luna Decisions
+  - Unverified (comments). https://news.ycombinator.com/item?id=51052794
+- **Demos and thin items (Dec 25–26)**:
+  - siino A2UI forms: Gemini 3.8 Flash writes JSON vs Jev answers and rules build the form. 16.5 s vs 0.37 s; checks 26/27 vs 27/27 (3 cases).
+  - freee's LLM Proxy added the OpenAI Decisions API (year-end post, no use)
+  - GitHub Copilot SDK decision models in public preview (Dec 17)
+  - ghariza 1.7B open agent decision model; dessq HR and IT helpdesk; shiguang-album (Jev first pass, LLM review)
+  - Evil Martians Jev T-800 Santa demo; Nemotron Decision Street Fighter II
+  - Community demos / product news. https://zenn.dev/siino/articles/a2ui-akiya-catalog-domain, https://developers.freee.co.jp/entry/freee-ai-platform-2026, https://github.blog/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/, https://github.com/M0-AR/ghariza, https://github.com/adarshshukla4312/dessq, https://github.com/clementzhang29/shiguang-album, https://evilmartians.com/chronicles/i-vibe-coded-a-65-dollar-t-800-that-hunts-santa-using-jev-and-an-esp32
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
