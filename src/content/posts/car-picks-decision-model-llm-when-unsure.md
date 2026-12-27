@@ -1,5 +1,5 @@
 ---
-title: "How a car-matching site coupled its LLM with a decision model and cut costs 90%"
+title: "How a car-matching site coupled its LLM with a decision model to cut estimated costs 90%"
 dek: "Stop using LLMs alone. A car-matching website let a decision model pick first and asked a large LLM only when it was unsure. Its picks matched the LLM alone."
 kind: How-to
 readMinutes: 8
@@ -17,16 +17,16 @@ stats:
     label: "picks broke a budget, seat or parking limit"
   - value: "44"
     label: "real people used it at a live event"
-statsNote: "From the developer’s own published results. The test used 45 made-up buyers, and AI models, not people, wrote the right answers."
+statsNote: "From the developer’s own published results. The fine print says what the test can and can’t show."
 snapshot:
   - label: "Why it matters"
-    text: "The simple way to build an AI that recommends is to ask a large LLM about every customer. Nomura found that costs about ten times as much."
+    text: "The simple way to build an AI that recommends is to ask a large LLM about every customer. Nomura estimates that costs about ten times as much."
   - label: "What changed"
     text: "A decision model makes the pick. The large LLM is asked only when the decision model is unsure."
   - label: "Why an LLM alone falls short"
     text: "An LLM alone gives no number for how sure it is. That is an unknown risk, and you pay top price on every request."
   - label: "What to do"
-    text: "Let a decision model make the pick and set a bar. Send only the unsure cases to your LLM."
+    text: "Let a decision model make the pick. Set a bar. The bar is how sure it must be before its pick stands. Send only the unsure cases to your LLM."
   - label: "What we haven’t checked"
     text: "Whether real buyers would agree with the picks. The right answers came from AI models."
 sources:
@@ -42,7 +42,7 @@ Stop using LLMs alone. An LLM is a large AI model, like the one behind ChatGPT, 
 
 The site picks a car for you from 40 models. It announces the pick the way a pro baseball team announces its first draft pick. At a live event, 44 people tried it.
 
-The obvious way to build it is to hand every visitor to a large LLM. Nomura measured that too. It works. It also costs about ten times as much.
+The obvious way to build it is to hand every visitor to a large LLM. Nomura priced that too. It works. By Nomura’s estimate from published prices, it costs about ten times as much.
 
 An LLM alone also gives no number for how sure it is. That is an unknown risk.
 
@@ -50,13 +50,15 @@ However, when coupled with a decision model, the large LLM is asked only for the
 
 A decision model is an AI that picks one answer from a fixed list. It also says how sure it is. Here, it makes the pick, and the large LLM steps in only when the decision model is unsure.
 
-On 45 test buyers, the coupled site made the same picks as the large LLM alone. It cost about 90% less.
+Nomura tested both on 45 made-up buyers. The right answers were the large LLM’s own picks.
+
+The large LLM does not always give the same answer twice. The coupled site matched its picks as often as a second run of the large LLM did. Nomura estimates it cost about 90% less.
 
 ## How the site works
 
-A visitor taps a few cards about their life, or types a few lines. “I have a dog that comes everywhere.” “We have a field and a garden.”
+A visitor taps a few cards about their life, or types a few lines. Tap “My dog comes too,” and the site passes on “I have a dog, and we go out together” to the decision model. Another card reads “I have a field or a garden.”
 
-Nomura used Microsoft’s decision model, Microsoft-Decision-1.1. It reads those answers and asks one question: which of the 40 cars is the best pick? It gives each car a percentage for how sure it is that this car is the one.
+Nomura used Microsoft’s decision model, Microsoft-Decision-1.1. The site sends it those answers and asks it dozens of questions in one request. The main one is which of the 40 cars is the best pick. It gives each car a percentage for how sure it is that this car is the one.
 
 Plain code then takes out every car that breaks a hard limit. Too tall for the parking space, too few seats or over budget, and the car is gone. Code also works out the monthly payment.
 
@@ -64,49 +66,58 @@ Plain code then takes out every car that breaks a hard limit. Too tall for the p
 
 Nomura set a bar. The bar is how sure the decision model must be before its pick stands. Here it is 50%.
 
-If the top car is at 50% or more, that car is the pick. No large LLM is asked.
+If the decision model’s top car is at 50% or more, that car is the pick. No large LLM is asked.
 
 If no car reaches the bar, the decision model is unsure. Then OpenAI’s large LLM, gpt-6.2-sol, picks from the top five cars.
 
-A smaller LLM then writes a short sales note for the winning car. The decision model also answers one more question: is the note rude or pushy? If yes, the note gets one rewrite.
+A smaller LLM then writes a short sales note for the winning car. The decision model decides whether the note goes out or gets one rewrite. A rude or pushy note gets the rewrite.
 
 ## How Nomura tested it
 
-Nomura wrote 45 made-up buyers for testing. The large LLM picked a car for each one, and those picks became the right answers.
+Nomura had an LLM write 45 made-up buyers for testing. The large LLM picked a car for each one, and those picks became the right answers.
 
-**Same picks.** The coupled site matched those answers 97.8% of the time. Running the large LLM alone a second time matched them just as often. So the coupled site did as well as the large LLM repeating itself.
+**Same score.** The coupled site matched those answers 97.8% of the time. Running the large LLM alone a second time matched them just as often. So the coupled site did as well as the large LLM repeating itself.
+
+This test favours the large LLM. It wrote the right answers and also made the unsure picks.
 
 **No broken limits.** Not one pick broke a budget, seat or parking limit.
 
 **Cost.** The coupled site cost about 90% less than asking the large LLM every time.
 
-**Who made the picks.** The decision model was sure about 33 buyers, and every one got the same car as the right answer. The other 12 went to the large LLM.
+**Who made the picks.** When the decision model cleared the bar, its pick matched the large LLM’s answer every time. Every other buyer went to the large LLM. Nomura’s findings do not say plainly how many that was.
 
 **Why the coupling matters.** Without the large LLM, the decision model and code matched 91.1%. Coupled with it, the site matched 97.8%.
 
+| | A large LLM alone | Coupled with a decision model |
+| --- | --- | --- |
+| Who makes the pick | The large LLM, every time | The decision model, unless it is unsure |
+| How sure is each pick | No number | A percentage on every pick |
+| When the large LLM is asked | For every visitor | Only when no car reaches the bar |
+| Cost of the top pick | Full price | About 90% less |
+
 ## At the live event
 
-At the event, 44 real people used the site. The typical visitor had a result within 1.7 seconds.
+At the event, 44 real people used the site. Half of them had a result in 1.7 seconds or less.
 
 The draft-style announcement takes about two seconds to play. Nomura reports that the large LLM, when it was needed, usually finished during it. The slowest visitor waited 6.4 seconds.
 
-Two of the 44 sales notes were sent back for a rewrite. Both rewrites went out.
+The decision model sent two sales notes back for a rewrite. Both rewrites went out.
 
 ## The decision model
 
-**What it does.** It reads what the visitor said. It gives a percentage for each car and answers a few yes-or-no questions in the same request. It writes no prose.
+**What it does.** It gives a percentage for each car. In the same request it answers dozens of yes-or-no questions, such as whether each car fits. It writes no prose.
 
 **How it was trained.** Nomura’s write-up does not say how Microsoft trained Microsoft-Decision-1.1. Nomura did not train it. Nomura changed only the wording of the questions it was asked.
 
-**A catch Nomura found.** The labels on the cars in the question changed the answer. Nomura gave the same cars new labels, and the top pick often changed. So the site asks the question with three different labellings and averages the results.
+**A catch Nomura found.** The site gives each car a code name when it asks the decision model. Swapping those code names often changed the top pick. So the site asks with three sets of code names, and code averages the answers.
 
 **What still uses an LLM.** The unsure picks and the sales note.
 
 ## What it means for you
 
-**Money.** The coupled site cost about a tenth as much as the large LLM alone. The large LLM was needed for about a quarter of test buyers, so the savings grow with every visitor.
+**Money.** The coupled site cost about a tenth as much as the large LLM alone. Every pick the decision model makes on its own skips the large LLM’s price.
 
-**Customers.** Visitors got the same cars the large LLM would have picked. None got a car that broke their limits.
+**Customers.** On the test buyers, the coupled site matched the right answers as often as the large LLM alone. Code made sure no pick broke a buyer’s budget, seats or parking.
 
 **Risk.** The decision model gives a percentage on every pick. The unsure ones go to the large LLM, so you know which picks were close calls.
 
@@ -122,26 +133,24 @@ Two of the 44 sales notes were sent back for a rewrite. Both rewrites went out.
 
 **Who decided the right answers?** AI models, not people. Nomura also used a second set of right answers, picked by Claude Opus, another LLM. Against that set, the coupled site matched a little less often than the large LLM alone.
 
-**Did rewording the questions help?** Not always. One round raised the score on the buyers Nomura used while rewording, but not on buyers held back for testing. Nomura reported that openly.
+**What about tapping instead of typing?** The test buyers described themselves in writing. Nomura later tested 60 fresh AI-written buyers who only tapped cards. The final version matched the shared answer of several AI raters 55% of the time.
 
-**Is 45 buyers enough?** No. One buyer moves the match rate by more than two percentage points. It shows a pattern, not a rate.
-
-**Would a real buyer agree?** Nobody measured that. The 44 people at the event were not asked.
+**Did rewording the questions to the decision model help?** Not always. One round raised the score on the buyers Nomura used while rewording, but not on buyers held back for testing. Nomura reported that openly.
 
 ### How to make the change in your own process
 
-These steps are my own, Peter Schmitt’s, drawn from how Nomura built the site.
+I drew these steps from how Nomura built the site.
 
 1. **Write down the fixed list** your AI chooses from, such as products, plans or next steps.
-2. **Let code enforce the hard limits,** such as budget and size, before anything else.
+2. **Let code enforce the hard limits,** such as budget and size, before the final pick.
 3. **Have a decision model score every option** and name its top pick.
-4. **Set a bar.** If the top pick clears it, it stands.
+4. **Set a bar.** If the decision model’s top pick clears it, that pick stands.
 5. **Send only the unsure cases** to your large LLM, with a short list to choose from.
-6. **Ask the decision model the same question with different labels,** and average the answers.
+6. **Ask the decision model the same question with different code names for the options,** and average the answers.
 
 ## For your developer
 
-Here is the pattern as code. The decision model makes the pick. Code enforces the limits. The large LLM sees only the unsure cases. This is my sketch, not Nomura’s code. I have not measured what it would save you.
+Here is the pattern as code. The decision model makes the pick. Code enforces the limits. The large LLM sees only the unsure cases. This is my sketch, not Nomura’s code. Any gain from it in your work is expected, not measured.
 
 ```python
 import random
@@ -151,10 +160,11 @@ BAR = 0.50   # how sure the decision model must be for its pick to stand
 def pick(buyer, cars, decide, llm_pick, orders=3):
     allowed = [c for c in cars if c.fits(buyer)]       # code: budget, seats, parking
     totals = {c.name: 0.0 for c in allowed}
-    for _ in range(orders):                            # same question, cars relabelled
-        shuffled = random.sample(allowed, len(allowed))
-        for name, p in decide(buyer, shuffled).items():
-            totals[name] += p / orders
+    for _ in range(orders):                            # same question, new code names
+        ids = random.sample(range(len(allowed)), len(allowed))
+        labelled = {f"car_{i}": c.name for i, c in zip(ids, allowed)}
+        for label, p in decide(buyer, labelled).items():
+            totals[labelled[label]] += p / orders
     best = max(totals, key=totals.get)
     if totals[best] >= BAR:
         return best, "decision model"
@@ -166,16 +176,17 @@ Nomura’s own code is public, in their GitHub repo: [nomhiro/proposal-car-use-d
 
 ## The fine print
 
-- **The source.** Nomura’s Zenn article and the findings file in their GitHub repo. I read both in full.
+- **The source.** Nomura’s Zenn article and the findings file in their GitHub repo, both in Japanese. I read both in full. The quotes are my translations.
 - **The system.** A free car-matching website, used at a live event and now closed. Microsoft-Decision-1.1 on Azure, with gpt-6.2-sol for unsure picks and gpt-6-luna for the sales note.
-- **The test.** 45 made-up buyers, written by an LLM. The right answers came from gpt-6.2-sol, and separately from Claude Opus. No person labelled them.
-- **The 97.8%.** Coupled site against gpt-6.2-sol’s answers. The large LLM alone also scored 97.8%. On Claude’s answers, 91.1% coupled against 93.3% alone.
-- **Without the large LLM.** The decision model plus code matched 91.1% on its own.
-- **The 90%.** Cost per 1,000 picks, from Nomura’s published prices. The sales note costs extra, for both setups.
-- **The bar.** A top pick at 50% or more stands. That happened for 33 test buyers. All 33 matched gpt-6.2-sol’s pick.
-- **Labels matter.** Nomura tested this on 40 buyers. New labels changed the top pick for 43% of them. Reordering the options changed nothing. Averaging three labellings raised matches to 90%.
-- **Live event.** 44 people. Median 1.7 seconds to a result, longest 6.4 seconds. Two sales notes rewritten.
-- **Rewording.** On the buyers used while rewording, matches rose from 84% to 93%. On buyers held back for testing, matches stayed at 87%.
+- **The test.** 45 made-up buyers, written by an LLM. The right answers came from gpt-6.2-sol, and separately from Claude Opus. No person chose them.
+- **The 97.8%.** Coupled site against gpt-6.2-sol’s answers. The large LLM alone also scored 97.8%. Against Claude’s answers, the coupled site trailed the large LLM alone by one buyer.
+- **Which version.** The 97.8%, the 90% and the live-event figures come from an earlier version of the site. Nomura chose some settings after seeing these test results. A later version scored 95.6% on the same 45 buyers.
+- **Small test.** 45 buyers show a pattern, not a rate. One buyer moves a match rate by more than two percentage points. Nobody asked the 44 people at the event whether they agreed with their pick.
+- **The 90%.** Nomura’s estimate of cost per 1,000 picks, from published prices. The large LLM sees five cars instead of 40 when it steps in, which keeps that call cheaper. The sales note costs extra, for both setups.
+- **The bar.** A top pick at 50% or more stands. On gpt-6.2-sol’s answers, every such pick matched. On Claude’s answers, a few did not. Nomura calls the percentage a sign of doubt, not a guarantee. The findings do not say plainly how many test buyers went to the large LLM.
+- **Code names matter.** In Nomura’s test, new code names changed the top pick for 43% of buyers. Reordering the cars changed nothing.
+- **Live event.** 44 people. Median 1.7 seconds to a result. Longest 6.4 seconds. Two sales notes rewritten.
+- **Rewording.** On the buyers used while rewording, matches rose to 93%. On buyers held back for testing, they did not move.
 - **Other industries.** Jack & Jill, Rakuten and school-calendar figures come from earlier posts.
 - **Independence.** Decision Layer, this blog, is not affiliated with Nomura, Microsoft or OpenAI.
 
