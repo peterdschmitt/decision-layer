@@ -105,7 +105,7 @@ The decision model sent two sales notes back for a rewrite. Both rewrites went o
 
 ## The decision model
 
-**What it does.** It gives a percentage for each car. In the same request it answers dozens of yes-or-no questions, such as whether each car fits. It writes no prose.
+**What it does.** It gives a percentage for each car. In the same request it answers dozens of yes-or-no questions, such as whether each car fits. Writing is left to the LLMs.
 
 **How it was trained.** Nomura’s write-up does not say how Microsoft trained Microsoft-Decision-1.1. Nomura did not train it. Nomura changed only the wording of the questions it was asked.
 
@@ -182,7 +182,7 @@ Nomura’s own code is public, in their GitHub repo: [nomhiro/proposal-car-use-d
 - **The 97.8%.** Coupled site against gpt-6.2-sol’s answers. The large LLM alone also scored 97.8%. Against Claude’s answers, the coupled site trailed the large LLM alone by one buyer.
 - **Which version.** The 97.8%, the 90% and the live-event figures come from an earlier version of the site. Nomura chose some settings after seeing these test results. A later version scored 95.6% on the same 45 buyers.
 - **Small test.** 45 buyers show a pattern, not a rate. One buyer moves a match rate by more than two percentage points. Nobody asked the 44 people at the event whether they agreed with their pick.
-- **The 90%.** Nomura’s estimate of cost per 1,000 picks, from published prices. The large LLM sees five cars instead of 40 when it steps in, which keeps that call cheaper. The sales note costs extra, for both setups.
+- **The 90%.** Nomura’s estimate of cost per 1,000 picks, from published prices. When the large LLM steps in, it sees only the top five cars. The sales note costs extra, for both setups.
 - **The bar.** A top pick at 50% or more stands. On gpt-6.2-sol’s answers, every such pick matched. On Claude’s answers, a few did not. Nomura calls the percentage a sign of doubt, not a guarantee. The findings do not say plainly how many test buyers went to the large LLM.
 - **Code names matter.** In Nomura’s test, new code names changed the top pick for 43% of buyers. Reordering the cars changed nothing.
 - **Live event.** 44 people. Median 1.7 seconds to a result. Longest 6.4 seconds. Two sales notes rewritten.
