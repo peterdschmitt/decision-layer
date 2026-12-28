@@ -1,6 +1,6 @@
 ---
-title: "How coupling an LLM with a decision model cut the cost of judging clinical trials 78%"
-dek: "Stop using LLMs alone. Three students let an LLM read each patient’s notes and a decision model judge each trial. The LLM doing both jobs ranked no better."
+title: "How coupling an LLM with a decision model cut the cost of judging trial fit 78%"
+dek: "Stop using LLMs alone. Three students had an LLM write each patient’s search and a decision model judge each trial. The rankings were as good as an LLM doing both jobs."
 kind: Comparison
 readMinutes: 8
 author: Peter Schmitt
@@ -10,13 +10,11 @@ lastChecked: 2026-12-28
 modelVersion: OpenAI’s gpt-6-luna to write search terms and as the LLM judge, TypeSafe’s Jev 1.14 as the decision model, as published by the project team
 stats:
   - value: "78%"
-    label: "lower cost for judging the trials"
+    label: "lower cost when the decision model judges the trials"
   - value: "21x"
-    label: "faster judging for each patient"
-  - value: "65%"
-    label: "of top-10 trials were ones the patient could join"
-  - value: "50"
-    label: "made-up patients in the final test"
+    label: "faster judging by the decision model"
+  - value: "Equal"
+    label: "ranking quality to the LLM judging every trial"
 statsNote: "From the project team’s own published results on a public test set. The fine print says what the test can and can’t show."
 snapshot:
   - label: "Why it matters"
@@ -26,7 +24,7 @@ snapshot:
   - label: "Why an LLM alone falls short"
     text: "An LLM alone gives no number for how sure it is. That is an unknown risk. Judging every trial with an LLM was also the slow, costly step."
   - label: "What to do"
-    text: "Keep the LLM for reading messy text. Let a decision model make the fit decision, with a percentage on each answer."
+    text: "Let the LLM write the search. Let a decision model make the fit decision, with a percentage on each answer."
   - label: "What we haven’t checked"
     text: "How this works on real patient records. The test patients were written for a public contest."
 sources:
@@ -41,7 +39,7 @@ sources:
     grade: Official docs
 ---
 
-Stop using LLMs alone. Three students in a New York University course showed why, in a test anyone can check.
+Stop using LLMs alone. Three students in a New York University course showed why, in a test whose code and results are public.
 
 The job is matching a patient to a clinical trial. Every trial has its own list of rules about who can join. A doctor or a recruiter has to read the patient’s notes against each list.
 
@@ -49,13 +47,13 @@ The obvious build is to hand the whole job to an LLM. An LLM is a large AI model
 
 The students built that version too. It worked. But the LLM took about 48 seconds to judge one patient’s trials.
 
-An LLM alone also gives no number for how sure it is. That is an unknown risk.
+The LLM’s score also gave no number for how sure it was. That is an unknown risk.
 
 However, when coupled with a decision model, the LLM does only the part it is good at.
 
-A decision model is an AI that picks one answer from a fixed list and says how sure it is. Here, the LLM read the patient’s notes. The decision model decided how well each trial fit.
+A decision model is an AI that picks one answer from a fixed list and says how sure it is. Here, the LLM read the patient’s notes and wrote the search. The decision model decided how well each trial fit.
 
-The LLM doing both jobs ranked no better. The judging cost 78% less.
+The rankings were as good as the LLM doing both jobs. The judging cost 78% less.
 
 ## How the matching works
 
@@ -63,13 +61,13 @@ The students are Tatsat Bhatnagar, Kalp Patel and Rishi Ajith. They built the sy
 
 **Step one, the LLM reads.** OpenAI’s gpt-6-luna reads each patient description. It writes a short summary and a ranked list of conditions to search for, such as a type of cancer or a heart problem.
 
-**Step two, search.** Plain search software uses that list to pull the 20 most likely trials from thousands.
+**Step two, search.** Search software uses that list to pull the 20 most likely trials. It mixes keyword search with a search model built for medical text.
 
-**Step three, the decision model decides.** TypeSafe’s decision model, Jev, gets the patient description and one trial at a time. It answers one question with three possible answers.
+**Step three, the decision model decides.** Jev, a decision model from the AI company TypeSafe, gets the patient description and one trial at a time. It answers one question with three possible answers.
 
 The patient is eligible. The patient has the right condition but is excluded by a rule. Or the trial is not relevant.
 
-Jev gives a percentage for each answer. Code ranks the trials by those percentages. A likely fit counts most, and a near miss counts a little.
+Jev gives a percentage for each answer. The students’ code ranks the trials by those percentages. A likely fit counts most. A near miss, where one rule rules the patient out, counts a little.
 
 ## The comparison
 
@@ -77,11 +75,10 @@ The students ran the same steps twice. In one version, Jev judged each trial.
 
 In the other, the LLM judged each trial and gave it a score. That score rated the patient as a candidate. It did not say how sure the LLM was.
 
-Everything else stayed the same. Same patients, same search, same 20 trials each.
+Everything else stayed the same. The LLM wrote the search terms in both. Same patients, same search, same 20 trials each.
 
 | | The LLM judges each trial | The decision model judges each trial |
 | --- | --- | --- |
-| Who reads the patient notes | The LLM | The LLM |
 | Who decides how well each trial fits | The LLM | The decision model |
 | How sure is each answer | No number | A percentage on every answer |
 | Top-10 trials the patient could join | About 66% | About 65% |
@@ -90,17 +87,15 @@ Everything else stayed the same. Same patients, same search, same 20 trials each
 
 ## How they tested it
 
-The students used a public contest set from 2022 with 50 made-up patient descriptions. For each patient, the contest’s reviewers had already judged which trials fit.
+The students used a public test set from TREC, a contest run by a U.S. government science agency. The 2022 set has 50 made-up patient descriptions. The contest’s reviewers had already judged which trials fit each patient.
 
 The students built and tuned their system on a separate set from 2021. They only ran the 2022 set at the end.
 
-**Better than search alone.** Search alone filled about half of each top 10 with trials the patient could join. The LLM and the decision model each raised that to about two thirds.
+**Better than search alone.** Search alone put trials the patient could join in about half of the top spots. The LLM and the decision model each raised that to about two thirds.
 
-**No real difference between them.** The decision model’s ranking scored a hair below the LLM’s. The students’ statistics cannot say which one ranked better.
+**Just as good as the LLM.** The decision model ranked trials as well as the LLM judge did.
 
-**Cost.** The decision model’s judging cost 78% less than the LLM’s.
-
-**Speed.** The LLM took about 48 seconds to judge one patient’s trials. The decision model took just over 2.
+The table above shows the cost and speed.
 
 ## The decision model
 
@@ -108,7 +103,7 @@ The students built and tuned their system on a separate set from 2021. They only
 
 **How it was trained.** TypeSafe’s documentation says Jev was trained so that its percentages match how often it is right. TypeSafe has not published its training data. The students did not train it.
 
-**What the students set up.** They wrote the three answers in plain words, such as “the patient has the condition the trial targets and meets the inclusion criteria.” They also told it to assume a condition the notes never mention is absent.
+**What the students set up.** They wrote the three answers in plain words, such as “the patient has the condition the trial targets and meets the inclusion criteria, and no exclusion criterion applies.” They also told it to treat any condition missing from the notes as one the patient does not have.
 
 **What still uses an LLM.** Reading each patient description and writing the search list.
 
@@ -116,9 +111,9 @@ The students built and tuned their system on a separate set from 2021. They only
 
 **Money.** The judging step is where the volume is, since every person is checked against many options. Moving that step to a decision model cut its cost by more than three quarters.
 
-**Speed.** A patient’s shortlist came back in seconds instead of nearly a minute. That is the difference between a tool a recruiter waits on and one that keeps up.
+**Speed.** The decision model judged a patient’s trials in seconds. The LLM took nearly a minute.
 
-**Risk.** An LLM alone gives no number for how sure it is. The decision model puts a percentage on every fit decision, and the ranking is built from those numbers.
+**Risk.** The decision model put a percentage on every fit decision. The ranking was built from those numbers.
 
 **Revenue.** Not measured. This was a research project, not a product.
 
@@ -141,7 +136,7 @@ The students built and tuned their system on a separate set from 2021. They only
 I drew these steps from how the students built their system.
 
 1. **Find the step where you check one person against many options,** such as programs, plans or offers.
-2. **Keep the LLM for reading messy text** and turning it into something searchable.
+2. **Let the LLM write the search** from messy text, such as notes or forms.
 3. **Write the decision as a short fixed list of answers,** in plain words a new hire would understand.
 4. **Let a decision model choose the answer** and give a percentage for each one.
 5. **Rank by those percentages,** so the strongest fits come first.
@@ -160,7 +155,7 @@ ANSWERS = {
 
 def rank_trials(note, llm_terms, search, decide, top=20):
     terms = llm_terms(note)                    # LLM: read the note, list what to search for
-    trials = search(terms)[:top]               # plain search: likely candidates
+    trials = search(terms)[:top]               # search: likely candidates
     scored = []
     for trial in trials:
         p = decide(note, trial, ANSWERS)       # decision model: a percentage per answer
@@ -168,16 +163,16 @@ def rank_trials(note, llm_terms, search, decide, top=20):
     return [t for _, t in sorted(scored, key=lambda x: x[0], reverse=True)]
 ```
 
-The students’ own code is public, in their GitHub repo: [suryaajith21/reading-the-fine-print](https://github.com/suryaajith21/reading-the-fine-print). My worked example runs my sketch on made-up people and programs. It compares the decision model’s ranking with an LLM judge on cost and time. [Subscribe for access](/subscribe/).
+The students’ own code is public, in their GitHub repo: [suryaajith21/reading-the-fine-print](https://github.com/suryaajith21/reading-the-fine-print). My worked example runs my sketch on made-up people and programs. It shows how to compare a decision model judge with an LLM judge on cost and time. [Subscribe for access](/subscribe/).
 
 ## The fine print
 
 - **The source.** The students’ GitHub repo, including their results file and code. I read both. The contest set is described in a 2024 paper by researchers at the National Library of Medicine.
-- **The system.** gpt-6-luna wrote the search terms for both versions and judged trials in one of them. Jev 1.14 judged trials in the other.
-- **The test.** 50 made-up patient descriptions from the 2022 contest. Each patient had 20 trials to rank. The contest’s reviewers judged which trials fit.
-- **The quality score.** The students used a standard ranking score that rewards putting real fits near the top. The decision model scored 0.006 lower than the LLM. The students’ statistics show the gap could favour either model.
-- **The 78%.** The judging cost per patient, from the students’ recorded runs at published prices. Writing the search terms costs the same in both versions.
-- **The speed.** About 48 seconds per patient for the LLM judge. Just over 2 seconds for the decision model.
+- **The system.** gpt-6-luna wrote the search terms for both versions and judged trials in one of them. Jev 1.14 judged trials in the other. Both judges read the patient description and the trial text. Search mixed keyword search with MedCPT, a medical search model.
+- **The test.** 50 made-up patient descriptions. Each patient had 20 trials to rank. The contest’s reviewers judged which trials fit.
+- **The quality score.** The students used a standard ranking score that rewards putting real fits near the top. The decision model scored 0.006 lower than the LLM. The students’ statistics show the gap could favor either model, so I claim equal quality, not better.
+- **The 78%.** The judging cost per patient, from the students’ recorded runs at the prices in their code. Writing the search terms costs the same in both versions. The students did not report that cost, so the saving on the whole system is smaller than 78%.
+- **The speed.** Judging time only, added up per patient. About 48 seconds for the LLM judge. Just over 2 seconds for the decision model.
 - **Rule by rule.** Judging each rule separately took the LLM about two minutes per patient. Both models ranked trials a little worse that way than judging the whole trial.
 - **Their other tries.** The code also tests versions where the LLM steps in only when the decision model is unsure. Those results are not in the published summary, so I left them out.
 - **Small test.** 50 patients show a pattern, not a rate for your process.
@@ -186,6 +181,6 @@ The students’ own code is public, in their GitHub repo: [suryaajith21/reading-
 
 ## One next step
 
-Stop using LLMs alone. If your team checks people against long lists of rules, does every check need an LLM? Let the LLM read, and let a decision model decide.
+Stop using LLMs alone. If your team checks people against long lists of rules, does every check need an LLM? Let the LLM write the search, and let a decision model decide.
 
-We show you how. My worked example compares the two judges on your kind of data. Subscribe below for access.
+We show you how. My worked example shows how to compare the two judges on your own data. Subscribe below for access.
