@@ -1,5 +1,5 @@
 ---
-title: "How an app team let a decision model pick its taps and explore three times faster"
+title: "How an app team took the taps from its LLM and made three times as many"
 dek: "Stop using LLMs alone. An app team let a decision model choose every tap in its bug hunt, with hard rules in code. In its plan, the LLM gets the work that needs words."
 kind: How-to
 readMinutes: 8
@@ -10,15 +10,15 @@ lastChecked: 2026-12-29
 modelVersion: TypeSafe’s Jev as the decision model and Anthropic’s Claude, through Claude Code, as the LLM, as described by the team
 stats:
   - value: "3x"
-    label: "as many taps as the LLM, same time"
+    label: "as many taps as the LLM in two minutes"
   - value: "⅓ sec"
     label: "for the decision model to choose each tap"
   - value: "Under $20"
     label: "a year to run the decision model daily"
-statsNote: "From the team’s own write-up of a trial on a test copy of the app. The fine print says what the trial can and can’t show."
+statsNote: "From the team’s own write-up of a trial on a test copy of the app. The yearly cost is my math from its figures. The fine print says what the trial can and can’t show."
 snapshot:
   - label: "Why it matters"
-    text: "Most bugs hide in paths nobody planned to test. Tapping through every screen by hand is slow, and so is an LLM doing it."
+    text: "Some bugs hide in paths nobody planned to test. Tapping through every screen by hand is slow, and so is an LLM doing it."
   - label: "What changed"
     text: "A decision model chose each tap. Code blocked buttons it must never press. In the team’s plan, the LLM gets the work that needs words."
   - label: "Why an LLM alone falls short"
@@ -39,13 +39,13 @@ sources:
     grade: Official docs
 ---
 
-Stop using LLMs alone. An intern at a Japanese app company showed why, in a bug hunt the company wrote up on its own tech blog on Oct. 15.
+Stop using LLMs alone. An app team in Japan showed why. It let a decision model hunt for bugs. The company told the story on its tech blog on Oct. 15.
 
-The company is every, Inc., which spells its name with a lowercase e. Its Healthca app lets people log meals, weight and exercise. Like most app teams, it has to tap through every screen to find what breaks.
+The company is every, Inc., which spells its name with a lowercase e. Its Healthca app lets people log meals, weight and exercise. The team has to tap through every screen to find what breaks.
 
 Tapping by hand is slow. The team already used an LLM every day, Anthropic’s Claude, to help write code. An LLM is a large AI model that reads and writes text.
 
-The intern built a tool for the job. Then the intern let the LLM tap through the app on its own, side by side. Each tap took the LLM about seven seconds.
+The intern built a tool for the job. Then the intern let the LLM tap through the app alone, as a comparison. Each tap took the LLM about seven seconds.
 
 The LLM’s choices also came with no number for how sure it was. Nobody could tell a safe tap from a wild guess. That is an unknown risk.
 
@@ -90,7 +90,7 @@ Jev gives a percentage for each answer. The tool acts on the most likely one, in
 
 **Where the time went.** Kimura timed every step. The decision model’s choice took about a third of a second. That was about a tenth of each step.
 
-The rest went to tapping and waiting for the screen to change. Fixing those slow parts made one test run about 30% faster.
+The rest went to tapping and waiting for the screen to change. Fixing those slow parts cut one test run’s time by about 30%.
 
 **Against the LLM tapping alone.** Kimura gave each the same short time to explore the app freely. The LLM made 15 taps. The decision model made at least 40.
 
@@ -105,13 +105,13 @@ Kimura summed up the three ways to run a test like this:
 | A screen that changed | Breaks | Keeps going | Keeps going |
 | Cost | Almost nothing | Almost nothing | Far higher |
 
-**What they found.** Over a few days, the tool turned up bugs Kimura had missed when testing by hand. They came from odd paths a person rarely takes. It also found buttons that the phone’s read-aloud feature for blind users would announce by a file name.
+**What they found.** Over a few days, the tool turned up bugs Kimura had missed when testing by hand. They came from odd paths a person rarely takes. It also found buttons that the phone would read aloud to blind users as a file name, not a clear label.
 
 ### The scare
 
-During one run, a payment screen opened. It loaded slowly from the web, so the tool did not see it yet. The tool kept choosing taps from the screen underneath, as if the payment screen were not there.
+During one run, a payment screen opened. It loaded slowly from the web, so the tool did not see it yet. The decision model kept choosing taps from the screen underneath. It acted as if the payment screen were not there.
 
-The tool could have hit the buy button, because the never-tap rule could not see it. The test phone was not signed in to an Apple account, so nothing could be bought.
+A tap meant for the screen underneath could have hit the buy button. The never-tap rule could not see that button. The test phone was not signed in to an Apple account, so nothing could be bought.
 
 Kimura added three rules. Tap only buttons that are on the current screen. On a sign-in screen, only cancel. Never tap the way into the payment screen.
 
