@@ -1,5 +1,5 @@
 ---
-title: "How a decision model made three times as many test taps as an LLM"
+title: "How an app team coupled an LLM with a decision model to explore three times faster"
 dek: "Stop using LLMs alone. An app team let a decision model choose every tap in its bug hunt, with rules for buttons it must never press. The LLM kept the jobs that need words."
 kind: How-to
 readMinutes: 8
@@ -10,11 +10,11 @@ lastChecked: 2026-12-29
 modelVersion: TypeSafe’s Jev as the decision model and Anthropic’s Claude, through Claude Code, as the LLM, as described by the team
 stats:
   - value: "3x"
-    label: "more taps in two minutes than the LLM tapping alone"
-  - value: "10%"
-    label: "of each test step was the decision model’s choice"
-  - value: "30%"
-    label: "faster test run after fixing the slow parts around it"
+    label: "as many taps as the LLM in the same time"
+  - value: "⅓ sec"
+    label: "for the decision model to choose each tap"
+  - value: "Under $20"
+    label: "a year for the decision model, by the team’s math"
 statsNote: "From the team’s own write-up of a trial on a test copy of the app. The fine print says what the trial can and can’t show."
 snapshot:
   - label: "Why it matters"
@@ -39,21 +39,21 @@ sources:
     grade: Official docs
 ---
 
-Stop using LLMs alone. An intern at a Japanese app company showed why, in a bug hunt the company wrote up on its own tech blog.
+Stop using LLMs alone. An intern at a Japanese app company showed why, in a bug hunt the company wrote up on its own tech blog on Oct. 15.
 
-The company is every, Inc. Its Healthca app lets people log meals, weight and exercise. Like most app teams, it has to tap through every screen to find what breaks.
+The company is every, Inc., which spells its name with a lowercase e. Its Healthca app lets people log meals, weight and exercise. Like most app teams, it has to tap through every screen to find what breaks.
 
 Tapping by hand is slow. The team already used an LLM every day, Anthropic’s Claude, to help write code. An LLM is a large AI model that reads and writes text.
 
-So the obvious build was to let the LLM tap through the app. It worked. But each tap took the LLM about seven seconds.
+So the obvious build was to let the LLM tap through the app. It worked, but slowly. Each tap took the LLM about seven seconds.
 
-The LLM’s choices also came with no number for how sure it was. That is an unknown risk.
+The LLM’s choices also came with no number for how sure it was. Nobody could tell a safe tap from a wild guess. That is an unknown risk.
 
 However, when coupled with a decision model, the LLM keeps only the jobs that need words.
 
 A decision model is an AI that picks one answer from a fixed list and says how sure it is. Here, the decision model chose every tap. The LLM kept the work of writing test plans and explaining what went wrong.
 
-In two minutes, the decision model made about three times as many taps as the LLM.
+In the same time, the decision model made about three times as many taps.
 
 ### What the team built
 
@@ -61,9 +61,9 @@ The intern, Kimura, spent one month on the Healthca team. In the second half, Ki
 
 **The first idea.** Kimura was tired of tapping through the app’s sign-up screens by hand. But those screens always come in the same order. A fixed test script, written once, is faster and surer there.
 
-**The better idea.** Most bugs hide in paths nobody planned. Exploring those paths means a fresh choice at every screen. That is where a fast, cheap decision model fits.
+**The better idea.** Some bugs hide in paths nobody planned to test. Exploring those paths means a fresh choice at every screen. That is where a fast, cheap decision model fits.
 
-**What runs.** A test copy of the app runs on a computer. A small open-source tool reads each screen as text and taps for the AI.
+**What runs.** A test copy of the app runs on a computer. A small open-source tool reads each screen as text. It makes the taps the decision model picks.
 
 ### How each tap works
 
@@ -82,7 +82,7 @@ Jev gives a percentage for each answer. The tool acts on the most likely one, in
 
 **The bar.** Don’t go back unless Jev is at least 70% sure. That 70% is the bar, the minimum level of sureness the tool accepts.
 
-**Proof of done.** Jev saying “goal reached” is not enough. A step counts as done only when the screen shows the expected words, such as the weight just entered.
+**Proof of done.** The decision model saying “goal reached” is not enough. A step counts as done only when the screen shows the expected words, such as the weight just entered.
 
 **Small goals.** Jev was good at choosing the next tap on one screen. It was weak at keeping track of a long task. So each test is split into short stages, and the decision model only ever chooses the next tap.
 
@@ -92,17 +92,17 @@ Jev gives a percentage for each answer. The tool acts on the most likely one, in
 
 The rest went to tapping and waiting for the screen to change. Fixing those slow parts made one test run about 30% faster.
 
-**Against the LLM tapping alone.** Kimura gave each the same two minutes to explore the app freely. The LLM made 15 taps. The decision model made about three times as many.
+**Against the LLM tapping alone.** Kimura gave each the same short time to explore the app freely. The LLM made 15 taps. The decision model made more than 40.
 
-**Against a fixed script.** A script the LLM wrote in advance ran the same test in under 20 seconds. But it only worked after many runs to learn the screens, and it breaks when a screen changes.
+**Against a fixed script.** The LLM also wrote a fixed script for the walking test, after many runs to learn the screens. The script ran in under 20 seconds. But it breaks when a screen changes, and it can’t explore.
 
-**What they found.** Over a few days, the tool turned up bugs nobody had noticed by hand. They came from odd paths a person rarely takes. It also found buttons that a screen reader would announce by a file name.
+**What they found.** Over a few days, the tool turned up bugs nobody had noticed by hand. They came from odd paths a person rarely takes by hand. It also found buttons that the phone’s read-aloud feature for blind users would announce by a file name.
 
 ### The scare
 
-During one run, a payment screen opened. It loaded slowly from the web, so the tool did not see it yet. It went on tapping by the screen underneath.
+During one run, a payment screen opened. It loaded slowly from the web, so the tool did not see it yet. The tool kept choosing taps from the screen underneath, as if the payment screen were not there.
 
-The tool could have hit the buy button. The test phone was not signed in to an Apple account, so nothing could be bought.
+The tool could have hit the buy button, because the never-tap rule could not see it. The test phone was not signed in to an Apple account, so nothing could be bought.
 
 Kimura added three rules. Tap only buttons that are on the current screen. On a sign-in screen, only cancel. Never tap the way into the payment screen.
 
@@ -124,19 +124,19 @@ Questions about meaning need words. Kimura’s verdict is that the LLM, or a per
 
 ### What it means for you
 
-**Money.** The team’s cost for the decision model was close to nothing. By Kimura’s figures, running six tests ten times a day would cost under $20 a year.
+**Money.** The team’s cost for the decision model was close to nothing. By Kimura’s figures, a full daily test schedule would cost under $20 a year.
 
-**Speed.** The decision model made about three times as many taps as the LLM in the same time.
+**Speed.** Each choice took the decision model about a third of a second. Most of each step was the app itself.
 
-**Risk.** Every tap came with a percentage. The tool used it to refuse unsure moves, and code blocked the buttons that cost money.
+**Risk.** Every tap came with a percentage, and the tool refused an unsure move back. Code blocks the buttons that cost money. One slow payment screen slipped past at first, and Kimura closed the gap with three more rules.
 
-**Customers.** The bugs came from paths a person rarely takes. Those are the paths customers stumble into.
+**Customers.** Kimura found the tool most useful on paths people rarely take by hand. The team did not measure how often customers hit them.
 
 **Revenue.** Not measured.
 
 **Decision models in other processes**
 
-- **Finance.** Ramp’s AI [sets up spending reports about six times faster](/blog/ramp-spend-reports-decision-model/) since a decision model makes a chain of small choices.
+- **Finance.** Ramp’s AI [sets up spending reports about six times faster](/blog/ramp-spend-reports-decision-model/) now that a decision model makes a chain of small choices.
 - **Gaming.** CyberAgent [cut its AI screening bill for voice chat 85%](/blog/cyberagent-voice-chat-safety-decision-model/) with a decision model.
 - **AI agents.** In a lab test, [a decision model picked an agent’s next steps](/blog/agent-next-step-decision-model/) and cut costs over 40%.
 
@@ -189,9 +189,9 @@ The tool the team used to read and tap the screens is public, in the GitHub repo
 - **The models.** Jev chose each step. Claude, through Claude Code, was the LLM. The team ran it for comparison and uses it to write code and tests.
 - **The test setup.** A test copy of the app on a computer, in a setup the company lent for the trial. Not the live app, and no customers were involved.
 - **The three times.** Two minutes of free exploring each. The LLM made 15 taps. The decision model made 40 to 50. One run each, as far as the write-up says.
-- **The tenth.** Average time per step: about a third of a second for the decision model’s choice, about one second to tap, and about two seconds waiting for the screen.
-- **The 30%.** One test, logging 30 minutes of walking, went from about 47 seconds to about 33 seconds. The fixes were outside the decision model.
-- **The cost.** Kimura’s figures are in yen. I converted them at 150 yen to the dollar, the rate the write-up uses. The yearly figure is my math from Kimura’s monthly one. The LLM’s cost per tap was far higher, in Kimura’s words, but the write-up gives no exact figure I could compare.
+- **The third of a second.** Average time per step in the set tests: about a third of a second for the decision model’s choice, about one second to tap, and about two seconds waiting for the screen. That is about a tenth of each step.
+- **The walking test.** One test, logging 30 minutes of walking, went from about 47 seconds to about 33 seconds after fixes outside the decision model.
+- **The cost.** Kimura put six tests run ten times a day at under 200 yen a month. I converted that at 150 yen to the dollar, the rate the write-up uses, and multiplied by twelve. The LLM’s cost per tap was far higher, in Kimura’s words, but the write-up gives no exact figure I could compare. 
 - **The bugs.** The write-up names three kinds: the app freezing or showing errors, screens whose words don’t match the situation, and buttons read aloud by a file name. It gives no count.
 - **What we don’t know.** How many bugs it found, how it does on the live app, and whether the team kept using it.
 - **Other industries.** The Ramp, CyberAgent and lab-test figures come from earlier posts.
