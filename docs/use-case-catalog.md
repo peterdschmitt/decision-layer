@@ -1969,6 +1969,74 @@ Suggested for "Checked and left out":
 - **arXiv 2612.38463 (AWS and HSBC, skill lock-in)**: no decision model.
 - **koji0705 Jev RAG tutorials (Qiita Jev Advent Calendar, Nov 8–30)**: tutorials with no results.
 
+### Added 2026-12-29
+
+- **Blue-Decide-2B: a decision model vs a generative fine-tune for warehouse CCTV checklists (KGraph AI Solutions, Bangalore; arXiv 2612.44581, Dec 28, 2026)**: The data is the company's own 1,036 warehouse events (5,958 human-verified yes/no judgements). One pass over the frames and up to 10 questions returns one probability per question. On validation it caught 162 vs 136 of 211 positives (AUROC 0.937 vs 0.905), but on 120 held-out events (515 judgements) AUROC was 0.827 vs 0.819 and 0.793 vs 0.818, with every interval including zero. Answer time was 0.166 s vs 0.592 s, at 2.1× the throughput. The conclusion is that deciding is cheaper, not more accurate. No LLM is coupled.
+  - Published case (company research on its own data; deployment not stated). Logistics / warehousing. https://arxiv.org/abs/2612.44581
+- **Edge camera alerts: a cloud LLM compiles site rules once, and a 9B decision model on a Jetson AGX Xavier handles alert types added later as one sentence (Ahmed Berat Özer, Ankara University; GitHub, Dec 29, 2026)**: The model is OpenChoice v2 Compact 9B on llama.cpp, with criteria pre-registered and tested on public datasets. A decision took 0.90 s (down from 6.64 s). One sentence that names no object caught 80 of 99 wheeled events. LLM-written rules cut false alerts to 8.6 vs 19.5 min/h (ShanghaiTech) and 14.1 vs 56.0 (Avenue). Negatives: the combined design failed its pre-registered test, rules beat the decision model on known types (76 vs 58 of 81), and an embedding model was better for plain objects.
+  - Independent result (student project, public data). Security / video monitoring. https://github.com/ahmedberatAI/triage-with-decision-model
+- **Decision models as link scorers in a low-resource-language web crawler (Dinzinger, Ghosh Dastidar, Granitzer; arXiv 2612.43458, Dec 27, 2026)**: On GlotCrawl-60 replays over 40 languages, Jev found 1.38× the target pages of a breadth-first crawler and Perplexity Decider 1.34×, but a cheap self-learning scorer reached 1.33×. Most of the gain is a head start early in the crawl, and each extra page from Jev costs about $0.002. No LLM is coupled.
+  - Independent result (academic, real web data). Web data / search. https://arxiv.org/abs/2612.43458
+- **Formatting API results the way a person would lifts a decision-model hallucination check on LLM agent replies from 84% to 97–99% (kofoworola, GitHub jev-format-study, Dec 27, 2026)**: The test set is 1,300 cases with a pre-registered plan. For Jev 1.16, raw JSON scored 84.0%, readable dates and money 97.4%, and all six properties 98.6% at half the length (43% cheaper per call). Gemini Decision 2 went from 90.9% to 97.0%, Nemotron 3.5 Decision 8B from 79.9% to 88.5%, and GPT-6 Luna Decisions from 74.3% to 84.2%. A GPT-6.2 Sol judge scored 96.0% vs Jev's 84.5% on raw JSON, but with the best format the gap closes (98.5% vs 97.5%), and the judge costs about 90× as much. The API data is mocked, one error is planted per draft, and one author checked the labels.
+  - Independent result (community study, synthetic data). Customer support / SaaS agents. https://github.com/kofoworola/jev-format-study
+- **BoxCheck: Gemini Decision 2 screens detection boxes, then GPT-6.1 Terra re-checks the boxes it passed (kashinari, Zenn, Dec 29, 2026)**: On 320 VisVerify-Bench boxes (160 bad), Decision 2 alone was 73.4% correct and caught 101 of 160 for $0.043. The Decision 2 → Terra cascade reached 77.2% (18 missed) for $0.204, vs 78.1% for Terra on everything at $0.27. That is about 24% cheaper for 3 fewer correct answers, with people reviewing 197 boxes instead of 127.
+  - Community demo. Data labelling / annotation QA. https://zenn.dev/kashinari/articles/b5bb69a4cbf0df
+- **adk-go-decision-gate: Gemini 4 Hydrogen proposes merges, Gemini Decision 2 answers four questions, and Go rules allow, confirm or deny (bazarum, GitHub, Dec 24–26, 2026)**: On 50 real agent commits, strict wording allowed 0 of 11 clean small changes. Simple wording allowed 3 of 11 but let 2 of 12 known-defect commits through. Separation against the original briefs was 0.75 vs a 0.80 target. The author's verdict: "asks a person almost every time".
+  - Community demo (negative result, real commits). Developer tools / coding agents. https://github.com/bazarum/adk-go-decision-gate
+- **The Cost of Autonomy for AI Agents with Hidden Errors (Saluja, Aghazadeh, Pishro-Nik; arXiv 2612.45280, Dec 28, 2026)**: With drifting error rates, agents need ongoing random audits and a minimum harm budget. On real Jev and Kev9B decisions, a fixed 0.9 threshold broke the budget in over 90% of runs once tasks got harder, and the proposed rule kept that under 5%.
+  - Independent result (theory plus experiment; abstract only). Cross-industry (payments, bookings). https://arxiv.org/abs/2612.45280
+- **Arxiv and benchmark items, Dec 17–28, 2026**:
+  - Hate Detection Suite (arXiv 2612.45229, Dec 28): 7,892 antisemitism posts from 19 platforms, with prompts tuned for generators and decision models. Its "best classifier" is 20% better than frontier models at under 5% of the cost. The abstract doesn't say what kind of model that classifier is, and the author sells the API.
+  - Learned Relevance Eviction with Jev scores (arXiv 2612.42192, Dec 25): complete evidence sets returned rose from 32 to 57 of 1,522. Simpler length controls do better, and answer accuracy was not measured.
+  - soderlind/copilot-vs-jev (Dec 28): Jev 1.16, Microsoft-Decision-1.1 and GPT-6 Luna Decisions tie on 60 synthetic items (95–96%). Jev p50 was 171 ms vs 231 ms and 317 ms, and the Copilot preview was rate-limited on 7–13% of requests.
+  - Aleinikov blog (Dec 17/19): Gemini Decision 2 vs Decision 1 on 600 EN/DE intents. Accuracy was flat, but the 0.99 cutoff routed 3.3% of traffic vs 45.8%, and a planted label was followed 4% vs 75% of the time.
+  - Unverified / independent results / community benchmarks. https://arxiv.org/abs/2612.45229, https://arxiv.org/abs/2612.42192, https://github.com/soderlind/copilot-vs-jev, https://www.alekseialeinikov.com/en/blog/topics/ai/gemini-decision-2-vs-jev-price-tests-migration
+- **Thin items (HN and GitHub, Dec 26–29, 2026)**:
+  - dumplingmoney.com uses Jev to categorise household transactions and receipts (HN comment, no numbers).
+  - A founder says an accounting harness built "using Mastra and JEV extensively" had "good traction and revenue" before the board shut the company down (HN comment).
+  - aimilter is a Postfix/Sendmail spam milter around a local decision model, so far tested only with simulated mail.
+  - decision-gate (threshold calibration tool), n8n + Gemini Decision 2 support-triage and lead-intake templates, and a local decision-model Gmail cleanup: no results.
+  - Unverified / community demos. https://news.ycombinator.com/item?id=51082245, https://news.ycombinator.com/item?id=51087996, https://github.com/charlyrohart/aimilter, https://github.com/NafiGit/decision-gate, https://github.com/ansau555-svg/support-triage-router
+
+Suggested for "Checked and left out":
+- **S-blip-hub/recruitment-agent (Dec 27–29)**: an LLM (Qwen 2.5 7B) plus fixed rules on invented resumes, 106 of 120; no decision model.
+- **Felix-Klavetoft/invoice-approval (Dec 28–29)**: Qwen3-4B reads invoices and rules decide; no decision model.
+- **arXiv 2612.41507 Sindhi-Jev, 2612.44859 MedJev-U, 2612.41873 APUS-Reflex4-10M**: Jev-named or Jev-style heads, with no decision model working beside an LLM.
+- **PandeyRahul llm-vs-jev-blog**: DeBERTa stand-ins, which the author says "are not Jev".
+- **Procurement Mind (RTK, Estonia's state shared-services centre): Jev 1.13 races an LLM planner in a drafting workspace for small public purchases (Alvar Laigna, Medium, Sep 29, 2026)**: The LLM planner still routes every message and drafts the documents. Jev handles three narrow decisions: message routing (raced against the planner and taken only when confident), relevance of 12–16 retrieved passages, and the CPV code from an embedding shortlist of about 25. Routing takes ~0.8 s vs ~7.5 s (~2 US cents) for the planner. In the first week Jev made 60 decisions with 0 errors and 0 timeouts, all for under 1 US cent, and 11/11 confident routing decisions agreed with the planner. The sample is partly the team's own test traffic, and short Estonian replies stay on the slow path.
+  - Published case (public-sector proof of concept, early live use, small n). Public sector / procurement. https://medium.com/@alvarlaigna/system-one-next-to-the-llm-first-week-in-a-procurement-assistant-6689fe112a24
+- **every, Inc. (Healthca app) jev-qa: Jev picks each next action for exploratory iOS QA and Claude Code reads the findings (every Tech Blog, Oct 15, 2026)**: Jev takes 0.33 s per step, about 10% of step time. In 2 minutes of free exploration Jev made 40–50 actions vs 15 for Claude acting directly (~7 s each). Cost was about ¥0.01 per step and ¥0.8–0.9 per 4-minute run. Fixed scripts still win on known flows (Claude script 19.5 s vs Jev ~33 s after tuning). The tool nearly tapped a web paywall's purchase button that loaded late.
+  - Published case (company tech blog, intern project, test environment, no defect denominators). Consumer apps / QA. https://tech.every.tv/entry/2026/10/15/125805
+- **Wisam ul Haque: Jev 1.14 vs Claude Opus 4.7 (no thinking) on 2,872 routing decisions each (Medium, Dec 14, 2026)**: Fictional SaaS desk with 4 routes and 784 human-checked rows. Accuracy tied (on 380 items, 3 vs 2 unique wins), both had 0% injection obedience, and both had a 9.8% per-call error rate on rule-boundary items. Cost was $0.10 vs $39.74 (about 400x); Jev was ~7x faster, and Claude's p99 was 13 s vs under 1 s for Jev. An escalate-below-threshold hybrid (τ 0.50–0.99) never beat Jev alone.
+  - Independent result (synthetic, single author). Customer support routing. https://medium.com/@wisamulhaque/decision-model-vs-llm-who-makes-better-routing-decisions-f4dcc9897ecc
+- **MakeUseOf: Laya vs ChatGPT 6 Luna on email, spending, junk-file and Windows-log chores (Shaheer Khan, Dec 28, 2026)**: The tasks were 1,000 emails, 34 transactions, 240 files and 50 log entries. Laya took 3 min / 5 s / 15 s / 3 s vs 10 min / 55 s / 1.5 min / 1 min for ChatGPT. Accuracy on small spot checks: 97.5% vs 76%. The file calls freed 2.4 GB, and the log check found a GPU-driver fault. ChatGPT is only a comparator.
+  - Community demo (consumer press, tiny samples). Personal productivity. https://www.makeuseof.com/stop-wasting-chatgpt-on-these-jobs-because-laya-tiny-local-ai-does-them-better/
+- **AFM-Jev: a Jev-style local decision engine on Apple Foundation Models beside an assistant for Austrian banking workflows (Alexander Klinsky, Medium, Sep 23, 2026)**: It classifies requests, chooses the required tools, and reviews possible personal-data detections conservatively, under GDPR and EU AI Act design constraints. It was compared with Jev, Semif, Kev and Laya on 52 synthetic, mostly German cases (figures in charts only). One variant improved known cases 20/24 → 22/24 but transfer cases only 42/48 → 43/48 at +14% latency, so it was not adopted.
+  - Community demo (open source; not a certified banking product). Banking. https://medium.com/@alexander.klinsky/afm-jev-a-local-decision-engine-for-resource-constrained-banking-workflows-306bb38ac011
+- **Raj Kundalia: employee expense approval on Jev's noul, choice and score with policy in code (Medium + GitHub, Dec 19, 2026)**: 15 synthetic scenarios, 42 Jev calls, 14 claims: 7 eligible, 5 restricted, 1 needs info, 1 to human review. The author says these are not accuracy figures. No LLM in the loop.
+  - Community demo. HR / expenses. https://medium.com/@rajkundalia/not-every-ai-task-needs-a-generative-model-what-i-learned-building-with-jev-4b3c351b85b8
+- **n8n templates not yet catalogued (Sep 20 – Dec 7, 2026)**:
+  - #24439: Jev feedback and bug triage with masked text and Telegram alerts.
+  - #22372: Jev intent and negativity triage for Telegram shop messages, with OpenAI answering product questions.
+  - #22480: HR/L&D survey-comment triage.
+  - #22836 / #21674 / #20558: Jev-scored news digests with OpenAI or You.com.
+  - #22099: notes dedup with Gemini and Jev.
+  - #20135: HubSpot pipeline hygiene with human approval.
+  - #20737 / #20894: lead qualifying and routing via "beatapi (JEV)".
+  - #19769: Gmail labelling.
+  - #20266: economics lesson with TypeSafe and OpenAI.
+  - #21184: Clocked (rezolve.ai) Extract and Decide ticket routing.
+  - Community demos (templates, no outcomes). https://n8n.io/workflows/24439, https://n8n.io/workflows/22372, https://n8n.io/workflows/22480
+- **madewithjev builds from October not yet catalogued (Oct 9–15, 2026)**:
+  - Grep (AJ Asver): frontier models research and Jev makes the final call against customer criteria, with a threshold sending low-confidence cases to a human.
+  - Openlayer jevals: evals and guardrails as one Jev request per trace.
+  - TrueFoundry client follow-up agent (Akshay Pachaar): "as accurate as Opus at 150x lower decision cost".
+  - MediaPipe Decision Maker test (Natzir): 75% alone vs 92% for Jev.
+  - Smaller builds and model news: jevgate, pi-skimmer, Smart Find, brojev, SeleniumBase CAPTCHA detection, BeelineBench, ProbabilityBench, THX-01, Standard One SH, Applied Compute AC2.
+  - Vendor claims / community demos. https://madewithjev.com/builds/grep-decision-outputs, https://madewithjev.com/builds/jevals, https://madewithjev.com/builds/jev-in-trueforge-agent-harness, https://madewithjev.com/builds/mediapipe-decision-maker-test
+- **StartLux-Decision (27B open) vs GPT-6.3 Astra at spotting 18 hand-marked "suspicious actions" in a public interview video (GeekPark, Dec 28, 2026)**: 4 Hz real-time vs under 1 Hz; combined detection/precision 80% vs under 70%. Promotional framing; no data published.
+  - Unverified. Video analysis. https://www.geekpark.net/news/376042
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
