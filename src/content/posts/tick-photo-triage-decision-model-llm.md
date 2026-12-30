@@ -1,5 +1,5 @@
 ---
-title: "How coupling an LLM with a decision model cut the cost of sorting tick photos 56%"
+title: "How coupling an LLM with a decision model cut AI costs 56% in a tick-photo test"
 dek: "Stop using LLMs alone. A decision model cleared easy tick photos only when its two checks agreed. An LLM saw just the doubtful ones. No blacklegged tick slipped through."
 kind: Explainer
 readMinutes: 8
@@ -10,11 +10,11 @@ lastChecked: 2026-12-30
 modelVersion: Cloudflare’s Clef 2 as the decision model and Anthropic’s Claude Opus 5.6 as the LLM, as published by the tester
 stats:
   - value: "56%"
-    label: "lower cost than the LLM looking at every photo"
+    label: "lower AI cost than the LLM on every photo"
   - value: "0"
     label: "blacklegged ticks wrongly cleared, the same as the LLM"
   - value: "3 in 4"
-    label: "photos settled without the LLM"
+    label: "photos never sent to the LLM"
 statsNote: "From one tester’s test on 700 public photos, with pass marks published before it started. The fine print says what the test can and can’t show."
 snapshot:
   - label: "Why it matters"
@@ -26,40 +26,40 @@ snapshot:
   - label: "What to do"
     text: "Let a decision model clear the routine items when two checks agree. Pay for the LLM only on the doubtful ones."
   - label: "What we haven’t checked"
-    text: "How the two models do on a real queue. eTick, the Canadian service, did not take part."
+    text: "How the coupled setup does on a real queue. eTick, the Canadian service, did not take part."
 sources:
   - title: "Hugues Clouâtre: Clef 2 and Claude Opus, an LLM cascade at 44% of the cost (Dec. 29, 2026, updated Dec. 30)"
     url: https://clouatre.ca/posts/tick-photo-triage/
-    grade: Company report
+    grade: Independent reporting
   - title: "Clouâtre: Tick Photo Triage Exhibit, protocols, photo lists and every answer (GitHub)"
     url: https://github.com/clouatre-labs/tick-triage-exhibit
-    grade: Company report
+    grade: Independent reporting
   - title: "Clabaut, Bouffard and Savage: AI to help identify ticks from crowdsourced photos on eTick (Insects, 2025)"
     url: https://doi.org/10.3390/insects16080813
     grade: Independent reporting
 ---
 
-Stop using LLMs alone. A technology executive showed why this week. Every answer in the test is public.
+Stop using LLMs alone. A technology executive put that idea to a public test this week. Every answer in the test is public.
 
-The job is sorting photos of ticks. People in Canada send them to eTick, a service where trained staff identify the tick. That team reviews more than 30,000 photos a year.
+The job is sorting photos of ticks. People in Canada send them to eTick, a service where trained staff identify the tick. That team reviews more than 30,000 submissions a year.
 
-The species decides what happens next. The blacklegged tick can carry Lyme disease. The American dog tick, the most common one in the photos, cannot pass Lyme disease to people.
+The species decides what happens next. The blacklegged tick can carry Lyme disease. The American dog tick cannot pass Lyme disease to people. Its group shows up in most of the photos eTick receives.
 
 The obvious build is to hand every photo to an LLM. An LLM is a large AI model, like the one behind ChatGPT, that reads text and looks at images.
 
 The tester tried that too. It worked, but it cost more than twice as much.
 
-The LLM made no dangerous mistake in this test. But nobody could know that in advance, because its answers came with no number for how sure it was. That is an unknown risk.
+The LLM made no dangerous mistake in this test. But its answers came as words, with no number for how sure it was. In my view, an LLM used alone on a real queue is an unknown risk.
 
 However, when coupled with a decision model, the LLM only sees the photos that need it.
 
 A decision model is an AI that picks one answer from a fixed list and says how sure it is. Here, it took the first look at every photo. It cleared a photo only when it said dog tick in two different ways. Cleared means ruled out as a blacklegged tick.
 
-The doubtful photos went to the LLM. Coupled this way, the two models cost 56% less than the LLM alone. Together they wrongly cleared no blacklegged tick.
+The doubtful photos went to the LLM. I’ll call this the coupled setup. It cost 56% less to run than the LLM alone. Like the LLM alone, it wrongly cleared no blacklegged tick.
 
 ### How the sorting works
 
-The tester is Hugues Clouâtre, a field chief technology officer at the software firm 3Pillar Global. Clouâtre ran the test independently and published it on a personal blog on Dec. 29.
+The tester is Hugues Clouâtre, a field chief technology officer at the software firm 3Pillar Global. Clouâtre ran the test independently and posted the results on a personal blog this week.
 
 The test used 700 new photos from iNaturalist, a public site where people post and name the wildlife they see. Half came from Canada. Neither eTick nor iNaturalist took part.
 
@@ -84,13 +84,13 @@ Clouâtre ran the same 700 photos through each setup. Each setup was priced by w
 | Photos the LLM looked at | All of them | About one in four |
 | Cost to run the models | Full price | 56% less |
 
-The two models together did not beat the LLM alone. They cleared five fewer dog ticks. But they matched it on blacklegged ticks for less than half the cost.
+The coupled setup did not beat the LLM alone. It cleared five fewer dog ticks. But it matched the LLM on blacklegged ticks for less than half the cost.
 
 ### How the test was run
 
 **The pass marks came first.** Before any photo was judged, Clouâtre published limits. Wrong clearances had to stay under 2.5%. The cost had to stay under half of the LLM alone.
 
-A third limit capped how many dog ticks the LLM could clear that the two models missed. All three limits passed.
+A third limit capped how many dog ticks the LLM could clear that the coupled setup missed. All three limits passed.
 
 **The photos were fresh.** None of the 700 photos had been used to build the setup. Each came from a different photographer.
 
@@ -102,21 +102,21 @@ A third limit capped how many dog ticks the LLM could clear that the two models 
 
 **What it does.** It answers fixed questions about a photo. It gives a percentage for each possible answer. It writes no explanations.
 
-**How it was trained.** Cloudflare has not published how Clef 2 was trained. Clouâtre did not train it either.
+**How it was trained.** Clouâtre’s write-up does not say how Clef 2 was trained. Clouâtre did not train it.
 
 **What Clouâtre set up.** Plain wording for each answer. The yes answer describes pale marks on males, females and swollen ticks. The no answer describes a plain shield, glare or a shield out of view.
 
 **What the tuning showed.** Rewriting both answers helped. Rewriting only one did nothing.
 
-**What still uses an LLM.** The doubtful photos. The LLM saw 181 photos, about one in four.
+**What still uses an LLM.** The doubtful photos. The LLM saw about one in four photos.
 
 ### What it means for you
 
-**Money.** The two models together cost 56% less to run than the LLM on every photo.
+**Money.** The coupled setup cost 56% less to run than the LLM on every photo.
 
 **Time.** Clouâtre says the real prize is expert time. The decision model and the LLM together cleared 278 dog-tick photos before a person saw them. The LLM alone cleared five more.
 
-**Risk.** A wrong clearance is the costly mistake. The decision model clears a photo only when its two checks agree. The LLM clears only doubtful photos it is sure of. Together they cleared no blacklegged tick.
+**Risk.** A wrong clearance is the costly mistake. The decision model clears a photo only when its two checks agree. The LLM clears a doubtful photo only when it answers dog tick. Together they cleared no blacklegged tick.
 
 **Customers.** Faster answers for the people who send photos, if the experts spend their time on the hard ones. Not measured.
 
@@ -130,7 +130,9 @@ A third limit capped how many dog ticks the LLM could clear that the two models 
 
 **The hard questions**
 
-**Is the saving worth building?** Not at eTick’s volume. Clouâtre puts the model saving there at about $130 a year. The case is a much bigger queue, where most calls come with a percentage and the LLM is asked rarely.
+**Is the saving worth building?** Not on model cost alone at eTick’s volume. Clouâtre puts the model saving there at about $130 a year.
+
+Clouâtre sees the business case in expert time, in queues where most items are routine. For very large, stable queues, Clouâtre points to training a dedicated model, as the eTick researchers did.
 
 **Could two checks fail together?** Yes. They are the same model asked two ways, and their scores move together. Clouâtre warns that a joint mistake is still possible.
 
@@ -164,7 +166,7 @@ def triage(photo, check_one, check_two, ask_llm):
     return "clear" if answer == "dog_tick" else "person"
 ```
 
-The full code and every answer are public: [clouatre-labs/tick-triage-exhibit on GitHub](https://github.com/clouatre-labs/tick-triage-exhibit), Clouâtre’s repo, not ours. My worked example runs my sketch on made-up items. It shows how to price the two models against the LLM alone before you build. [Subscribe for access](/subscribe/).
+The full code and every answer are public: [clouatre-labs/tick-triage-exhibit on GitHub](https://github.com/clouatre-labs/tick-triage-exhibit), Clouâtre’s repo, not ours. My worked example runs my sketch on made-up items. It shows how to price the coupled setup against the LLM alone before you build. [Subscribe for access](/subscribe/).
 
 ### The fine print
 
@@ -172,9 +174,12 @@ The full code and every answer are public: [clouatre-labs/tick-triage-exhibit on
 - **The models.** Cloudflare’s Clef 2 answered both checks. Claude Opus 5.6 judged the doubtful photos and, in the comparison, every photo. An open-source tool cropped the tick for check two.
 - **The test.** 400 photos of blacklegged ticks. 300 photos of American dog ticks. Each came from a different photographer. Real queues have other species, bad photos and insects that aren’t ticks.
 - **The safety number.** No blacklegged tick was wrongly cleared out of 400. With that many, the true rate could still be up to about 1%.
-- **The 56%.** Model costs only, from the published prices. The two models together cost 44% of the LLM on every photo.
+- **The 56%.** Model costs only, as Clouâtre reported them. They leave out the people who review photos that aren’t cleared and the computer that runs the cropping tool. The coupled setup cost 44% of the LLM on every photo, and at most 47%.
+- **The LLM’s share.** The LLM was asked about 181 of the 700 photos.
+- **The second check.** It stopped three wrong clearances in this test. Three cases are too few to prove it makes the setup safer.
+- **Training data.** The photos are public, so either model may have seen them before.
 - **The yearly figure.** Clouâtre’s estimate at eTick’s volume, assuming every photo that isn’t a dog tick is blacklegged.
-- **The 30,000 photos.** eTick’s yearly volume, from a 2025 study by researchers who built their own tick-photo model for eTick.
+- **The 30,000 submissions.** eTick’s yearly volume, from a 2025 study by researchers who built their own tick-photo model for eTick.
 - **The labels.** The right answers come from iNaturalist’s community, not experts. Some may be wrong.
 - **The error review.** An AI agent running on the same LLM reviewed the mistakes. No person has checked that review.
 - **“Cleared.”** It means not blacklegged, never safe. Other ticks carry other diseases. In Canada, send tick photos to eTick.ca.
