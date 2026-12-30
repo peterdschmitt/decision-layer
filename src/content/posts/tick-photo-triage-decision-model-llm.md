@@ -15,7 +15,7 @@ stats:
     label: "blacklegged ticks wrongly cleared, the same as the LLM"
   - value: "3 in 4"
     label: "photos never sent to the LLM"
-statsNote: "One tester ran the test on 700 public photos. The pass marks were published before it started. The fine print says what the test can and can’t show."
+statsNote: "One tester ran the test on 700 public photos. The pass marks were published before it started. At eTick’s size, the yearly model saving is small. The stronger case is in big queues where expert time is costly. The fine print says what the test can and can’t show."
 snapshot:
   - label: "Why it matters"
     text: "Experts in Canada sort tens of thousands of tick photos a year. Most show a tick that can’t pass Lyme disease to people."
@@ -45,7 +45,7 @@ The job is sorting photos of ticks. People in Canada send them to eTick, a servi
 
 The species decides what happens next. The blacklegged tick can carry Lyme disease. The American dog tick cannot pass Lyme disease to people. Dog ticks and their close relatives show up in most of the photos eTick receives.
 
-The obvious build is to hand every photo to an LLM. An LLM is a large AI model, like the one behind ChatGPT. It reads text and looks at images.
+The obvious build is to hand every photo to an LLM. An LLM is a large AI model that reads text and looks at images. Here it was Anthropic’s Claude Opus 5.6.
 
 The tester tried that too. It worked, but it cost more than twice as much.
 
@@ -63,15 +63,15 @@ The tester is Hugues Clouâtre, a field chief technology officer at the software
 
 The test used 700 new photos from iNaturalist, a public site where people post and name the wildlife they see. Half came from Canada. Neither eTick nor iNaturalist took part.
 
-**Check one, the markings.** Cloudflare’s Clef 2, a decision model, looks at nine close-ups of each tick. It picks the clearest and answers one question. Does the hard plate behind the head have pale marks, as a dog tick’s does?
+**Check one, the markings.** Cloudflare’s Clef 2, a decision model, looks at nine close-ups of each tick. It picks the clearest and answers one question. Does the hard plate behind the head, called the shield, have pale marks, as a dog tick’s does?
 
 **Check two, the examples.** A free tool crops the photo down to the tick. Clef 2 then compares it with example photos of both species, already named.
 
-**The decision.** If both checks say dog tick, the photo is cleared. If check one gives a very low chance of a dog tick, the photo goes straight to a person. Everything in between goes to the LLM.
+**The decision.** If both of Clef 2’s checks say dog tick, the photo is cleared. If Clef 2 gives a very low chance of a dog tick, the photo goes straight to a person. Everything in between goes to the LLM.
 
 **The LLM.** Anthropic’s Claude Opus 5.6 looks at the doubtful photos. It can answer dog tick, blacklegged or unsure. Anything it doesn’t clear goes to a person.
 
-Fixed rules in code, set before the test, decide where each photo goes. Neither model makes that call alone.
+Fixed rules in code, set before the test, turn the decision model’s scores into a next step. The LLM sees a photo only when those rules send it one.
 
 ### The comparison
 
@@ -90,13 +90,13 @@ The coupled setup did not beat the LLM alone. It cleared five fewer dog ticks. B
 
 **The pass marks came first.** Before any photo was judged, Clouâtre published limits. Fewer than 2.5% of blacklegged ticks could be wrongly cleared. The cost had to stay under half of the LLM alone.
 
-A third limit said the coupled setup could not clear many fewer dog ticks than the LLM alone. All three limits passed.
+A third limit said the coupled setup had to clear nearly as many dog ticks as the LLM alone. All three limits passed.
 
 **The photos were fresh.** None of the 700 photos had been used to build the setup. Each came from a different photographer.
 
-**The failures are public.** In an earlier test, a cheaper version wrongly cleared 3 blacklegged ticks. Clouâtre dropped that version.
+**The failures are public.** In an earlier round, a cheaper version of the whole setup wrongly cleared 3 blacklegged ticks. Clouâtre dropped that version.
 
-**Why two checks.** In the final test, check one alone would have cleared 3 blacklegged ticks. Glare on the shield fooled it. The decision model’s second check stopped all three.
+**Why two checks.** In the final test, check one alone would have cleared 3 blacklegged ticks. All three showed glare on the shield, Clouâtre reports. The decision model’s second check stopped all three.
 
 ### The decision model
 
@@ -114,7 +114,7 @@ A third limit said the coupled setup could not clear many fewer dog ticks than t
 
 **Money.** The coupled setup cost 56% less to run than the LLM on every photo.
 
-**Time.** Clouâtre sees expert time as the main gain, against using no AI at all. The coupled setup cleared 278 dog-tick photos before a person saw them. The LLM alone cleared five more. So against the LLM alone, the saving is in money, not expert time.
+**Time.** Compared with no AI at all, the gain is expert time. The coupled setup cleared 278 dog-tick photos before a person saw them. Compared with the LLM alone, the gain is money, not expert time. The LLM alone cleared five more photos.
 
 **Risk.** A wrong clearance is the costly mistake. The decision model clears a photo only when its two checks agree. The LLM clears a doubtful photo only when it answers dog tick. Together they cleared no blacklegged tick.
 
@@ -174,7 +174,7 @@ The full code and every answer are public: [clouatre-labs/tick-triage-exhibit on
 - **The models.** Cloudflare’s Clef 2 answered both checks. Claude Opus 5.6 judged the doubtful photos and, in the comparison, every photo. An open-source tool cropped the tick for check two.
 - **The test.** 400 photos of blacklegged ticks. 300 photos of American dog ticks. Each came from a different photographer. Real queues have more dog ticks than this test, plus other species, bad photos and insects that aren’t ticks.
 - **The safety number.** No blacklegged tick was wrongly cleared out of 400. With that many, the true rate could still be up to about 1%.
-- **The 56%.** Model costs only, as Clouâtre reported them. They leave out the people who review photos that aren’t cleared and the computer that runs the cropping tool. The coupled setup cost 44% of what the LLM on every photo cost. Allowing for chance, the true figure is at most 47%.
+- **The 56%.** Model costs only, as Clouâtre reported them. They leave out the people who review photos that aren’t cleared and the computer that runs the cropping tool. Put the other way, the coupled setup cost 44% of what the LLM alone cost. A bigger test could nudge that share up. It would very likely stay under half.
 - **The LLM’s share.** The LLM was asked about 181 photos. That is about one in four.
 - **The second check.** It stopped three wrong clearances in this test. Three cases are too few to prove it makes the setup safer.
 - **Training data.** The photos are public, so either model may have seen them before.
