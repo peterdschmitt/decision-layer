@@ -2068,6 +2068,89 @@ Suggested for "Checked and left out":
 - **RAYVEN WorkLens AI × Jev alpha (PR TIMES, Sep 30, 2026)**: a PC work assistant that suggests taking over repeated tasks and warns before sending to unusual recipients. No numbers. **Vendor claim.** https://prtimes.jp/main/html/rd/p/000000020.000162360.html
 - **Megazone Cloud named Korean master distributor for Articul8's decision model (Bivia; 비비아 in the article) (동행일보, Dec 8, 2026)**: the same "LLM generates, decision model routes and approves" pitch as Pentalink (Dec 28). No numbers. **Vendor claim.** https://www.dhilbo.co.kr/news/articleView.html?idxno=2653
 
+### Added 2026-12-31
+
+- **QuRepair: Jev diagnoses, GPT-4o repairs quantum programs (Slim, Hamieh, Kotaich, Ghosn, Chehimi, Mohanna; American University of Beirut; arXiv 2612.47351, Dec 29)**:
+  - The two models ran together. Jev 1.13 turns linter, API and quantum-rule evidence into a typed diagnosis, and GPT-4o repairs the program from it.
+  - On the same 608 jobs, Jev as diagnoser repaired 62.83% (382) at $37.57 and 35.9 s per instance. GPT-4o as diagnoser repaired 58.88% at $83.94 and 110.9 s. With no diagnosis stage, 60.86% at $41.56 and 47.6 s.
+  - The gain over no diagnosis is not significant (p = 0.285). The overall result is 62.83% vs 47.04% for the best prior method.
+  - Independent result (academic); developer tools. https://arxiv.org/abs/2612.47351
+- **Selective Answer Replacement (Smail, Baali; CMU; arXiv 2612.48651, Dec 30)**:
+  - The two models ran together. A frozen small LLM gives a greedy answer and a sampled one, and Jev scores both. The sample replaces the greedy answer only when Jev scores it higher.
+  - ARC-Challenge (1,069 questions) and CommonsenseQA (1,221) on Granite 1B and 3B: +2.05 to +5.02 points. GSM8K (1,319) on Granite, Phi and Qwen: +1.74 to +6.90 points. All significant.
+  - Clef and an OpenAI decision model also beat greedy. A stricter Jev margin cut harmful swaps from 50 to 6, with accuracy at 70.44% → 70.38%.
+  - Independent result (academic). https://arxiv.org/abs/2612.48651, https://github.com/OVRLab/jev-guided-decoding
+- **Duzz click layer for QA automation (Ben Ohayon, Duzz AI, Tel Aviv; blog and GitHub, Dec 31)**:
+  - A decision model clicks by scoring screen columns and rows, zooms when unsure, and flags uncertain clicks for a reasoning VLM. The company says about 80% of actions in its real QA runs are simple clicks.
+  - On 5 GUI-grounding benchmarks (13,054 targets per model), gemini-decision-2 averaged 85.1% and beat the prior #1 (27B–72B VLMs) on all five, at $1.37 per 1,000 clicks. Jev 1.16 scored 77.4% at $0.34 and 0.64 s; d1.3-ultra 75.7%; Perplexity Decider 66.0%.
+  - The confident 80% of clicks were right 87.3% of the time, and the flagged 20% only 47.9%. The VLM escalation was not measured.
+  - Published case (own benchmark, auditable traces); side by side; QA and computer use. https://duzz.ai/blog/cheap-fast-calibrated-clicking-with-decision-models, https://github.com/duzz-ai/grounding-decision-cascade
+- **StreamDecision: streaming video decision models under an LLM planner (Yifei Li et al.; arXiv 2612.49003, Dec 30)**:
+  - The two models ran together. An 8B or 27B planner turns a proactive request into closed questions and rules, and a 2B–35B decision model answers them on every frame from a shared cache.
+  - With planner, workload and GPU fixed, it beats polling the same planner by 5.9 points. It raised JoyAI-VL-Interaction on InteractionBench from 31.8 to 50.2, and a 2B decision model with an 8B planner scored 48.0.
+  - Independent result (academic, the authors' own models); video assistants. https://arxiv.org/abs/2612.49003
+- **InstinctBench (Natural Intelligence; GitHub Dec 27, natural.inc leaderboard)**:
+  - Side by side on 19,783 items covering 495 decision kinds in 20 sectors. Jev 1.16 one-step: 78.2% (77.6–78.8), 73 ms, $0.012 per 1,000. GPT-6 Luna without reasoning: 73.5%, 573 ms. Claude Haiku 5.5 without thinking: 70.1%. Models that reason first: 84.6–89.1%.
+  - Usable at 5% error: 56% vs 0% for the non-decision LLMs. Jev 1.16 does best in finance (86%) and worst in healthcare (68%).
+  - The page promotes Jev's introductory price. Community benchmark (third party, unreviewed). https://github.com/naturalintell/instinctbench, https://natural.inc/instinctbench/leaderboard/
+- **Insurance chat agent answer cache (Krishna Tiwari, Nepal; dev.to and his blog, Dec 31)**:
+  - The two models ran together. The RAG LLM answers, then Jev labels the question general, contextual or dynamic. Only general answers at p ≥ 0.80 are cached in Redis.
+  - On 50 hand-written EN, Nepali and Romanised-Nepali questions, 15 of 19 general answers were cached and 0 of 31 contextual or dynamic ones (only 5 of 19 at 0.90). The threshold was tuned on the same set.
+  - The cache itself is untested, with no speed or cost figures. Community demo (PoC for an unnamed insurer); insurance customer service. https://dev.to/krishnacyber/not-every-ai-agent-question-needs-a-fresh-llm-answer-38il
+- **zeroday Rust security scanner (M4TTH3; GitHub, Dec 28)**:
+  - The two models ran together. Static rules flag places, Jev answers yes/no to clear false alarms, and the user's AI coding agent reviews the rest.
+  - On 15 projects (3.9M lines), 740 places were flagged and 327 were asked about. Jev cleared 494 reports, leaving 235 places, with 2,418 requests for 28.4¢. Agents read 178 of the 235 and 56 were worth a look. 14 of 15 known bugs were found.
+  - There is no run without Jev to check what the cleared places missed. Community demo; developer security. https://github.com/M4TTH3/zeroday
+- **Applicant ranking with Jev and DeepSeek (Angelica, Zuhri, Roestam, Arief; GitHub Dec 30; ICCCE 2027 paper)**:
+  - DeepSeek writes skill rubrics from job postings, and Jev and DeepSeek each label every skill in 100 synthetic CVs.
+  - The two agree on 80.5% of labels, with ranking Spearman about 0.77. Self-repeat rates: Jev 99.0%, DeepSeek 97.5%.
+  - Consistency only, not hiring quality. Independent result (academic, synthetic); HR. https://github.com/jessieangelicauni/jev-deepseek-applicant-ranking
+- **Kedaruya reception desk (NAE; Zenn, Dec 31)**:
+  - A live character-chat site replaced LLM-written replies with gemini-decision-2. One call scores about 7 choice axes plus scores and yes/no questions, and code picks a scripted line, behind canned buttons and a KV cache.
+  - The only figure is infrastructure cost near zero, within free tiers. Community, in production; the decision model replaces the LLM. https://zenn.dev/naenotenet/articles/4e9fa95ec11878
+- **ChoiceBreak (Choi, Hwang, Lee; arXiv 2612.47668, Dec 30)**:
+  - A word-by-word jailbreak of five vendors' decision models reached 64.0–93.5% attack success on HarmBench.
+  - GPT-6 Luna Decisions was jailbroken on 64.0% of questions vs at most 12.0% for existing jailbreaks on Luna Chat.
+  - Security analysis, not a coupling case. https://arxiv.org/abs/2612.47668
+- **RestoreJev (W2GenAI-Lab; GitHub Dec 30)**:
+  - A Qwen3.5-9B LoRA read as a one-pass decision model picks among 23 image-restoration tools plus STOP.
+  - On 48 images it took 2.06 s per image vs 123.45 s for the LLM-planned 4KAgent and 30.96 s for AgenticIR.
+  - The decision model replaces the LLM planner. Independent result (academic, unreviewed). https://github.com/W2GenAI-Lab/RestoreJev
+- **Jev vs small LLMs at chess (StealthTensor; GitHub Dec 28)**:
+  - Judged by Stockfish, Jev blundered on 9.0% of moves vs 14.3–23.1% for four 1.7–4B LLMs.
+  - A one-night custom model later beat Jev 12–0.
+  - Community demo; side by side. https://github.com/StealthTensor/jev-vs-slm
+- **pi-roam-triage (seed-swap; GitHub Dec 30)**:
+  - Jev 1.16 and DeepSeek V4.1 Flash judge each finished agent turn in parallel. GLM-5.3 breaks ties, and unknowns go to a human.
+  - In use in one household since Dec 24. No published numbers. Community demo; together. https://github.com/seed-swap/pi-roam-triage
+- **homelab-agent (joonsoome; GitHub Dec 29)**: Nemotron Decision routes coding tasks to model profiles. It claims 3.3× (DeepSeek) and 15× (Qwen) faster simple edits, with no denominators. Community demo. https://github.com/joonsoome/homelab-agent
+- **offensive-name-filter (josefaidt; GitHub Dec 29)**: Jev alone scores user-chosen names, at 83 ms median and 164 ms p95 over 60 names. No accuracy figure. Community demo. https://github.com/josefaidt/offensive-name-filter
+- **Checked and left out (r1231-a)**:
+  - arXiv 2612.48057 (DMN ontology, not typed decision models).
+  - SingVL-S1 (model release).
+  - DriveSys², GameLoop and GG Agents (other senses of "System 1" or "decision model").
+  - Cynthia Wang's Gemini Decisions API tutorial (dev.to, no case).
+  - changelog-bot v1.0 (Jev as an experimental "WHY engine", no numbers).
+  - codefashiondev's Qiita posts (no numbers; they link to jevtypesafeai.com, not TypeSafe).
+  - nomhiro's 2026 retrospective (no new numbers).
+  - AI Builders Day reports (NTT East talk already used).
+  - VEDA, SillyTavern-NGB-Jev, csharp-clef-unicode-xss-lab, system-one-tool-search, jev-csv and pyramid (no results or no LLM comparison).
+- **Accounts-payable audit: four System 1 models vs five hosted LLMs (Amit Dingare, Medium, Dec 31)**: The models were compared side by side on synthetic invoices, CORD receipts, DocILE real invoices and RVL-CDIP pages, with dev and test splits kept apart, failures counted as wrong and 95% bootstrap intervals. JEV-9B (distilled from Jev 1.13) answered all 150 discount and all 150 duplicate-pair questions correctly (calibration error 0.03/0.01). It missed all 22 arithmetic-error invoices, at confidence 0.51–0.74. Untrained Laya fell below the majority-class guess. No System 1 extractor reached 98% auto-accept precision. gpt-6-luna got every header field right on 99% of clean invoices against 95% for Clairic-flash. It matched the flagships at 1/40–1/70 of their cost ($0.23–$0.60 per 1,000 documents). On real scans, every model scored 0–15%. **Independent result; side by side; finance back office.** https://medium.com/@dingare/bechmarking-system-1-models-for-ap-audit-8cb8ad6b0216
+- **Weave-8B ranks 3,931 FOMC speeches for $0.51 (keltokhy / @eltokh7; GitHub fedlock-weave, model released Dec 28; Digg Dec 29)**: An open 8B "System 1 relational model" replaces FedLock's TrueSkill LLM tournaments (61k–89k calls on Llama 3.3 70B, DeepSeek V3 and Gemini 2.0 Flash, $40–$130). It ran in 4.9 min on one B200. Measured against actual 6-month Fed Funds changes from 2000 to 2026, hike/cut AUC was 0.813 vs 0.795 / 0.769 / 0.811, and added R² +0.166 vs +0.135 / +0.089 / +0.083. Its ranking tracks the Llama tournament at ρ 0.975. **Community demo (the model maker's own test); side by side; economics/finance.** https://github.com/keltokhy/fedlock-weave ; https://digg.com/ai/nq3wrlrv
+- **Arize AX decision-model eval judges (Arize blog, Jim Bennett and SallyAnn DeLucia, December 2026)**: The two models work together. A decision judge runs on every span, and failures and low-confidence answers go to an LLM judge or a person; one Jev call can carry up to 64 eval questions. Arize's September comparison: 1,000 judgments for $0.05 (Jev) vs $14.30 (Claude Opus 5), 141 ms vs over 3 s. Rewording a question swung ROC AUC (Kev 9B: 0.85 vs 0.54). No customer is named. **Vendor claim; together; LLM evals.** https://arize.com/blog/decision-models-cut-llm-evaluation-costs/
+- **Security Boulevard, "The LLM Should Write the Machine, Not Be the Machine" (Dec 30)**: SOC opinion piece placing decision models between deterministic code and agents. It quotes Perplexity's own Guardian 1 Decider figure: about $217 to screen more than 250,000 internal agent sessions. The figure is secondhand; the source is still unopened. **Unverified; security.** https://securityboulevard.com/2026/12/the-llm-should-write-the-machine-not-be-the-machine-why-pure-agent-ai-socs-will-lose/
+- **MetaDecision-31B-Rain, 2nd of 251 open-weight systems on JevBench (Sina Finance, Dec 31)**: From MetaTask AI Lab (元任务) and Tsinghua SEM. It scored 88.3, against 78.5 for Gemini Decision 1, 77.4 for Microsoft-Decision-1 and 73.5 for OpenAI Decisions (as of Dec 15). The lab says it is used internally to label training data; there are no deployment numbers. **Vendor claim; model news.** https://t.cj.sina.cn/articles/view/5506906732/1483cba6c00101df1j
+- **Checked and left out (r1231-b)**:
+  - AWS Support three-stage agent routing (arXiv 2612.45484 via a Korean Medium summary, Dec 30): a production LLM router with a reranker, no decision model.
+  - Pipecat creator on Latent Space (Jev as a demo of a composite voice architecture; no numbers).
+  - Laya creator profile (FlipItMoney, Dec 29).
+  - Wenge AI "Decitron" press release (Dec 27; decision intelligence, no numbers).
+  - Zoom Developer Blog Decisions API complaint-routing tutorial (Oct 20; no numbers).
+  - JD Supra "Breaking the AI Review Loop" (unreadable).
+  - Google Developers supply-chain and eval-metrics posts (sidebar mention only).
+  - Linear Digressions (Nov 30) and HackerNoon "Using Jev in Production" (Paraform, Sep 29): explainers.
+  - n8n: nothing newer than #24439.
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
