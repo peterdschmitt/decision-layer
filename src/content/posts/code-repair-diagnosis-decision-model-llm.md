@@ -1,5 +1,5 @@
 ---
-title: "How coupling an LLM with a decision model cut the cost of fixing broken code 55%"
+title: "How moving bug diagnosis from an LLM to a decision model cut AI repair costs 55%"
 dek: "Stop using LLMs alone. In a university test, a decision model named each bug and an LLM wrote the fix. That cost 55% less than the LLM doing both jobs."
 kind: Comparison
 readMinutes: 8
@@ -10,19 +10,19 @@ lastChecked: 2026-12-31
 modelVersion: TypeSafe’s Jev 1.13 as the decision model and OpenAI’s GPT-4o as the LLM, as published by the researchers
 stats:
   - value: "55%"
-    label: "lower AI cost than the LLM naming the bug too"
+    label: "lower AI cost than the LLM naming bugs"
   - value: "68%"
-    label: "less time per program than that setup"
+    label: "less time per program than the LLM naming bugs"
   - value: "10%"
-    label: "lower AI cost than the LLM fixing with no diagnosis"
-statsNote: "From a university test on programs with bugs planted on purpose. Each setup ran once. All three setups fixed about the same number of programs. The fine print says what the test can and can’t show."
+    label: "lower AI cost than the LLM with no diagnosis"
+statsNote: "From a university test on programs with bugs planted on purpose. All three setups fixed about the same number of programs. The fine print says what the test can and can’t show."
 snapshot:
   - label: "Why it matters"
-    text: "Teams now let AI fix things. A common build asks one LLM to work out what broke and then to fix it."
+    text: "Teams now let AI fix things. Many repair tools ask one LLM to work out what broke and then to fix it."
   - label: "What changed"
     text: "TypeSafe’s Jev, a decision model, named the most likely bug from a fixed list. OpenAI’s GPT-4o only wrote the fix."
   - label: "Why an LLM alone falls short"
-    text: "The LLM’s diagnosis came as prose, with no number for how sure it was. It cost the most and took the longest of the three setups."
+    text: "The LLM wrote its diagnosis as text, with no sign of how likely it was to be right. Letting the LLM name the bug cost the most and took the longest of the three setups."
   - label: "What to do"
     text: "Split the repair job in two. Give the diagnosis to a decision model and the fix to the LLM."
   - label: "What we haven’t checked"
@@ -30,21 +30,21 @@ snapshot:
 sources:
   - title: "Slim, Hamieh, Kotaich, Ghosn, Chehimi and Mohanna: QuRepair, diagnosis-guided LLM repair for quantum software (arXiv, Dec. 29, 2026)"
     url: https://arxiv.org/abs/2612.47351
-    grade: Company report
+    grade: Independent reporting
   - title: "QuRepair code and results (GitHub, JawadKotaichh/qurepair)"
     url: https://github.com/JawadKotaichh/qurepair
-    grade: Company report
+    grade: Independent reporting
 ---
 
-Stop using LLMs alone. A team at the American University of Beirut put that to a test this week. They split a repair job between two kinds of AI.
+Stop using LLMs alone. This week, a team at the American University of Beirut published a test of one way to do that. They split a repair job between an LLM and a decision model.
 
-The job was fixing broken programs. The programs were written for quantum computers, a new kind of machine. Their bugs are hard to spot, even for experts.
+The job was fixing broken programs. The programs were written for quantum computers, a new kind of machine. Their bugs are hard to spot. A program can run without an error and still give the wrong answer.
 
-The usual AI build hands the whole job to an LLM. An LLM is a large AI model that reads and writes text. Here it was OpenAI’s GPT-4o.
+Every earlier repair method the team tested hands the whole job to an LLM. An LLM is a large AI model that reads and writes text. Here it was OpenAI’s GPT-4o.
 
 The LLM works out what broke. Then it writes the fix.
 
-Its diagnosis comes as prose, with no number for how sure it is. So a team cannot tell when the diagnosis is a guess. That is an unknown risk.
+It writes its diagnosis as text. Nothing tells a team how likely that diagnosis is to be right. That is an unknown risk.
 
 However, when coupled with a decision model, the LLM only does the part it is good at.
 
@@ -54,7 +54,7 @@ The coupled setup fixed about as many programs as the LLM doing both jobs. It co
 
 ### How the repair works
 
-The team is six researchers at the American University of Beirut. Ali Slim is the first author. They posted their paper on Dec. 29. It has not yet been reviewed by other scientists.
+The team is six researchers at the American University of Beirut. Ali Slim is the first author. They posted their paper on Dec. 29. Its listing says it was accepted at ICLR, a major AI conference that reviews papers before accepting them.
 
 **The clues.** First, plain software tools gather clues about each broken program.
 
@@ -64,21 +64,21 @@ One tool flags code that breaks the rules of the language. Another lists the com
 
 **The fix.** GPT-4o reads the program, the clues and the diagnosis. It writes a full corrected program.
 
-**The check.** Code runs the corrected program on a simulator. If the result is wrong, the LLM gets the error and tries again, up to five times.
+**The check.** Code runs the corrected program on a simulator. If the result is wrong, the LLM gets the error and tries again. It gets five tries in all.
 
 ### The comparison
 
 The team ran the same 608 broken programs through each setup. Every setup used GPT-4o to write the fixes. Only the diagnosis step changed.
 
-| | LLM names the bug | Decision model names the bug | No diagnosis step |
-| --- | --- | --- | --- |
-| Programs fixed, out of 608 | 358 | 382 | 370 |
-| Cost to run the AI | Full price | 55% less | 50% less |
-| Average time per program | Full time | 68% less | 57% less |
+| | LLM names the bug | Decision model names the bug |
+| --- | --- | --- |
+| Programs fixed, out of 608 | 358 | 382 |
+| Cost to run the AI | Full price | 55% less |
+| Average time per program | Full time | 68% less |
 
-The decision model setup fixed 24 more programs than the setup where the LLM named the bug. The researchers did not test whether that gap could be chance. I read it as a tie on fixes and a clear win on cost and time.
+The decision model setup fixed 24 more programs than the setup where the LLM named the bug. I count that as a tie on fixes and a clear win on cost and time.
 
-Skipping the diagnosis also worked about as well. The LLM went straight to the fix, with the same clues. Its gap in fixes with the decision model setup could be chance.
+Skipping the diagnosis also worked about as well. The LLM went straight to the fix, with the same clues, and fixed 370 programs. That cost about half as much as when the LLM named the bug.
 
 So most of the saving comes from taking the diagnosis away from the LLM. Against skipping it, the decision model setup still cost 10% less. It also took about a quarter less time per program.
 
@@ -90,13 +90,15 @@ So most of the saving comes from taking the diagnosis away from the LLM. Against
 
 **A fix had to work.** It had to run and give the same results as the original program. Looking right was not enough.
 
-**Real bugs too.** The team also tried the full setup on 29 real bugs reported by programmers. It fixed three more than the best earlier method. The team calls that margin too small to settle anything.
+**Real bugs too.** The team also tried the full setup on a small set of real bugs reported by programmers. It fixed a few more than the best earlier method.
 
 ### The decision model
 
 **What it does.** It answers a fixed question with one answer from a fixed list. It gives a percentage for each answer. It writes no explanations.
 
-**How it was trained.** TypeSafe has not published how Jev was trained. The Beirut team did not train it. [What Jev is, and what it isn’t](/blog/what-jev-is-and-isnt/) covers what is public.
+**How it was trained.** TypeSafe says it trains Jev so its percentages mean what they say. It has not published Jev’s design or training data.
+
+The Beirut team did not train it. [What Jev is, and what it isn’t](/blog/what-jev-is-and-isnt/) covers what is public.
 
 **What the team set up.** A fixed list of bug types, and the clues to read. The rules of quantum computing mattered most. Removing them hurt fixes more than removing any other clue.
 
@@ -108,25 +110,25 @@ So most of the saving comes from taking the diagnosis away from the LLM. Against
 
 **Time.** Each program took about a third as long as when the LLM named the bug.
 
-**Risk.** Every fix still had to pass a run before it counted. The decision model’s answer comes with a percentage, so a team can see when it is unsure.
+**Risk.** Every fix still had to pass a run before it counted. The decision model’s answer comes with a percentage, so the process itself can decide what happens next.
 
-**Customers.** Faster fixes for whoever is waiting on the repair. Not measured.
+**Customers.** Not measured. Each repair took about a third as long as when the LLM named the bug, so whoever waits on a fix would likely wait less.
 
 **Revenue.** Not measured. The test was about fixes, cost and time.
 
 **Decision models in other processes**
 
 - **Database alerts.** pgEdge [cut the cost of each database alert call 98%](/blog/pgedge-database-alerts-decision-model/) with a decision model.
-- **Agent reviews.** At Judgment Labs, [an LLM writes the code and a decision model answers](/blog/judgment-labs-decision-model-agent-conversations/) the questions about it.
+- **Agent conversations.** At Judgment Labs, [an LLM writes code to pull out the lines that matter, and a decision model answers](/blog/judgment-labs-decision-model-agent-conversations/) questions about each conversation.
 - **Internal tickets.** Amazon [cut the cost of sorting internal tickets 98%](/blog/amazon-ticket-labels-decision-model/) with a decision model.
 
 **The hard questions**
 
-**Did the decision model fix more programs?** Not proven. It fixed 24 more than the setup where the LLM named the bug. Each setup ran once, and the gap was not tested for chance.
+**Did the decision model fix more programs?** Not proven. It fixed 24 more than the setup where the LLM named the bug. The fine print says why I count that as a tie.
 
 **Is quantum code too far from my business?** Maybe. The split is the lesson, not the code. Naming the fault from a fixed list fits IT tickets, data errors and claims as well.
 
-**Why not skip the diagnosis?** It nearly works. The LLM fixing with no diagnosis matched the decision model on fixes, within chance. The decision model setup was still cheaper and faster, and its answer is a fixed type a team can count.
+**Why not skip the diagnosis?** It nearly works. The LLM fixing with no diagnosis fixed about as many programs as the decision model setup. The decision model setup was still cheaper and faster, and its answer is a fixed type a team can count.
 
 **Would a stronger LLM change the answer?** We don’t know. The team never let a stronger LLM name the bug. With the decision model kept, stronger LLMs writing the fix fixed more programs.
 
@@ -143,37 +145,41 @@ I drew these steps from how the Beirut team built and tested the setup.
 
 ### For your developer
 
-Here is the pattern as code. The decision model names the fault. The LLM writes the fix. Code checks the fix and loops. This is my sketch, not the team’s code. Any gain from it in your work is expected, not measured.
+Here is the pattern as code. The decision model names the fault and says how sure it is. The LLM writes the fix, and code checks it and loops.
+
+The bar is the level of sureness you pick in advance. Below it, the LLM fixes from the clues alone. This is my sketch, not the team’s code. Any gain from it in your work is expected, not measured.
 
 ```python
 FAULTS = ["wrong_command", "wrong_order", "missing_step", "wrong_value", "other"]
+BAR = 0.60                                       # your bar: how sure is sure enough
 
 def repair(item, gather_clues, decide, write_fix, passes, tries=5):
-    clues = gather_clues(item)                    # plain tools: errors, logs, rules
+    history, named = [], None
     for _ in range(tries):
-        fault, sure = decide(item, clues, FAULTS) # decision model: one fault + percentage
-        fix = write_fix(item, clues, fault)       # LLM writes only the fix
-        ok, error = passes(fix)                   # code runs a real check
+        clues = gather_clues(item) + history     # plain tools, plus past failures
+        fault, sure = decide(item, clues, FAULTS)  # decision model: one fault, 0 to 1
+        named = fault if sure >= BAR else None   # below the bar: fix from clues alone
+        fix = write_fix(item, clues, named)      # LLM writes only the fix
+        ok, error = passes(fix)                  # code runs it and compares results
         if ok:
-            return fix, fault, sure
-        item = fix                                # try again from the new version
-        clues = gather_clues(item) + [error]      # fresh clues plus the failure
-    return None, fault, sure                      # hand to a person
+            return fix, named
+        item, history = fix, history + [error]   # next try starts from the new version
+    return None, named                           # not fixed in five tries
 ```
 
 The team’s code is public: [JawadKotaichh/qurepair on GitHub](https://github.com/JawadKotaichh/qurepair), the researchers’ repo, not ours. My worked example runs my sketch on made-up repair jobs. It shows how to compare the split against the LLM doing both jobs before you build. [Subscribe for access](/subscribe/).
 
 ### The fine print
 
-- **The source.** The team’s paper and public code. I read the paper. It has not been reviewed by other scientists.
+- **The source.** The team’s paper and public code. I read the paper. Its arXiv listing and code page say it was accepted at ICLR 2027. I have not confirmed that with the conference.
 - **The models.** Jev 1.13 named the bugs. GPT-4o wrote every fix, at the same settings, in every setup.
 - **The bugs.** Planted on purpose, not found in the wild. The team says this trades realism for control.
 - **The 55%.** AI costs as the team recorded them, against the LLM naming the bug.
 - **The 68%.** Average time per program, from start to finish, against the same setup.
 - **The 10%.** AI cost against the LLM fixing with no diagnosis, as the team reported it.
-- **The 24 extra fixes.** The decision model setup fixed 382. Each setup ran once, and this gap was not tested for chance.
+- **The 24 extra fixes.** The decision model setup fixed 382. Each setup ran once, and this gap was not tested for chance. So I count it as a tie.
 - **No diagnosis step.** It fixed 370. The team found its gap with the decision model setup could be chance.
-- **The real bugs.** Only 29, all for one toolkit. The full setup fixed 21 of them. That result compares the full setup with an earlier method, not with the LLM naming the bug.
+- **The real bugs.** Only 29, all for one toolkit. The full setup fixed 21 of them, three more than the best earlier method. The team calls that margin too small to be conclusive. That result compares the full setup with an earlier method, not with the LLM naming the bug.
 - **What counts as fixed.** The program had to give the right results on a simulator. Some deeper errors may not show up that way.
 - **Other industries.** The pgEdge, Judgment Labs and Amazon examples come from earlier posts.
 - **Independence.** Decision Layer, this blog, is not affiliated with the American University of Beirut, TypeSafe or OpenAI.
