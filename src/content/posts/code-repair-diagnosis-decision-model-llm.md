@@ -15,7 +15,7 @@ stats:
     label: "less time per program than the LLM naming bugs"
   - value: "10%"
     label: "lower AI cost than the LLM fixing without a diagnosis"
-statsNote: "From a university test on programs with bugs planted on purpose. The test compared three ways to split the work. All of them fixed about the same number of programs. The fine print says what the test can and can’t show."
+statsNote: "From a university test on programs with bugs planted on purpose. The test compared three setups. In one, the LLM named the bug and fixed it. In another, a decision model named the bug and the LLM fixed it. In the last, the LLM skipped naming the bug and went straight to the fix. All of them fixed about the same number of programs. The fine print says what the test can and can’t show."
 snapshot:
   - label: "Why it matters"
     text: "Teams now let AI fix things. Many repair tools ask one LLM to work out what broke and then to fix it."
@@ -60,7 +60,7 @@ The team is six researchers at the American University of Beirut. Ali Slim is th
 
 One tool flags code that breaks the rules of the language. Another lists the commands the program uses. A third checks the program against known rules of quantum computing.
 
-**The diagnosis.** TypeSafe’s Jev, a decision model, reads the program and the clues. It returns the most likely bug as a fixed type, not as an essay.
+**The diagnosis.** TypeSafe’s Jev, a decision model, reads the program and the clues. It picks the most likely bug type from a fixed list. It says how sure it is and writes no explanation.
 
 **The fix.** GPT-4o reads the program, the clues and the diagnosis. It writes a full corrected program.
 
@@ -78,9 +78,9 @@ The team ran the same 608 broken programs through each setup. Every setup used G
 
 The decision model setup fixed 24 more programs than the setup where the LLM named the bug. Nobody checked whether that gap was luck. So I count it as a tie on fixes. On cost and time, the decision model setup won clearly.
 
-Skipping the diagnosis also worked about as well. The LLM went straight to the fix, with the same clues, and fixed 370 programs. That cost about half as much as when the LLM named the bug.
+The team also tried a third setup. The LLM skipped naming the bug and went straight to the fix, with the same clues. It fixed 370 programs, about the same as the other two. It cost about half as much as the LLM naming the bug.
 
-So most of the saving comes from taking the diagnosis away from the LLM. The decision model setup still cost 10% less than skipping the diagnosis. It also took about a quarter less time per program than skipping it.
+So most of the saving comes from not having the LLM write a diagnosis at all. The decision model adds a smaller saving on top. The decision model setup still cost 10% less than skipping the diagnosis. It also took about a quarter less time per program than skipping it.
 
 ### How the test was run
 
@@ -112,7 +112,7 @@ The Beirut team did not train it. [What Jev is, and what it isn’t](/blog/what-
 
 **Risk.** Every fix still had to pass a run before it counted. The decision model’s answer also comes with a percentage. A team can set a bar for acting on it. This test did not measure that.
 
-**Customers.** Not measured. Whoever waits on a fix would likely wait less.
+**Customers.** Not measured. Faster repairs should mean shorter waits, but the test did not check that.
 
 **Revenue.** Not measured. The test was about fixes, cost and time.
 
@@ -182,7 +182,7 @@ The team’s code is public: [JawadKotaichh/qurepair on GitHub](https://github.c
 - **What was left.** Even the decision model setup left about 37% of programs unfixed.
 - **The 24 extra fixes.** The decision model setup fixed 382. Each setup ran once, and this gap was not tested for chance. So I count it as a tie.
 - **No diagnosis step.** It fixed 370. The team found the gap between this setup and the decision model setup could be chance.
-- **The real bugs.** Only 29, all for a single toolkit. The decision model setup fixed three more than the best earlier method. The team calls that margin too small to be conclusive. That result compares the decision model setup with an earlier method, not with the LLM naming the bug.
+- **The real bugs.** Only 29, all for a single toolkit. The decision model setup fixed a few more than the best earlier method. The team calls that margin too small to be conclusive. That result compares the decision model setup with an earlier method, not with the LLM naming the bug.
 - **What counts as fixed.** The program had to give the right results on a simulator. Some deeper errors may not show up that way.
 - **Other industries.** The pgEdge, Judgment Labs and Amazon examples come from earlier posts.
 - **Independence.** Decision Layer, this blog, is not affiliated with the American University of Beirut, TypeSafe or OpenAI.
