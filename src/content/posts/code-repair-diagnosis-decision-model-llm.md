@@ -10,12 +10,12 @@ lastChecked: 2026-12-31
 modelVersion: TypeSafe’s Jev 1.13 as the decision model and OpenAI’s GPT-4o as the LLM, as published by the researchers
 stats:
   - value: "55%"
-    label: "lower AI cost than the LLM naming bugs"
+    label: "lower AI cost than the LLM naming and fixing bugs"
   - value: "68%"
     label: "less time per program than the LLM naming bugs"
   - value: "10%"
-    label: "lower AI cost than the LLM with no diagnosis"
-statsNote: "From a university test on programs with bugs planted on purpose. All three setups fixed about the same number of programs. The fine print says what the test can and can’t show."
+    label: "lower AI cost than the LLM fixing without a diagnosis"
+statsNote: "From a university test on programs with bugs planted on purpose. The test compared three ways to split the work. All of them fixed about the same number of programs. The fine print says what the test can and can’t show."
 snapshot:
   - label: "Why it matters"
     text: "Teams now let AI fix things. Many repair tools ask one LLM to work out what broke and then to fix it."
@@ -76,11 +76,11 @@ The team ran the same 608 broken programs through each setup. Every setup used G
 | Cost to run the AI | Full price | 55% less |
 | Average time per program | Full time | 68% less |
 
-The decision model setup fixed 24 more programs than the setup where the LLM named the bug. I count that as a tie on fixes and a clear win on cost and time.
+The decision model setup fixed 24 more programs than the setup where the LLM named the bug. Nobody checked whether that gap was luck. So I count it as a tie on fixes. On cost and time, the decision model setup won clearly.
 
 Skipping the diagnosis also worked about as well. The LLM went straight to the fix, with the same clues, and fixed 370 programs. That cost about half as much as when the LLM named the bug.
 
-So most of the saving comes from taking the diagnosis away from the LLM. Against skipping it, the decision model setup still cost 10% less. It also took about a quarter less time per program.
+So most of the saving comes from taking the diagnosis away from the LLM. The decision model setup still cost 10% less than skipping the diagnosis. It also took about a quarter less time per program than skipping it.
 
 ### How the test was run
 
@@ -108,11 +108,11 @@ The Beirut team did not train it. [What Jev is, and what it isn’t](/blog/what-
 
 **Money.** The coupled setup cost 55% less to run than the LLM naming each bug.
 
-**Time.** Each program took about a third as long as when the LLM named the bug.
+**Time.** Each program took 68% less time than when the LLM named the bug.
 
-**Risk.** Every fix still had to pass a run before it counted. The decision model’s answer comes with a percentage, so the process itself can decide what happens next.
+**Risk.** Every fix still had to pass a run before it counted. The decision model’s answer also comes with a percentage. A team can set a bar for acting on it. This test did not measure that.
 
-**Customers.** Not measured. Each repair took about a third as long as when the LLM named the bug, so whoever waits on a fix would likely wait less.
+**Customers.** Not measured. Whoever waits on a fix would likely wait less.
 
 **Revenue.** Not measured. The test was about fixes, cost and time.
 
@@ -130,7 +130,9 @@ The Beirut team did not train it. [What Jev is, and what it isn’t](/blog/what-
 
 **Why not skip the diagnosis?** It nearly works. The LLM fixing with no diagnosis fixed about as many programs as the decision model setup. The decision model setup was still cheaper and faster, and its answer is a fixed type a team can count.
 
-**Would a stronger LLM change the answer?** We don’t know. The team never let a stronger LLM name the bug. With the decision model kept, stronger LLMs writing the fix fixed more programs.
+**Would a stronger LLM change the answer?** We don’t know. The team never let a stronger LLM name the bug.
+
+They did try stronger LLMs for writing the fix, with the decision model still naming the bug. Those setups fixed more programs.
 
 **How to make the change in your own process**
 
@@ -176,10 +178,11 @@ The team’s code is public: [JawadKotaichh/qurepair on GitHub](https://github.c
 - **The bugs.** Planted on purpose, not found in the wild. The team says this trades realism for control.
 - **The 55%.** AI costs as the team recorded them, against the LLM naming the bug.
 - **The 68%.** Average time per program, from start to finish, against the same setup.
-- **The 10%.** AI cost against the LLM fixing with no diagnosis, as the team reported it.
+- **The 10%.** AI cost against the LLM fixing with no diagnosis, as the team reported it. The team also reported about a quarter less time per program.
+- **What was left.** Even the decision model setup left about 37% of programs unfixed.
 - **The 24 extra fixes.** The decision model setup fixed 382. Each setup ran once, and this gap was not tested for chance. So I count it as a tie.
-- **No diagnosis step.** It fixed 370. The team found its gap with the decision model setup could be chance.
-- **The real bugs.** Only 29, all for one toolkit. The full setup fixed 21 of them, three more than the best earlier method. The team calls that margin too small to be conclusive. That result compares the full setup with an earlier method, not with the LLM naming the bug.
+- **No diagnosis step.** It fixed 370. The team found the gap between this setup and the decision model setup could be chance.
+- **The real bugs.** Only 29, all for a single toolkit. The decision model setup fixed three more than the best earlier method. The team calls that margin too small to be conclusive. That result compares the decision model setup with an earlier method, not with the LLM naming the bug.
 - **What counts as fixed.** The program had to give the right results on a simulator. Some deeper errors may not show up that way.
 - **Other industries.** The pgEdge, Judgment Labs and Amazon examples come from earlier posts.
 - **Independence.** Decision Layer, this blog, is not affiliated with the American University of Beirut, TypeSafe or OpenAI.
