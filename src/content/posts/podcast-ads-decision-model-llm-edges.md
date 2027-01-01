@@ -115,7 +115,7 @@ The developer did not train it. [What Jev is, and what it isn’t](/blog/what-je
 
 **What the developer set up.** The yes-or-no question, the rules that join answers into ads, and where to cut. The developer had tried training a small model first. On Hacker News, the developer wrote that Jev “blew away any progress I’d made.”
 
-**What still uses an LLM.** Checking each ad and fixing its edges. That is the open-ended part.
+**What still uses an LLM.** Checking each ad and moving its edges. That is the open-ended part.
 
 ### What it means for you
 
@@ -149,12 +149,12 @@ I drew these steps from how the developer built and tested MinusPod.
 2. Split the material into short pieces.
 3. Ask a decision model one yes-or-no question about each piece.
 4. Let plain code join the yes answers into findings.
-5. Send each finding to an LLM to check it and fix its edges.
+5. Send each finding to an LLM to check it and adjust its edges.
 6. Test on material a person has marked, and keep some of it back for a final check.
 
 ### For your developer
 
-Here is the pattern as code. The decision model answers one question per piece. Code joins the answers. The LLM checks each finding and fixes its edges.
+Here is the pattern as code. The decision model answers one question per piece. Code joins the answers. The LLM checks each finding and can move its edges.
 
 The bar is the level of sureness you pick in advance. A piece counts as yes only at or above it. This is my sketch, not the developer’s code. Any gain from it in your work is expected, not measured.
 
@@ -165,7 +165,8 @@ def find_spans(pieces, is_match, review):
     spans, start, last = [], None, None
     for i, piece in enumerate(pieces):
         if is_match(piece) >= BAR:          # decision model: chance this piece is a match
-            start = i if start is None or i - last > GAP + 1 else start
+            if start is None:
+                start = i
             last = i
         elif start is not None and i - last > GAP:
             spans.append((start, last))
