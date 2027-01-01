@@ -197,6 +197,6 @@ MinusPod’s code is public: [ttlequals0/MinusPod on GitHub](https://github.com/
 
 ### One next step
 
-Stop using LLMs alone. If your team pays an LLM to find the parts of long material that matter, split the job. Let a decision model answer yes or no on each piece, and let the LLM fix the edges.
+Stop using LLMs alone. If your team pays an LLM to find the parts of long material that matter, split the job. Let a decision model answer yes or no on each piece, and let the LLM adjust the edges. Then test the pair against the LLM alone.
 
 We show you how. My worked example scores the split against a person’s marks. [Subscribe for access](/subscribe/).
