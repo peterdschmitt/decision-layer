@@ -10,21 +10,21 @@ lastChecked: 2027-01-01
 modelVersion: TypeSafe’s Jev as the decision model, with Anthropic’s Claude Haiku 4.5 as the LLM it was tested against, as published by the developer
 stats:
   - value: "97%"
-    label: "lower cost than a small LLM at finding ads"
+    label: "lower cost for the decision model than a small LLM"
   - value: "1"
-    label: "false ad found, against about seven for the LLM"
+    label: "false ad, against about seven for the small LLM"
   - value: "4 seconds"
-    label: "too early, on average, where its cuts started"
+    label: "too early, on average, where its cuts began"
 statsNote: "From one developer’s own test on podcast episodes, with the ads marked by a person. The fine print says what the test can and can’t show."
 snapshot:
   - label: "Why it matters"
     text: "Many teams pay an LLM to read long recordings and find the parts that matter. Podcast ads are one clear example."
   - label: "What changed"
-    text: "A decision model answers one yes-or-no question about each short stretch of a show. An LLM then checks each ad and fixes its edges."
+    text: "A decision model answers one yes-or-no question about each short stretch of a show. An LLM then looks at each ad and can move its edges."
   - label: "Why an LLM alone falls short"
-    text: "It cost far more for about the same score. It also marked more show content as ads."
+    text: "In the first test, a small LLM cost far more for about the same score. Bigger LLMs scored higher in a wider test, at far higher cost."
   - label: "Why a decision model alone falls short"
-    text: "Its cuts started a few seconds early and ate into the show. It answers yes or no well. It is weaker on exactly where."
+    text: "In the first test, its cuts started a few seconds early. In a wider test, it missed more ads than the top LLMs."
   - label: "What we haven’t checked"
     text: "How the two models do together. The developer uses them that way but has not published numbers for it."
 sources:
@@ -86,7 +86,7 @@ The developer ran a small test, with the ads marked by a person. It compared the
 | | The LLM finds the ads | The decision model finds the ads |
 | --- | --- | --- |
 | Score, out of 1 | 0.91 | 0.91 |
-| False ads found, all episodes | About seven | One |
+| False ads found, tuned episodes | About seven | One |
 | Cost to run | Full price | 97% less |
 
 A perfect score is 1. The score rewards finding every ad. It punishes cutting real show content harder than missing an ad.
@@ -121,7 +121,7 @@ The developer did not train it. [What Jev is, and what it isn’t](/blog/what-je
 
 **Money.** The decision model found ads for 97% less than the small LLM. That covers only the step that finds ads. One person on Hacker News who runs a similar setup said the LLM check costs more than the decision model. So the whole setup saves less, and nobody has measured how much.
 
-**Risk.** The decision model marked far fewer false ads than the small LLM. Its percentages let code decide what to cut and what to leave. Its early starts are the risk. An LLM can move each ad’s edges, but no test shows how much that helps.
+**Risk.** On the episodes it was tuned on, the decision model marked far fewer false ads than the small LLM. Its percentages let code decide what to cut and what to leave. Its early starts are the risk. An LLM can move each ad’s edges, but no test shows how much that helps.
 
 **Customers.** Listeners get shows without ads. The test did not measure how often they hear a clipped sentence.
 
@@ -135,7 +135,7 @@ The developer did not train it. [What Jev is, and what it isn’t](/blog/what-je
 
 **The hard questions**
 
-**Is the decision model as good as the LLM?** As good as a small LLM, on the episodes the developer tuned it on. On a wider test, no. Six LLMs scored clearly higher.
+**Is the decision model as good as the LLM?** As good as a small LLM, on episodes held back from tuning. On a wider test, no. Six LLMs scored clearly higher.
 
 **Why not let the decision model do everything?** Its cuts started early in the first test. The developer gives each ad to an LLM that can move its edges. MinusPod now requires an LLM for that step.
 
@@ -182,11 +182,13 @@ MinusPod’s code is public: [ttlequals0/MinusPod on GitHub](https://github.com/
 
 - **The source.** MinusPod’s public test pages and the developer’s Hacker News comments. I read both. It is one developer’s own test, not a company’s.
 - **The models.** TypeSafe’s Jev answered the yes-or-no question. Claude Haiku 4.5 was the LLM in the first test. Claude Opus 5.6 led the wider test.
-- **The first test.** It used 14 episodes. Two of them had no ads. The developer tuned the decision model’s settings on these same episodes. On episodes held back from tuning, it scored 0.91, about what the LLM scored. On the episodes it was tuned on, it scored 0.96. The false-ad count and the early starts come from the tuned run.
+- **The first test.** It used 14 episodes. Two of them had no ads. The developer tuned the decision model’s settings on these same episodes.
+- **The scores.** On episodes held back from tuning, the decision model scored 0.91. The LLM scored 0.91 on all the episodes. On the episodes it was tuned on, the decision model scored 0.96.
+- **Tuned run.** The false-ad count and the early starts come from the tuned run.
 - **The 97%.** Model costs per episode for the step that finds ads, as the developer reported them. It leaves out the LLM check.
 - **A cheaper LLM.** In the wider test, a Qwen LLM cost less than Jev and scored in the same group.
 - **Early starts.** In the wider test, Claude Opus 5.6 started its cuts early too. Jev did not.
-- **The wider test.** It used 17 episodes with ads, plus two without. Jev scored 0.79 there. Claude Opus 5.6 scored 0.92. Jev cost about 1% as much as Opus.
+- **The wider test.** It used 17 episodes with ads, plus a few without. Jev scored 0.79 there. Claude Opus 5.6 scored 0.92.
 - **The LLM rule.** MinusPod’s docs say the check has required an LLM since version 2.103.1.
 - **The LLM check.** The developer uses it in daily use. Its effect was not part of either test.
 - **The user’s comment.** From one Hacker News comment by hypersoar, not checked. It doesn’t say whether that setup is MinusPod.
