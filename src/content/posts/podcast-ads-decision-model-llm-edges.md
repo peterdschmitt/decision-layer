@@ -1,0 +1,188 @@
+---
+title: "A decision model found podcast ads for 97% less. It still needed an LLM"
+dek: "Stop using LLMs alone. In a small test, a decision model spotted podcast ads about as well as an LLM for a fraction of the cost. An LLM still decides where each ad ends."
+kind: Reality check
+readMinutes: 8
+author: Peter Schmitt
+audience: For leaders whose teams review long recordings, calls or documents for the parts that matter
+published: 2027-01-01
+lastChecked: 2027-01-01
+modelVersion: TypeSafe’s Jev as the decision model, with Anthropic’s Claude Haiku 4.5 as the LLM it was tested against, as published by the developer
+stats:
+  - value: "97%"
+    label: "lower cost than the LLM at finding ads"
+  - value: "1"
+    label: "false ad found, against about seven for the LLM"
+  - value: "4 seconds"
+    label: "how early its cuts started, on average"
+statsNote: "From one developer’s test on 14 podcast episodes, with the ads marked by a person. The decision model was tuned on the same episodes. The fine print says what the test can and can’t show."
+snapshot:
+  - label: "Why it matters"
+    text: "Many teams pay an LLM to read long recordings and find the parts that matter. Podcast ads are one clear example."
+  - label: "What changed"
+    text: "A decision model answers one yes-or-no question about each short stretch of a show. An LLM then checks each ad and fixes its edges."
+  - label: "Why an LLM alone falls short"
+    text: "It cost far more to find the same ads. It also marked more show content as ads."
+  - label: "Why a decision model alone falls short"
+    text: "Its cuts started a few seconds early and ate into the show. It answers yes or no well. It is weaker on exactly where."
+  - label: "What we haven’t checked"
+    text: "How the two models do together. The developer uses them that way but has not published numbers for it."
+sources:
+  - title: "MinusPod: Jev benchmark, the yes-or-no test and its checks against overfitting (docs, updated Dec. 26, 2026)"
+    url: https://minuspod.app/docs/benchmarks/jev/
+    grade: Independent reporting
+  - title: "MinusPod: how it detects and removes podcast ads, including the LLM reviewer (docs)"
+    url: https://minuspod.app/docs/how-it-works/
+    grade: Independent reporting
+  - title: "MinusPod: results for 8 decision models and about 30 LLMs (docs)"
+    url: https://minuspod.app/docs/benchmarks/llm/results/
+    grade: Independent reporting
+  - title: "MinusPod developer on Hacker News: which model does which job (Dec. 31, 2026)"
+    url: https://news.ycombinator.com/item?id=51139388
+    grade: Independent reporting
+---
+
+Stop using LLMs alone. A developer who strips the ads out of podcasts found out why, and also found the limit of the fix.
+
+The tool is MinusPod, a free program people run on their own computers. It turns each episode into text, finds the ads and cuts them from the audio. The listener gets the show without the sponsor reads.
+
+Finding the ads is the expensive part. The usual build hands the whole transcript to an LLM. An LLM is a large AI model that reads and writes text. It marks where each ad starts and ends.
+
+That works, but it costs the most. And the LLM gives no number for how sure it is about each ad. That is an unknown risk.
+
+However, when coupled with a decision model, the LLM only does the part it is good at.
+
+A decision model is an AI that picks one answer from a fixed list and says how sure it is. Here, TypeSafe’s Jev answers one question about each short stretch of the show: is this an ad?
+
+In the developer’s test, the decision model found the ads about as well as an LLM. It cost 97% less. But its cuts started a few seconds early. That is why an LLM still checks the edges.
+
+### How the ad finding works
+
+The developer publishes under the name ttlequals0. MinusPod is open source, and its test results are public.
+
+**The question.** The transcript is split into short stretches. Jev answers one yes-or-no question about each: is this part of an ad?
+
+**The rules.** Plain code turns those answers into ads. A run of yes answers becomes one ad. A short gap between two ads can be joined into one.
+
+**The check.** An LLM then looks at each ad the code found. It judges whether the ad is real and can move its start and end. The developer uses Qwen or Claude for this step.
+
+**The cut.** Only then does the audio get cut. Since version 2.103.1, MinusPod requires an LLM for the check. It no longer lets a decision model do it.
+
+### What the test found
+
+The developer ran 14 episodes with ads marked by a person. Two of them had no ads at all. The test compared the decision model with Claude Haiku 4.5, a small LLM from Anthropic.
+
+| | The LLM finds the ads | The decision model finds the ads |
+| --- | --- | --- |
+| Score, out of 1 | 0.91 | 0.91 |
+| False ads found | About seven | One |
+| Cost to run | Full price | 97% less |
+
+A perfect score is 1. It rewards finding every ad but counts cutting the show as the worse mistake. The decision model’s score here comes from a check on episodes it was not tuned on.
+
+**The weak spot.** The decision model’s ads started about 4 seconds too early, on average. So its cuts ate into the show. Its ends were closer.
+
+The developer wrote that this should not be read as the decision model beating the LLM. The fair claim, in the developer’s words, is that it was “competitive with Haiku at roughly 3% of the cost.”
+
+### A second test, and a warning
+
+The developer also ran a wider test on 17 episodes. It asked many decision models and LLMs to find ads the same general way.
+
+There, the best LLM scored clearly higher than Jev. It was Anthropic’s Claude Opus 5.6. Jev cost about 1% as much.
+
+Every decision model in that test missed more ads than the top LLMs. But they also cut less show content by mistake. For a podcast, that is the safer way to be wrong.
+
+The gap between the two tests is the lesson. Asked one narrow question, the decision model held its own. Asked to do the LLM’s whole job, it fell behind.
+
+### The decision model
+
+**What it does.** It answers a fixed question with one answer from a fixed list. It gives a percentage for each answer. It writes no explanations.
+
+**How it was trained.** TypeSafe says it trains Jev so its percentages mean what they say. It has not published Jev’s design or training data.
+
+The developer did not train it. [What Jev is, and what it isn’t](/blog/what-jev-is-and-isnt/) covers what is public.
+
+**What the developer set up.** The yes-or-no question, the rules that join answers into ads, and where to cut. The developer had tried training a small model first. On Hacker News, the developer wrote that Jev “blew away any progress I’d made.”
+
+**What still uses an LLM.** Checking each ad and fixing its edges. That is the open-ended part.
+
+### What it means for you
+
+**Money.** The decision model found ads for 97% less than the small LLM. One user on Hacker News said the whole setup had cost a few dollars over two months. That user said the LLM check costs more than the decision model does.
+
+**Time.** Not measured in a way that compares fairly.
+
+**Risk.** The decision model marked far fewer false ads. Its percentages let code decide what to cut and what to leave. Its early starts are the risk, and that is why the LLM checks the edges.
+
+**Customers.** Listeners get shows without ads. The test did not measure how often they hear a clipped sentence.
+
+**Revenue.** Not measured. MinusPod is a free tool.
+
+**Decision models in other processes**
+
+- **Advertising.** An agency [let a decision model make 81% of its video cuts](/blog/ad-agency-video-takes-decision-model/) in tests.
+- **Gaming.** CyberAgent [cut its AI screening bill for voice chat 85%](/blog/cyberagent-voice-chat-safety-decision-model/) with a decision model.
+- **News search.** A news search company [cut what its LLM reads 16%](/blog/currents-news-screening-decision-model/) with a decision model.
+
+**The hard questions**
+
+**Is the decision model as good as the LLM?** On one narrow question, about as good in this small test. On the whole job, no. The best LLM scored clearly higher in the wider test.
+
+**Why not let the decision model do everything?** Its cuts started early. Deciding where an ad really begins is open-ended, and the developer gave that to an LLM.
+
+**Does the split work better than the LLM alone?** We don’t know. The developer uses it but has not published numbers for it.
+
+**How to make the change in your own process**
+
+I drew these steps from how the developer built and tested MinusPod.
+
+1. Find a job where an LLM reads long material to find the parts that matter.
+2. Split the material into short pieces.
+3. Ask a decision model one yes-or-no question about each piece.
+4. Let plain code join the yes answers into findings.
+5. Send each finding to an LLM to check it and fix its edges.
+6. Test on material a person has marked, and keep some of it back for a final check.
+
+### For your developer
+
+Here is the pattern as code. The decision model answers one question per piece. Code joins the answers. The LLM checks each finding and fixes its edges.
+
+The bar is the level of sureness you pick in advance. A piece counts as yes only above it. This is my sketch, not the developer’s code. Any gain from it in your work is expected, not measured.
+
+```python
+BAR, GAP = 0.80, 2          # your bar, and how many "no" pieces may sit inside one finding
+
+def find_spans(pieces, is_match, review):
+    spans, start, last = [], None, None
+    for i, piece in enumerate(pieces):
+        if is_match(piece) >= BAR:          # decision model: chance this piece is a match
+            start = i if start is None or i - last > GAP + 1 else start
+            last = i
+        elif start is not None and i - last > GAP:
+            spans.append((start, last)); start = None
+    if start is not None:
+        spans.append((start, last))
+    checked = [review(pieces, s, e) for s, e in spans]  # LLM: keep, drop or move the edges
+    return [span for span in checked if span]
+```
+
+MinusPod’s code is public: [ttlequals0/MinusPod on GitHub](https://github.com/ttlequals0/MinusPod), the developer’s repo, not ours. My worked example runs my sketch on a made-up transcript. It shows how to score the split against a person’s marks before you build. [Subscribe for access](/subscribe/).
+
+### The fine print
+
+- **The source.** MinusPod’s public test pages and the developer’s Hacker News comments. I read both. It is one developer’s own test, not a company’s.
+- **The models.** TypeSafe’s Jev answered the yes-or-no question. Claude Haiku 4.5 was the LLM in the first test. Claude Opus 5.6 led the wider test.
+- **The first test.** 14 episodes, 12 with ads. The settings were tuned on the same episodes.
+- **The score.** The decision model scored 0.96 on the episodes it was tuned on. The 0.91 comes from holding some episodes back. The LLM scored 0.91 on the same episodes.
+- **The 97%.** Model costs per episode, as the developer reported them.
+- **The wider test.** Jev scored 0.79 there. Claude Opus 5.6 scored 0.92.
+- **The LLM check.** The developer uses it in daily use. Its effect was not part of either test.
+- **The user’s cost.** From one Hacker News comment, not checked.
+- **Other industries.** The ad agency, CyberAgent and news search examples come from earlier posts.
+- **Independence.** Decision Layer, this blog, is not affiliated with MinusPod, TypeSafe or Anthropic.
+
+### One next step
+
+Stop using LLMs alone. If your team pays an LLM to find the parts of long material that matter, split the job. Let a decision model answer yes or no on each piece, and let the LLM fix the edges.
+
+We show you how. My worked example scores the split against a person’s marks. [Subscribe for access](/subscribe/).
