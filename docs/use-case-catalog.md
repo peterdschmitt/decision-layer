@@ -2151,6 +2151,86 @@ Suggested for "Checked and left out":
   - Linear Digressions (Nov 30) and HackerNoon "Using Jev in Production" (Paraform, Sep 29): explainers.
   - n8n: nothing newer than #24439.
 
+### Added 2027-01-01
+
+- **MinusPod podcast ad remover (ttlequals0; GitHub and minuspod.app docs, benchmark report Dec 23, page updated Dec 26; HN comments Dec 31)**:
+  - Ad detection and verification can run on a System One decision model such as Jev. The boundary "ad reviewer" must be an LLM.
+  - On HN, the developer runs Jev for two detection passes, with Qwen or Claude as the reviewer. A user runs Jev plus a DeepSeek Flash reviewer, for $3.30 in total over two months.
+  - The 17-episode benchmark scores F0.5 against human-verified ad spans.
+    - jev-latest: 0.788 (P 0.849, R 0.678) at $0.0047 per episode, p50 0.5 s.
+    - claude-opus-5-6: 0.920 at $0.488.
+    - gemini-decision-2 0.779, gpt-6-luna-decisions 0.752, liquid d1.3 0.749, pplx-decider-v1.2 0.748, clef-2 0.741, microsoft-decision-1.1 0.583.
+  - A per-segment Jev variant was cross-validated at 0.914 held-out, at $0.0021 vs $0.0773 per episode for Haiku 4.5. The author: "competitive with Haiku at roughly 3% of the cost."
+  - Independent result (community benchmark) plus a community demo of the two models together; media. https://minuspod.app/docs/benchmarks/llm/results/ https://minuspod.app/docs/benchmarks/jev/ https://github.com/ttlequals0/MinusPod
+- **Bakuwaki.jp firefly-squid board moderation (unn00; Qiita, Jan 1)**:
+  - There is no LLM. Code checks banned words first.
+  - Jev scores abuse into three bands: block, hold for the admin, or show.
+  - For prank reports, Jev only labels posts ("they're here" or "none here") and replies (whether they deny the post). Code adds up the crowd's denials, reports and downvotes before attaching a warning.
+  - On 497 labelled items:
+    - abuse: 32 of 34 caught, 1 false positive;
+    - denials: 25 of 26, 0 false positives;
+    - "none here": 58 of 61, 0 false positives;
+    - "they're here": 20 of 21, 5 false positives.
+  - Speed and cost: 0.17 s per item and about $0.50 per 10,000.
+  - Published case (solo production site); decision model alone; community moderation. https://qiita.com/unn00/items/a4419b2c0d4c2367b769
+- **Pathfinder, Probe and Captain agent setup (meccha__eeyan / minoru365; Qiita, Jan 1)**:
+  - Gemini Decision 2, with Jev as fallback, makes small calls for Claude, Codex and agy agents: search-method hints, model choice, task difficulty and screenshot checks.
+  - The screenshot check was kept.
+  - Per-turn suggestions were dropped because none was acted on.
+  - "Done"-claim checks were dropped because all 5 flags were false positives.
+  - Hints appeared in 18 of 269 exchanges, with no effect measured.
+  - Community demo; honest negative. https://qiita.com/meccha__eeyan/items/4ddc289148051a1dac7b
+- **CBRNE safeguards on Nemotron 3.5 Super VL (Ghosh et al.; arXiv 2612.49577, Dec 31)**:
+  - In a simulated monitoring cascade, a covariance activation probe beats linear probes and Jev as the request monitor, at about 19.2x lower cost and 7.3x lower latency.
+  - Policy tokens raise compliance 15.3 pp to 76.0%.
+  - Independent result (academic, vendor-affiliated); Jev loses. https://arxiv.org/abs/2612.49577
+- **SingGuard-RSI (Yi et al.; arXiv 2612.49854, Dec 31)**:
+  - A 4B "policy-adaptive decision model" checks an LLM agent's trajectory against each applicable safety policy in parallel.
+  - Macro Unsafe F1 is 79.58% (7 agent benchmarks) and 86.60% (5 content benchmarks), at a P50 of 182 ms per policy.
+  - Independent result (academic, benchmarks only). https://arxiv.org/abs/2612.49854
+- **RED memory framework (Lin and Zhang; arXiv 2612.51072, Dec 31)**:
+  - Decision models are compared with rerankers and SetR prompting in the "Decide" stage before a frontier reader LLM.
+  - RED-Compose cuts SimpleMem's reader cost by 56% on 997 LoCoMo questions.
+  - The decision model's own share is unclear. Independent result (academic). https://arxiv.org/abs/2612.51072
+- **Jev mech arena (atx-xxb; GitHub, Dec 31)**:
+  - Jev Lite times a shield in a Unity shooter, cutting the penalty 66.4% on 12,000 simulated states.
+  - A 10-metre rule still won all 12 live duels.
+  - No LLM. Community demo. https://github.com/atx-xxb/jev-mech-arena
+- **TripS1, "Landing Decision Models in Online Travel Service" (TripS1-Team; GitHub, Dec 31)**: a placeholder repo holding only its title. It may be a forthcoming travel-industry paper. **Unverified; watch.** https://github.com/TripS1-Team/TripS1
+- **Checked and left out (r0101-a)**:
+  - jevmail.fyi (HN, seven users, no numbers).
+  - judge-core (cascade library behind ops-judge).
+  - job-finder, pi-bash-approval, bot-harness, open-operator and askmydocs (no results).
+  - Gemini hackathon repos: proofgate, undertow, billshield and sensepatch.
+  - jev_vs_llm_comment_coding (no published agreement figures; recheck).
+  - llm-vs-jev-blog (DeBERTa, not Jev).
+  - decision-aware-call-skipping (vllm-sr d3 only, no LLM).
+  - dev.to model-ladder and complaint router (no decision model).
+  - Qiita apitory (about LLM judges).
+  - Qiita Tadataka_Takahashi 2026 review (passing mention).
+  - note.com kazu_t 2026 review (invented example), hotaruika_taku manga (book explainer) and tetsuji16 MOBIUS-1 Flash (model news).
+  - arXiv 2612.44201, 2612.47203 and 2612.49525 (other senses of "decision model").
+  - RestoreJev arXiv 2612.49100 (same as the GitHub item).
+  - note.com search API (403; only hashtag feeds read).
+- **MOBIUS-1 Flash, an open 9B decision model (vLLM Semantic Router team; Hugging Face card Dec 28; AI Weekly Dec 31; OpenTools Jan 1)**:
+  - An Apache-2.0 Loop Transformer with 9 question types over text, images, video and PDFs, including Verify, which flags sentences a source does not support. It is served through vLLM-SR in front of LLMs.
+  - Self-reported: 997 of 1,071 on Decision Bench (93.1%), vs 92.6% for Claude Sonnet 5 and 93.7% for GPT-6 Luna. Calibration error 0.02. FP8 and INT4 give the BF16 answer on 99 of 100 questions. 64 questions take 222 ms on one MI325X.
+  - No named user. Vendor claim; model release. https://huggingface.co/vllm-sr/mobius-1-flash, https://opentools.ai/news/vllm-semantic-router-mobius-1-flash-9b-decision-model
+- **n8n #26209, bank expenses with TypeSafe and Firefly III (melchior-c, Dec 23)**: TypeSafe picks a budget category for each Enable Banking debit, code overrides internal transfers, and the workflow backfills Firefly III. No LLM step and no numbers. Community demo; personal finance. https://n8n.io/workflows/26209
+- **Sumi Raj, client visit notes tagged with Jev (Medium, Dec 15)**:
+  - One Jev Choice over 8 theme buckets per note, behind a FastAPI upload. Notes under about 0.5 confidence go to a person.
+  - About 650 input and 100 output tokens per call, and about 6–8 s for 85 rows at 6-wide concurrency. Dummy data and illustrative counts; an LLM was argued against, not measured.
+  - Community demo; internal reporting. https://medium.com/@sumraj.m16/how-we-used-typesafes-system-one-model-to-turn-free-text-visit-summaries-into-structured-sortable-6cf94e54ea28
+- **TechJuice retelling of a "NO1ennn" agent-cost guide (undated, about Sep–Oct 2026)**: 1,018 papers classified for $0.08 and 500 emails triaged for 3.5¢. It also says "one customer reduced agent cost per completion by 87% while cutting wall-clock latency in half". The customer is unnamed and the primary guide was not found. Unverified. https://www.techjuice.pk/ai-agents-jev-decision-model-costs-frontier-model-bloat/
+- **Huxiu, EchoVault (Dec 29)**: a writer's local knowledge base over about 10M characters of past articles, using embeddings, hybrid retrieval and a decision model. The body could not be loaded. Unverified. https://www.huxiu.com/article/4917906.html
+- **Checked and left out (r0101-b)**:
+  - Medium explainers: eroltak (Dec 25), omerkaragulmez (Dec 21), matthew_9189, skyicpxt, marie_97452 and the levelup, plainenglish and aimonks posts.
+  - rzesh's year-end LLM lessons (no decision models).
+  - Google's 2026 and December recaps and Jetstream (Gemini Decision 2 re-announced), and GitHub's top posts of 2026.
+  - The TypeSafe blog and OpenAI customer stories (nothing new beyond Jev 1.16, Exa Decisions and Ollive).
+  - The AIMultiple use-case list, updated Dec 29 (no new named deployment).
+  - BigGo on the Datadog breach (not the Decisions API), Coinpaper on Alibaba (Qoder) and Digg on Nemotron 3.5 (known).
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
