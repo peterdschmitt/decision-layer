@@ -1,0 +1,181 @@
+---
+title: "How an expense review coupled an LLM with a decision model and cut costs 46%"
+dek: "Stop using LLMs alone. In one developer’s test, code and a decision model made every call on expense claims. The LLM only wrote the messages, and the review got cheaper and steadier."
+kind: How-to
+readMinutes: 9
+author: Peter Schmitt
+audience: For finance and operations leaders whose teams check claims, invoices or requests against a written policy
+published: 2027-01-02
+lastChecked: 2027-01-02
+modelVersion: NVIDIA’s Nemotron 3.5 Decision as the decision model and Anthropic’s Claude Haiku as the LLM, as published by the developer
+stats:
+  - value: "46%"
+    label: "lower cost per review than the LLM working alone"
+  - value: "0"
+    label: "good claims sent to a person, against five before"
+  - value: "4.5x"
+    label: "faster per review than the LLM working alone"
+statsNote: "From one developer’s own test on made-up expense claims, each run five times. The fine print says what the test can and can’t show."
+snapshot:
+  - label: "Why it matters"
+    text: "Most companies check expense claims, invoices or refunds against a written policy. Many now hand that policy to an LLM."
+  - label: "What changed"
+    text: "Code checks the rules with an exact answer. A decision model answers the judgment questions. The LLM only writes the messages."
+  - label: "Why an LLM alone falls short"
+    text: "It sent good claims to a person for no reason. The same claim could get a different answer on a second try."
+  - label: "Why a decision model alone falls short"
+    text: "It can’t write the note to the employee. And every mistake in the test was one of its judgment calls."
+  - label: "What we haven’t checked"
+    text: "Real claims from a real company. The test used claims the developer’s own code made up."
+sources:
+  - title: "AIPR on GitHub: the runner, the results and the method (jmorenobl, updated Jan. 2, 2027)"
+    url: https://github.com/jmorenobl/aipr
+    grade: Independent reporting
+  - title: "AIPR benchmarks: how the two expense tests were built and kept honest"
+    url: https://github.com/jmorenobl/aipr/tree/main/bench
+    grade: Independent reporting
+  - title: "AIPR long-claim test: results and where each setup failed (Dec. 20, 2026)"
+    url: https://github.com/jmorenobl/aipr/blob/main/bench/expense-claims/RESULTS.md
+    grade: Independent reporting
+  - title: "NVIDIA: Nemotron 3.5 Decision brings fast, accurate decisions to AI agents (Dec. 15, 2026)"
+    url: https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/
+    grade: Vendor claim
+---
+
+Stop using LLMs alone. A developer who goes by jmorenobl on GitHub showed why with a stack of travel expense claims.
+
+Each claim had up to 28 receipts. There were taxis in dollars, hotels in pounds and meals in euros. A reviewer has to decide whether to approve the claim, send it back, reject it or pass it to a person.
+
+The common build hands the policy to an LLM. An LLM is a large AI model that reads and writes text. It reads the rules, works out the sums and makes the call.
+
+That works most of the time. But the LLM sent good claims to a person for no reason. It also gave the same claim different answers on different runs.
+
+You can’t tell in advance which claims it will get wrong. That is an unknown risk.
+
+However, when coupled with a decision model, the LLM doesn’t make the calls at all.
+
+A decision model is an AI that picks one answer from a fixed list. It gives a percentage for each answer and writes no text. Here, it was NVIDIA’s Nemotron 3.5 Decision.
+
+In the developer’s test, code and the decision model made every call. The LLM only wrote the two messages at the end. The review cost 46% less and ran four times as fast. It was a little less accurate, and I will show you where.
+
+## How the review works
+
+The developer built a free tool called AIPR. It runs a written procedure one step at a time. It follows a procedure format designed by two people at the database company Neo4j.
+
+**The hard rules.** Some rules have one right answer, such as whether there is a receipt or the hotel is under the city’s cap. Plain code checks all 12 of these, with exact sums and exchange rates.
+
+**The early exits.** If a hard rule fails, code rejects the claim or sends it back. A missing receipt sends it back, and a taxi over the cap rejects it. No AI is involved.
+
+**The judgment rules.** Other rules need a reading. Is the business purpose concrete, and are the guests at a meal named? The decision model answers each such question with a yes or a no, and a percentage.
+
+**The bar.** The bar is the level of sureness the developer picked in advance. Code approves the claim only if every judgment rule holds, each above a bar of 75%. If any answer falls short, code passes the claim to a person.
+
+**The words.** Only then does the LLM run. Anthropic’s Claude Haiku writes a note to the employee and a note to the approver. Code checks that each note names every rule that failed.
+
+## What the test found
+
+The developer made up 30 claims with known right answers. Each ran five times. The rival was the same small LLM, Claude Haiku, reading a written procedure and doing the sums itself.
+
+| | The LLM alone | Code, decision model and LLM |
+| --- | --- | --- |
+| Fully correct | 95% | 90% |
+| Good claims sent to a person | Five | None |
+| Hard rules got wrong | Two | None |
+| Same answer on every run | 26 claims | All 30 |
+| Cost per review | Full price | 46% less |
+| Time per review | Full time | 78% less |
+
+**Accuracy.** The LLM alone was right more often, but the gap is within the test’s margin of error. A bigger LLM, Claude Sonnet, got every claim right. It cost about 28 times as much as the coupled setup.
+
+**The sums.** The LLM alone rejected a taxi fare of 86.95 dollars. In euros it was just under the cap. Code never made that kind of mistake.
+
+**The misses.** Every mistake in the coupled setup was a judgment call by the decision model. In the developer’s words, “the rules a script checks were always right.”
+
+**The near miss.** One claim listed a meal for three and named none of the guests. The decision model said the rule held with 77% sureness. That is just over the bar, so code approved it on every run.
+
+## The decision model
+
+**What it does.** It reads the claim and one question. It returns a percentage for yes and for no. It writes no explanation.
+
+**How it was trained.** NVIDIA released Nemotron 3.5 Decision as an open model in December. NVIDIA says teams can train it further on their own decisions. The developer used it as NVIDIA ships it.
+
+**What the developer set up.** The questions, one per judgment rule. The bar for each answer. The code that turns the answers into approve or pass to a person.
+
+**What still uses an LLM.** Writing the two messages. It is the only step that needs words.
+
+## What it means for you
+
+**Money.** The coupled setup cost 46% less per review than the small LLM alone. It cost about 96% less than the bigger LLM that got every claim right.
+
+**Risk.** Every hard-rule verdict came from code, with the figure behind it written down. The LLM alone left that figure out of almost a fifth of its long reviews. With code and a decision model, the same claim got the same answer every time.
+
+**Customers and staff.** No good claim went to a person by mistake. The LLM alone did that to 11% of them.
+
+**Revenue.** Not measured.
+
+**Decision models in other processes**
+
+- **Finance.** Ramp used a decision model to [answer questions about company spending faster](/blog/ramp-spend-reports-decision-model/).
+- **Banking.** A developer [matched bank payments to invoices](/blog/bank-matching-decision-model/) with a decision model.
+- **Any policy check.** [Why a 90% sure answer needs its own test](/blog/decision-model-90-percent-sure-test-your-bar/) covers how to pick a bar.
+
+**The hard questions**
+
+**Is it as accurate as the LLM alone?** Not quite. The small LLM was right a little more often in this test. The developer reads that gap as noise, and I read it as a reason to test your own bar.
+
+**Why not use the bigger LLM?** It was perfect here. But it cost about 28 times as much, and it still gives no number for how sure it is.
+
+**What about the near miss?** The bar decides it. A higher bar would have passed that claim to a person. The cost is that more good claims would go to a person too.
+
+**How to make the change in your own process**
+
+I drew these steps from how the developer built and tested the review.
+
+1. Write down your policy as rules.
+2. Split them into rules with one right answer and rules that need judgment.
+3. Put the first kind in plain code.
+4. Turn each judgment rule into one yes-or-no question for a decision model.
+5. Pick a bar before you test, and send anything below it to a person.
+6. Let the LLM write only the messages.
+7. Test on claims with known answers, run each more than once, and count the near misses.
+
+## For your developer
+
+Here is the pattern as code. Code checks the hard rules. The decision model answers each judgment rule. Code decides. The LLM writes.
+
+The bar is the level of sureness you pick in advance. This is my sketch, not the developer’s code. Any gain from it in your work is expected, not measured.
+
+```python
+BAR = 0.75                                  # your bar for every judgment rule
+
+def review(claim, hard_rules, judgment_rules, decide, write):
+    failed = [rule.id for rule in hard_rules if not rule.check(claim)]   # code: exact answers
+    if failed:
+        outcome = "return" if set(failed) <= {"receipt", "pre_approval"} else "reject"
+    else:
+        sure = [decide(claim, rule.question)["yes"] for rule in judgment_rules]  # decision model
+        failed = [r.id for r, p in zip(judgment_rules, sure) if p < BAR]
+        outcome = "approve" if not failed else "to_a_person"
+    return outcome, failed, write(claim, outcome, failed)   # LLM: the two messages only
+```
+
+The developer’s code is public: [jmorenobl/aipr on GitHub](https://github.com/jmorenobl/aipr), the developer’s repo, not ours. My worked example runs my sketch on made-up claims. It shows how moving the bar changes what goes to a person. [Subscribe for access](/subscribe/).
+
+## The fine print
+
+- **The source.** The AIPR code, results and method on GitHub. I read all three. It is one developer’s own test, not a company’s.
+- **The models.** NVIDIA’s Nemotron 3.5 Decision was the decision model. Claude Haiku was the LLM in both setups. Claude Sonnet ran as a check.
+- **The claims.** Code in the developer’s repo made them up. Each had 16 to 28 items in four currencies.
+- **The answers.** Two Claude models set the answers for the judgment rules, one without seeing the other’s. They agreed on every one.
+- **The freeze.** The claims and answers were saved before any test ran.
+- **The margin.** On 150 runs each, the two accuracy figures have overlapping ranges.
+- **A shorter test.** The developer also ran claims with one to four items. The LLM alone scored 98.7% there and the coupled setup 96.7%.
+- **An older decision model.** With an earlier decision model, the coupled setup scored 84% on the short claims.
+- **The 46%.** Model costs per review, as the developer reported them.
+- **Independence.** Decision Layer, this blog, is not affiliated with the developer, NVIDIA, Neo4j or Anthropic.
+
+## One next step
+
+Stop using LLMs alone. If your team checks claims against a policy, put the exact rules in code. Let a decision model answer the judgment questions, and let the LLM write the notes.
+
+We show you how. My worked example shows what your bar sends to a person. [Subscribe for access](/subscribe/).
