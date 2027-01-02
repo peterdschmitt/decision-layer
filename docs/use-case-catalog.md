@@ -2231,6 +2231,159 @@ Suggested for "Checked and left out":
   - The AIMultiple use-case list, updated Dec 29 (no new named deployment).
   - BigGo on the Datadog breach (not the Decisions API), Coinpaper on Alibaba (Qoder) and Digg on Nemotron 3.5 (known).
 
+### Added 2027-01-02
+
+- **Texas crash narratives: methods paper with an LLM benchmark (Rafe and Das, Texas State University; arXiv 2609.24052, Sep 21, 2026; backfill)**:
+  - Jev answers a gated screen and then a 27-question typed schema per police narrative. Two frontier LLMs were run on the same records.
+  - Jev screened 499,500 narratives and coded 195,857.
+  - Against 2,416 blinded human judgments, Jev's F1 is 0.908. One frontier LLM gains 0.059; the other is indistinguishable.
+  - Recalibration cuts calibration error 3.3x. Coded-field agreement understates fidelity by a median 0.26 kappa.
+  - The calibrated variables add 10,747 injury and fatal crashes a year to nine causal factors.
+  - This paper is the basis for the pregnancy-crash item (2610.00213).
+  - Independent result (academic, real public-sector data). Public sector / transport safety. https://arxiv.org/abs/2609.24052
+- **AIPR expense-claim review (jmorenobl; GitHub, created Dec 13, pushed Jan 2, 2027)**:
+  - Scripts check the hard rules. Nemotron 3.5 Decision 8B judges the judgment rules. Claude Haiku writes only the two messages.
+  - Rival: Haiku following a prose SOP.
+  - Long claims, 30 cases × 5 runs:
+    - 90.0% fully correct vs 95.3% (intervals overlap); Sonnet with the SOP scores 100%.
+    - Clean claims escalated: 0/45 vs 5/45.
+    - Same outcome in all repeats: 30/30 vs 26/30.
+    - $0.0045 vs $0.0084 per review, and 5.5 s vs 24.7 s.
+  - Short claims: 96.7% vs 98.7%. With the older d3 decision model, short claims scored 84%.
+  - Script-generated claims; both labellers are Claude models (95/95 agreement).
+  - Community demo (synthetic). Finance ops / HR expenses. https://github.com/jmorenobl/aipr
+- **Tsumugi build loop: Jev scores Claude's design choices (kamonabe1927; note.com, Dec 28, 2026)**:
+  - Two Jev scores ride along with each choice Claude makes in an autonomous language-development loop.
+  - Shadow phase, 79 decisions:
+    - 6 flagged: 0 overturned, 5 false alarms, 1 open.
+    - 73 unflagged: 2 overturned, or 0 or 4 depending on the definition.
+    - A 0.9 threshold catches both, but flags 73 of 75.
+  - In the loop to Dec 28: 373 decisions, 34 flagged, 1 changed after rereading.
+  - The flag stays as a cue for what to reread, not a predictor.
+  - Community demo (personal production, real decisions); honest negative. Software development / agent governance. https://note.com/kamonabe1927/n/n650bad4b0e4f
+- **Korean public-document tables (ttyon/doc-agents; GitHub, Dec 7, 2026)**:
+  - 78 real test tables. Small VLM, then rules and pplx-decider, then a 27B VLM on failure: TEDS 0.983 at 19.6 s. 27B alone scores 0.980 at 32.3 s.
+  - The decider changed 1 of 78 tables over the rules alone (AUROC 0.96 on broken output, which the rules also catch).
+  - Document QA on 32 questions: Claude Opus 5.5 scores 0.969, against 0.719 and 0.875 for the local 27B.
+  - Independent result (community, real documents); negative for the decision model. Public sector (Korea). https://github.com/ttyon/doc-agents
+- **Split-attack detection in agent swarms (tms7331 / Thomas Redfern; Apart Swarm Alignment Hackathon, Nov 6–8, 2026; AIAF LA hub 4th place)**:
+  - Jev 1.14 labels each tool call (about 248,000 calls, $12). A flow graph picks agent groups, and a GPT-6.1 Sol monitor reads the top 3.
+  - The monitor alone over the raw log: 1/8 at 543 agents. With the pipeline: 80/80 judgments, 0/80 false alarms, up to 4,803 agents.
+  - Labelling costs 5–85¢ per fleet.
+  - Scripted agents, one mechanism.
+  - Community demo (hackathon, synthetic). Security / AI oversight. https://github.com/tms7331/apart-research-sprint-swarmgraph
+- **RAG claim verification cascade (Do Rosario and Atef; arXiv 2610.20634, Sep 30, 2026; backfill)**:
+  - 495 LLM-AggreFact claims. Jev trails GPT Astra by 0.56 points at 187x lower cost.
+  - Jev admits 23.2% of unsupported claims vs 14.1% for Astra.
+  - The cascade reaches 74.10 at $2.92 per 1,000 vs 73.83 at $8.93, but random escalation does as well.
+  - Independent result (human labels). RAG / content QA. https://arxiv.org/abs/2610.20634
+- **Rubric judges: decision models vs flash LLMs (Rao and Callison-Burch; arXiv 2609.29769, Sep 24, 2026; backfill)**:
+  - Jev and Perplexity Decider, on 9 human-judged panels.
+  - The LLM judges cost 16–357x more. The decision models trail significantly in at most 6 of 27 comparisons.
+  - Over 85% of LLM verdicts repeat the decision models' most confident errors. Cascades gain at most 2.7 points.
+  - Independent result (academic). AI evaluation. https://arxiv.org/abs/2609.29769
+- **Foyer personal inbox (Federico Lucca; arXiv 2610.32955, v1 Nov 12, v4 corrected; backfill)**:
+  - 231 real Italian and English emails, 11 systems.
+  - The stored production labels score 28%, and logistic regression 0.77 on type. A hosted decision model ties it on every field.
+  - Missed emails that needed action: 18% for the classifier vs 4% for the best generative model. A cost-chosen threshold gives 10%, tied with the hosted decision model.
+  - Independent result (single user). Email / productivity. https://arxiv.org/abs/2610.32955
+- **Clinical AI judges (Gershon et al.; arXiv 2610.28826, Oct 20, 2026; backfill)**:
+  - 118 pediatric answers: Jev's AC2 of 0.50 matches or beats 7 of 12 LLM judges (Opus 5.5 0.49, GPT-6 0.38).
+  - HealthBench Professional: 91% agreement with the reference judge.
+  - The frontier judges cost 73–294x more. Side by side.
+  - Independent result. Healthcare evaluation. https://arxiv.org/abs/2610.28826
+- **office-judge, Traditional Chinese office text (KJLavender; GitHub, pushed Jan 1, 2027)**:
+  - The chain: rules, then Kev-4B or Jev, then Claude, then a person.
+  - On 100 held-out messages: 0 of 56 leaks missed, accuracy 0.93, and 42% of sentences needed the LLM.
+  - Kev-4B has AUC 0.98, but its 0.5 cut-off missed 42% of leaks. Rewording the question sent every sentence to the LLM.
+  - LLM-written data and labels. Same author as ops-judge.
+  - Community demo (synthetic). DLP / office ops. https://github.com/KJLavender/office-judge
+- **Support knowledge base, Jev layers ablated (Yazs-17/classin-kb-qa; GitHub, Dec 16–17, 2026)**:
+  - 95 questions on a fictional KB.
+  - The LLM pipeline scores 84.2%. Adding Jev gating, then a post-check, then routing gives 80.0%, 73.7% and 66.3%; false refusals reach 37%.
+  - Jev alone, with no LLM, scores 72.6%.
+  - Community demo; negative. Customer support. https://github.com/Yazs-17/classin-kb-qa
+- **Shopper Steps (Vin Busquet; GitHub, Dec 31, 2026)**:
+  - 9 decision models (Baseten, Clef family, Nemotron Decision) read 292 real OPeRA shopping sessions to predict a later buying click.
+  - Score out of 100: 57.8 vs 56.4 between two text formats, pre-registered, so can't tell. A small no-AI table scores 57.6.
+  - 27,090 calls for $0.87.
+  - Independent result (real retail data); negative; no LLM. Retail. https://github.com/computationalcore/shopper-steps
+- **JASCO adaptive Jev cascades (Liu et al.; arXiv 2612.06384, Dec 3, 2026)**:
+  - Error stays below a 5% target at 83.5–94.2% coverage on PPE, RM-Bench and RewardBench 2, with no pre-deployment calibration data.
+  - This resolves the "JASCO paper not found" watch item.
+  - Independent result (benchmarks). AI evaluation. https://arxiv.org/abs/2612.06384
+- **OpenRouter market share after three months (yukio__takagi; note.com, Dec 23, 2026)**:
+  - Jev's share of requests is 13.0% (Dec 19), 2nd since Nov 1 behind DeepSeek v4.1-flash (21.2%). Perplexity's decision models hold 3.0%.
+  - Jev's share of visible decision-model requests fell from 99% to 81%.
+  - Among other makers, only Perplexity remains in any use-case top 10.
+  - Market data, not a case. https://note.com/yukio__takagi/n/n476f0f56accd
+- **Smaller community items**:
+  - MedJev, open local model on MIMIC-IV (arXiv 2610.36006): mortality AUROC 0.926 vs XGBoost 0.902, ED triage 0.745 vs 0.809; no LLM coupling.
+  - Gemini Decision 1 → 2 threshold trap (Aleinikov, dev.to Dec 17): on 600 MASSIVE intents, accuracy ties at 85–87%, but a 0.99 cut-off passes 45.8% of requests on Decision 1 and 3.3% on Decision 2.
+  - jev-detect-ai: flags 15/16 bare LLM emails vs 3/68 human emails.
+  - hn-for-3-dollars: 60,473 HN comments for $2.00; no accuracy check.
+  - basura-vision, waste bins from video: recyclable F1 Jev 92%, d3 91%, YOLO 54%.
+  - Viva Recall: an LLM writes checks and Jev marks; 10/10 paraphrases credited on 60 labelled answers.
+  - Thread Police Slack bot: Jev, no numbers.
+  - Flide, inference engine: 10,000 emails × 8 questions in 28 s on one H200; project claim.
+  - systemone-pathfinder v0.11.0: 45% of RAG chunks were mojibake before the gate.
+  - Community demos. https://arxiv.org/abs/2610.36006 https://dev.to/aleksei_aleinikov/gemini-decision-2-vs-jev-price-speed-and-the-099-threshold-trap-1lnc https://github.com/RickTorresJr/jev-detect-ai https://github.com/efekamak/hn-for-3-dollars https://github.com/sipelepis/basura-vision https://github.com/jacquescogal/viva-recall https://github.com/seanparkross/slack-thread-police https://github.com/OmniJev/Flide https://zenn.dev/fumofumo3/articles/a65950f329f895
+- **Checked and left out (r0102-a)**:
+  - HN: ReasonBoard and Microsoft FreeHand (other senses), preme.dev, the Paseo fork and the Laya photo comment.
+  - dev.to: the Decision Index post, Model Watch, onepoint explainer, copyleftdev hunch, the Clef 2 pricing note, zhanglei 4B and CATACODE.
+  - Zenn: syki (no numbers) and yieldspace Kiri (infrastructure).
+  - Qiita: babyllm NaN, the codefashiondev explainer, koji0705 RAG tutorials, tari3210 and year-end recaps.
+  - note.com explainers: bright_wasp9493, ndsystems_jp, daijobu_ax, nokori_hanashi, lovely_zebra2726, noptium, tdn_nngn555 and ai_authentic01.
+  - GitHub: ApTMaLt "SRE-Jev" (a homemade linear model, not a decision model), Layer-20 (architecture test), and SDK, plugin and game repos.
+  - arXiv Dec 29–31 robot "System 1" and "decide" hits.
+  - jev-lab.com returns HTTP 502. madewithjev.com has no new builds.
+  - About 285 uncatalogued arXiv IDs from the awesome lists are still unread. The scored list is kept in r0102/raw/arxiv/backlog_scored.txt.
+- **kirja bookkeeping: expense-account suggestion with a Ballot Jev 0.5B fine-tune (kirjanpito on Hugging Face, Jan 1)**:
+  - kirja is open-source Finnish bookkeeping software that runs on the user's own computer. The decision model scores every account in the chart of accounts, and a person checks each suggestion. No LLM is coupled.
+  - On 99 held-out sellers (public-sector purchases):
+    - right account: FunctionGemma 68, Ballot Jev 74 (FP32 and INT8), Gemma-4-E2B fine-tune 80;
+    - Ballot Jev's top three held the right account for 96 of 99;
+    - at ≥95% confidence, Ballot Jev was right on 40 of 41 picks and Gemma on 42 of 42.
+  - On 260 purchases: FP32 194 right, INT8 191 right. INT8 uses 75% less disk and runs at 463 vs 926 ms per purchase on CPU.
+  - Community demo (accounting); the generative fine-tune won on top-1. https://huggingface.co/kirjanpito/kirja-ballot-jev-0.5B
+- **NTT West, customer-email flow for B2B sales (NTT WEST Engineers' Blog, Dec 16)**:
+  - Jev gives P(needs a human response). At ≥0.5 a Bedrock LLM (AgentCore, Strands Agents) drafts three replies from human-confirmed requirement documents only. An employee approves in Teams, and Cedar policies block unapproved sends.
+  - Dummy data and one scenario: Jev scored 51% against the 0.5 threshold. There is no labelled data, so no accuracy figure.
+  - Community demo (company PoC; telecom, sales). https://engineers.ntt-west.co.jp/entry/2026/12/16/093000
+- **CaseJudge-Decision-4B, Chinese criminal-case screening (amberhan12 on Hugging Face and ModelScope, v0.9.0 preview, Dec 30)**:
+  - A LoRA on Sage-Decision-1.5-4B scores risk level (3 classes) and crime category (17 classes). It runs on CPU as a GGUF.
+  - Planned stage 1 of a pipeline: P(normal) ≥0.95 is a candidate to pass; everything else goes to a 35B generative CaseJudge LLM that writes evidence and reasons; then human review.
+  - On 800 mixed items, accuracy 0.841 → 0.888 and miss rate 0.130 → 0.098, while false alarms rose 0.058 → 0.081. On 500 sealed items, 0.882 accuracy and 0.061 miss rate.
+  - The cascade is not yet run (shadow run planned). Community demo; public safety and legal. https://huggingface.co/amberhan12/CaseJudge-Decision-4B
+- **Sebastian Raschka, "The State of LLMs 2026" (Ahead of AI, Dec 31)**:
+  - Chapter 4, "The return of text classifiers as decision models", calls Jev "a ChatGPT moment for classification" and explains choice-head scoring (GLiDE).
+  - His own use: Jev flags expense emails for his bookkeeping, 561 requests for "less than 3 cents".
+  - He relays that OpenAI's Nikunj Handa said, on Latent Space, that the first Decisions API used GPT-6 Luna weights.
+  - Independent commentary; personal use. https://magazine.sebastianraschka.com/p/the-state-of-llms-2026
+- **Nemotron-3.5-Decision-8B-PayDispute, card disputes and chargebacks (quartzap1 on Hugging Face, Jan 1)**:
+  - Six coupled typed decisions (Reg E / Reg Z regime, reason code, provisional credit, CE 3.0 defence, liability tier, route) on CFPB-grounded plus synthetic cases. Labels come from a rule engine.
+  - On 200 test cases (1,200 decisions): QLoRA 94.0% (76.0% of cases fully right) at 5.2 s p50; BGE-Large probe 92.5% (79.0%) at 7.2 ms; base model 78.3%; Liquid d1-3B 63.2%; Gemma-3-1B generating JSON 50.0%.
+  - No LLM coupling. Community demo; fintech. https://huggingface.co/quartzap1/Nemotron-3.5-Decision-8B-PayDispute
+- **Asoba nehanda-decision-v2, a sufficiency gate for research agents (Hugging Face, about Dec 28)**:
+  - Qwen3.5-0.8B with a pointer head answers four yes/no questions on an agent's state. It is the System-1 gate in Asoba's explore → implement loop (KEV `/v1/systemone`).
+  - 96.8% on 60,000 automatically labelled rows, but only 74 of 150 (49.3%) agreement on a frozen human-verification set.
+  - Community demo; honest caveat. https://huggingface.co/asoba/nehanda-decision-v2
+- **Cloudflare Radar 2026 Year in Review (Dec 16)**: jev, gpt-6-luna and deepseek-v4-flash each passed 1M AI Gateway requests within two days of launch. jev reached the weekly top five within five weeks. Vendor platform data (adoption only). https://blog.cloudflare.com/radar-2026-year-in-review/
+- **LingDT-Decision-Fast-1.1 (Ant Ling / antdigital-ai; Hugging Face Dec 31; remio Jan 1–2)**: an open multi-select decision model ("all that apply" or none) on Ling 3.0 Tiny, released with the ZeroToN benchmark. It is billed as the first model for OpenRouter Decisions API's `multi_choice`. No customer. Vendor claim; model release. https://www.remio.ai/ja/articles/ant-ling-open-sources-lingdt-decision-fast-1-1 https://huggingface.co/antdigital-ai/LingDT-Decision-Fast-1.1
+- **Starsg Tokreef gateway (EIN Presswire, Jan 1)**: rules, then a decision model judges the purpose of a request (anti-distillation) before the upstream LLM call. It reports fixing a truncation gap that let an instruction mid-document skip review. No numbers. Vendor claim. https://natlawreview.com/press-releases/safeguarding-llm-accounts-anti-distillation-and-burst-protection-tokreef
+- **Reflex-RUA (Lin et al.; arXiv 2612.47935, Dec 30; remio Jan 1)**:
+  - A lightweight VLM "fast judge" monitors robot execution and wakes the System-2 VLM only when needed.
+  - On RoboDojo (simulation): Turbo 80.1% success with 86.9% lower API cost than RoboProbe; Flash 71.5% success with 69.7% lower cost than HexaShell.
+  - The judge is not a named decision model. Independent result (academic). https://arxiv.org/abs/2612.47935
+- **Ondřej Bláha, "I Tested Snowflake Decision: Opus-Level Accuracy at Under 1% of the Cost" (Snowflake Builders Blog on Medium, Dec 14)**: compared with Jev, Claude Haiku and AI_CLASSIFY, including the automation rate at 95% accuracy. The body returns 403 and the author feed is empty. **Unverified; read by hand.** https://medium.com/snowflake/i-tested-snowflake-decision-opus-level-accuracy-at-under-1-of-the-cost-a9931c36da4d
+- **Checked and left out (r0102-b)**:
+  - No decision model: Myntra query NER (DeBERTa), Vakilex legal deterministic checks (18 → 1 failed of 100), Mercedes-Benz of Lehigh Valley Baygrade video grading, HockeyStack cost-aware agents, Huawei Qingdao and Xiamen port agents, Cast agent placement, and AWS posts Dec 7–31.
+  - Known or covered: Sozzo hotel reviews, Musubi, the AgentsPulse DECIBEL write-up, jina-decision-v1, Microsoft Command Line top 12, the Salesforce Dec 17 multi-agent post, the AWS AgentCore Evaluations tutorial, the Laya founder profile, and Parallel WebJev (sponsor blurb).
+  - Explainers: GMO's 2026 post list, Cameron Wolfe on decision models, and Medium posts by Romin Irani, Yii Chen, Samir Jha, Anushka Shukla and Neeraj Chowdary.
+  - Hugging Face cards: PIHC-Decision (toy), ztd-arbiter (unclear self-reported "production"), Prelude, Uzhi, KRong and zeppelin (releases).
+  - Still unresolved: TripS1 (placeholder), Huxiu EchoVault (unreadable) and the NO1ennn guide (not found).
+  - Not reached: LinkedIn, X, Reddit, Make.com, GeekNews, and the Hugging Face cards after the rate limit.
+
 ## Checked and left out
 
 - Perplexity "Decider powers Pro Search": found only in secondary blogs; Perplexity's model card and docs don't say it.
