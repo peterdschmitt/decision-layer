@@ -1,5 +1,5 @@
 ---
-title: "How an expense review coupled an LLM with a decision model and cut costs 46%"
+title: "How a developer coupled an LLM with a decision model and cut expense-review costs 46%"
 dek: "Stop using LLMs alone. In one developer’s test, code and a decision model made every call on expense claims. The LLM only wrote the messages, and the review got cheaper and steadier."
 kind: How-to
 readMinutes: 9
@@ -12,7 +12,7 @@ stats:
   - value: "46%"
     label: "lower cost per review than the LLM working alone"
   - value: "0"
-    label: "good claims sent to a person, against five before"
+    label: "good claims sent to a person, against five runs before"
   - value: "4.5x"
     label: "faster per review than the LLM working alone"
 statsNote: "From one developer’s own test on made-up expense claims, each run five times. The fine print says what the test can and can’t show."
@@ -44,23 +44,25 @@ sources:
 
 Stop using LLMs alone. A developer who goes by jmorenobl on GitHub showed why with a stack of travel expense claims.
 
-Each claim had up to 28 receipts. There were taxis in dollars, hotels in pounds and meals in euros. A reviewer has to decide whether to approve the claim, send it back, reject it or pass it to a person.
+Each claim had up to 28 items, in four currencies. There were taxis in dollars, hotels in pounds and meals in euros. A reviewer has to decide whether to approve the claim, send it back, reject it or pass it to a person.
 
 The common build hands the policy to an LLM. An LLM is a large AI model that reads and writes text. It reads the rules, works out the sums and makes the call.
 
-That works most of the time. But the LLM sent good claims to a person for no reason. It also gave the same claim different answers on different runs.
+That works most of the time. But the LLM sent good claims to a person for no reason. It also changed its answer on four claims from one run to the next.
 
 You can’t tell in advance which claims it will get wrong. That is an unknown risk.
 
-However, when coupled with a decision model, the LLM doesn’t make the calls at all.
+However, when coupled with a decision model, the LLM no longer makes the calls.
 
 A decision model is an AI that picks one answer from a fixed list. It gives a percentage for each answer and writes no text. Here, it was NVIDIA’s Nemotron 3.5 Decision.
 
-In the developer’s test, code and the decision model made every call. The LLM only wrote the two messages at the end. The review cost 46% less and ran four times as fast. It was a little less accurate, and I will show you where.
+In the developer’s test, code and the decision model made every call. The LLM only wrote the two messages at the end. The review cost 46% less. It also ran 4.5 times as fast.
+
+It was a little less accurate, and I will show you where.
 
 ## How the review works
 
-The developer built a free tool called AIPR. It runs a written procedure one step at a time. It follows a procedure format designed by two people at the database company Neo4j.
+The developer built a free tool called AIPR. It runs a written procedure one step at a time. It follows a format for written procedures designed by Zach Blumenfeld and Jim Webber of the database company Neo4j.
 
 **The hard rules.** Some rules have one right answer, such as whether there is a receipt or the hotel is under the city’s cap. Plain code checks all 12 of these, with exact sums and exchange rates.
 
@@ -79,25 +81,25 @@ The developer made up 30 claims with known right answers. Each ran five times. T
 | | The LLM alone | Code, decision model and LLM |
 | --- | --- | --- |
 | Fully correct | 95% | 90% |
-| Good claims sent to a person | Five | None |
-| Hard rules got wrong | Two | None |
+| Runs that sent a good claim to a person | Five | None |
+| Runs with a hard rule wrong | Two | None |
 | Same answer on every run | 26 claims | All 30 |
 | Cost per review | Full price | 46% less |
-| Time per review | Full time | 78% less |
+| Time per review | Full time | 4.5 times as fast |
 
 **Accuracy.** The LLM alone was right more often, but the gap is within the test’s margin of error. A bigger LLM, Claude Sonnet, got every claim right. It cost about 28 times as much as the coupled setup.
 
-**The sums.** The LLM alone rejected a taxi fare of 86.95 dollars. In euros it was just under the cap. Code never made that kind of mistake.
+**The sums.** The LLM alone rejected a taxi fare of 86.95 dollars. The cap was in euros, and the converted fare was just under it. Code never made that kind of mistake.
 
 **The misses.** Every mistake in the coupled setup was a judgment call by the decision model. In the developer’s words, “the rules a script checks were always right.”
 
-**The near miss.** One claim listed a meal for three and named none of the guests. The decision model said the rule held with 77% sureness. That is just over the bar, so code approved it on every run.
+**The near miss.** One claim listed a meal for three and named none of the guests. The decision model said the rule held with 77% sureness. That is just over the bar, so code wrongly approved it on every run.
 
 ## The decision model
 
 **What it does.** It reads the claim and one question. It returns a percentage for yes and for no. It writes no explanation.
 
-**How it was trained.** NVIDIA released Nemotron 3.5 Decision as an open model in December. NVIDIA says teams can train it further on their own decisions. The developer used it as NVIDIA ships it.
+**How it was trained.** NVIDIA released Nemotron 3.5 Decision as an open model in December 2026. NVIDIA says teams can train it further on their own decisions. The developer used it as NVIDIA ships it.
 
 **What the developer set up.** The questions, one per judgment rule. The bar for each answer. The code that turns the answers into approve or pass to a person.
 
@@ -105,11 +107,11 @@ The developer made up 30 claims with known right answers. Each ran five times. T
 
 ## What it means for you
 
-**Money.** The coupled setup cost 46% less per review than the small LLM alone. It cost about 96% less than the bigger LLM that got every claim right.
+**Money.** Code and the decision model, with the LLM writing, cost 46% less per review than the small LLM alone. It cost about 96% less than the bigger LLM that got every claim right.
 
-**Risk.** Every hard-rule verdict came from code, with the figure behind it written down. The LLM alone left that figure out of almost a fifth of its long reviews. With code and a decision model, the same claim got the same answer every time.
+**Risk.** Every hard-rule verdict came from code, with the figure behind it written down. The LLM alone often left that figure out of its report, almost a fifth of the time. With code and a decision model, the same claim got the same answer every time, right or wrong.
 
-**Customers and staff.** No good claim went to a person by mistake. The LLM alone did that to 11% of them.
+**Customers and staff.** No good claim went to a person by mistake. The LLM alone did that on 11% of its runs with good claims.
 
 **Revenue.** Not measured.
 
@@ -165,11 +167,11 @@ The developer’s code is public: [jmorenobl/aipr on GitHub](https://github.com/
 
 - **The source.** The AIPR code, results and method on GitHub. I read all three. It is one developer’s own test, not a company’s.
 - **The models.** NVIDIA’s Nemotron 3.5 Decision was the decision model. Claude Haiku was the LLM in both setups. Claude Sonnet ran as a check.
-- **The claims.** Code in the developer’s repo made them up. Each had 16 to 28 items in four currencies.
-- **The answers.** Two Claude models set the answers for the judgment rules, one without seeing the other’s. They agreed on every one.
+- **The claims.** Code in the developer’s repo made them up. Each had at least 16 items.
+- **The answers.** Two Claude models set the answers for the judgment rules, one without seeing the other’s. They agreed on every one. The developer doesn’t say which two.
 - **The freeze.** The claims and answers were saved before any test ran.
-- **The margin.** On 150 runs each, the two accuracy figures have overlapping ranges.
-- **A shorter test.** The developer also ran claims with one to four items. The LLM alone scored 98.7% there and the coupled setup 96.7%.
+- **The margin.** Each setup ran 150 times. At that size, the accuracy gap could be chance.
+- **A shorter test.** The developer also ran short claims with a few items each. The LLM alone scored 98.7% there. Code and the decision model scored 96.7%.
 - **An older decision model.** With an earlier decision model, the coupled setup scored 84% on the short claims.
 - **The 46%.** Model costs per review, as the developer reported them.
 - **Independence.** Decision Layer, this blog, is not affiliated with the developer, NVIDIA, Neo4j or Anthropic.
