@@ -10,7 +10,7 @@ lastChecked: 2027-01-02
 modelVersion: NVIDIA’s Nemotron 3.5 Decision as the decision model and Anthropic’s Claude Haiku as the LLM, as published by the developer
 stats:
   - value: "46%"
-    label: "lower cost per review than the LLM working alone"
+    label: "lower LLM bill per review than the LLM working alone"
   - value: "0"
     label: "runs that sent a good claim to a person"
   - value: "4.5x"
@@ -24,7 +24,7 @@ snapshot:
   - label: "Why an LLM alone falls short"
     text: "It sent claims that met every rule to a person. The same claim could get a different answer on a second try."
   - label: "Why a decision model alone falls short"
-    text: "It can’t write the note to the employee. And every mistake the coupled setup made was one of its judgment calls."
+    text: "It can’t write the note to the employee. And when it worked with code and the LLM, every mistake came from one of its judgment calls."
   - label: "What we haven’t checked"
     text: "Real claims from a real company. The test used claims the developer’s own code made up."
 sources:
@@ -54,11 +54,11 @@ You can’t tell in advance which claims it will get wrong. That is an unknown r
 
 However, when coupled with a decision model, the LLM no longer makes the calls.
 
-A decision model is an AI that picks one answer from a fixed list. It gives a percentage for each answer and writes no text. Here, it was NVIDIA’s Nemotron 3.5 Decision.
+A decision model is an AI that picks one answer from a fixed list. It gives a percentage for each answer and writes no text. Here, it was NVIDIA’s Nemotron 3.5 Decision, an open model NVIDIA announced in a December blog post.
 
 In the developer’s test, code and the decision model made every call. The LLM only wrote the messages at the end. The LLM bill fell 46% against the LLM working alone. The review also ran 4.5 times as fast.
 
-It was a little less accurate, and I will show you where.
+The new setup was a little less accurate, and I will show you where.
 
 ## How the review works
 
@@ -76,17 +76,17 @@ The developer built a free tool called AIPR. It runs a written procedure one ste
 
 ## What the test found
 
-The developer made up 30 claims with known right answers. Each ran five times. The rival was the same small LLM, Claude Haiku, reading a written procedure and doing the sums itself.
+The developer made up 30 claims and fixed the right answers in advance. Each ran five times. The rival was the same small LLM, Claude Haiku, reading a written procedure and doing the sums itself.
 
 | | The LLM alone | Code, decision model and LLM |
 | --- | --- | --- |
-| Fully correct | 95% | 90% |
+| Runs fully correct | 95% | 90% |
 | Runs that sent a good claim to a person | Five | None |
 | Wrong verdicts on rules with one right answer | Two | None |
 | Same answer on every run | 26 claims | All 30 |
-| Cost per review | Full price | 46% less |
+| LLM bill per review | Full price | 46% less |
 
-**Accuracy.** The LLM alone was right a little more often. A bigger LLM, Claude Sonnet, got every claim right. It cost about 28 times as much as the coupled setup.
+**Accuracy.** The LLM alone was right a little more often. A bigger LLM, Claude Sonnet, got every claim right. Its LLM bill was about 28 times as high as the coupled setup’s.
 
 **The sums.** In one run, the LLM alone rejected a taxi fare in dollars as over the cap. The cap was in euros, and the converted fare was just under it. Code never made that kind of mistake.
 
@@ -94,13 +94,13 @@ The developer made up 30 claims with known right answers. Each ran five times. T
 
 **The dinner that slipped through.** One claim listed a dinner for three and named none of the guests. The decision model said the rule held with 77% sureness. That is just over the bar, so code wrongly approved it on every run.
 
-Two more claims went wrong on every run. A group dinner was approved though most of its guests went unnamed. A claim with a vague purpose went to a person, as it should, but the reason named an extra rule.
+Two more claims went wrong on every run. The decision model passed a group dinner though most of its guests went unnamed. It rightly sent a claim with a vague purpose to a person, but it also failed a rule the claim met.
 
 ## The decision model
 
 **What it does.** It reads the claim and one question. It returns a percentage for yes and for no. It writes no explanation.
 
-**How it was trained.** NVIDIA released Nemotron 3.5 Decision as an open model in December 2026. NVIDIA says teams can train it further on their own decisions.
+**How it was trained.** NVIDIA released Nemotron 3.5 Decision in December 2026. NVIDIA says teams can train it further on their own decisions.
 
 NVIDIA’s post doesn’t say what data it was trained on. The developer ran it as NVIDIA ships it, with one setting raised so it could read long claims.
 
@@ -110,11 +110,11 @@ NVIDIA’s post doesn’t say what data it was trained on. The developer ran it 
 
 ## What it means for you
 
-**Money.** Code and the decision model, with the LLM writing, cost 46% less per review than the small LLM alone. It cost about 96% less than the bigger LLM that got every claim right.
+**Money.** The LLM bill per review was 46% lower than for the small LLM alone. It was about 96% lower than for the bigger LLM that got every claim right. Neither figure counts the computer that ran the decision model.
 
-**Risk.** Every hard-rule verdict came from code, with the figure behind it written down. The LLM alone left that figure out of about a sixth of its reports. With code and a decision model, the same claim got the same answer every time, right or wrong.
+**Risk.** Every hard-rule verdict came from code, with the figure behind it written down. The LLM alone left out the sum behind its verdict in about a sixth of its reports. With code and a decision model, the same claim got the same answer every time, right or wrong.
 
-With the decision model, every judgment call came with a percentage, and code acted on a bar the developer set. The dinner that slipped through sat at 77%, just over that bar. That is a known risk, and the bar is yours to move.
+With the decision model, every judgment call came with a percentage, and code acted on a bar the developer set. The dinner that slipped through sat at 77%, just over that bar. That is a known risk, and the bar is yours to move. Still, two claims that broke a rule were approved on every run.
 
 **Customers and staff.** No good claim went to a person by mistake. The LLM alone did that on 11% of its runs with good claims.
 
@@ -130,7 +130,7 @@ With the decision model, every judgment call came with a percentage, and code ac
 
 **Is it as accurate as the LLM alone?** Not quite. The small LLM was right a little more often in this test. Every miss of the coupled setup was a judgment call, so the bar is where I would test first.
 
-**Why not use the bigger LLM?** It was perfect here. But it cost about 28 times as much, and it still gives no number for how sure it is.
+**Why not use the bigger LLM?** It was perfect here. But its LLM bill was about 28 times as high, and it still gives no number for how sure it is.
 
 **What about the dinner that slipped through?** The bar decides it. A higher bar would have passed that claim to a person. It could also send some good claims there, and the test didn’t measure how many.
 
@@ -178,7 +178,7 @@ The developer’s code is public: [jmorenobl/aipr on GitHub](https://github.com/
 - **The margin.** Each setup ran 150 times. At that size, the accuracy gap could be chance.
 - **A shorter test.** The developer also ran short claims with a few items each. The LLM alone scored 98.7% there. Code and the decision model scored 96.7%.
 - **An older decision model.** With an earlier decision model, the coupled setup scored 84% on the short claims.
-- **The 46%.** It is what the developer paid for the LLM, per review. The decision model ran on the developer’s own computer, and that cost isn’t in the figure. Staff time wasn’t measured.
+- **The 46%.** It is what the developer paid for the LLM, per review. The decision model ran on the developer’s own computer, and that cost isn’t in the figure. The times were measured on that computer too. Staff time wasn’t measured.
 - **Independence.** Decision Layer, this blog, is not affiliated with the developer, NVIDIA, Neo4j or Anthropic.
 
 ## One next step
